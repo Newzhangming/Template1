@@ -9,7 +9,7 @@ export class AuthController {
   async login(c: Context) {
     try {
       const body = await c.req.json();
-      const validate = await loginSchema.safeParse(body);
+      const validate = loginSchema.safeParse(body);
       if(!validate.success){
         return c.json({ error: validate.error }, 400);
       }
