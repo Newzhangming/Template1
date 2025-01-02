@@ -26,6 +26,7 @@ app.post("/v1/users", userController.createUsers);
 app.use("/v1/projects", checkHeader);
 app.use("/v1/project", checkHeader);
 app.get("/v1/projects", project.findMany);
+app.get("/v1/project", project.findFirst);
 app.post("/v1/project", project.create);
 
 export default app;

@@ -55,7 +55,7 @@ model Human {
 model Project {
   id         String    @id @default(uuid())
   proj_no    String    @unique // 项目编号：3302831809160001
-  proj_name  String // 项目名称：宁南贸易物流区一号地块配套道路工程
+  proj_name  String    @unique // 项目名称：宁南贸易物流区一号地块配套道路工程
   proj_type  String    @default("房屋建筑工程") // 项目分类：房屋建筑工程、市政工程、其他
   total_area Float     @default(0) // 总面积: 0.00
   data_level DataLevel @default(D) // 数据等级：A级
@@ -78,6 +78,7 @@ model Project {
   human    Human?  @relation(fields: [human_id], references: [id])
   human_id String?
 
+  proj_units            ProjectUnit[]
   winning_bidder        WinningBidder?
   contract              Contract?
   construction_permit   ConstructionPermit?
@@ -86,9 +87,34 @@ model Project {
   @@map("project")
 }
 
+// 项目单体信息
+model ProjectUnit {
+  id      String   @id @default(uuid())
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
+
+  unit_no   String? // 单体编号
+  unit_name String? // 单体名称
+  unit_area Float? // 建筑面积
+  unit_cost Float? // 总造价
+  height    Float? // 建筑高度
+
+  label  String @default("项目单体信息")
+  extra2 String @default("") // 额外字段2
+  extra3 Int    @default(0) // 额外字段3
+  extra4 Float  @default(0) // 额外字段4
+
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@map("project_unit")
+}
+
 // 中标信息表
 model WinningBidder {
   id        String   @id @default(uuid())
+  label     String   @default("项目中标信息")
   time      DateTime @default(now()) @db.Timestamptz // 中标时间
   wb_no     String   @unique // 中标编号
   wb_amount String? // 中标金额
@@ -102,16 +128,16 @@ model WinningBidder {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project    Project @relation(fields: [project_id], references: [id])
-  project_id String  @unique
+  project Project @relation(fields: [proj_id], references: [id])
+  proj_id String  @unique
 
   @@map("winning_bidder")
 }
 
 // 合同信息表
 model Contract {
-  id String @id @default(uuid())
-
+  id     String @id @default(uuid())
+  label  String @default("项目合同信息")
   extra1 String @default("") // 额外字段1
   extra2 String @default("") // 额外字段2
   extra3 Int    @default(0) // 额外字段3
@@ -121,15 +147,16 @@ model Contract {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project    Project @relation(fields: [project_id], references: [id])
-  project_id String  @unique
+  project Project @relation(fields: [proj_id], references: [id])
+  proj_id String  @unique
 
   @@map("contract")
 }
 
 // 施工许可证
 model ConstructionPermit {
-  id String @id @default(uuid())
+  id    String @id @default(uuid())
+  label String @default("项目施工许可证")
 
   extra1 String @default("") // 额外字段1
   extra2 String @default("") // 额外字段2
@@ -140,21 +167,23 @@ model ConstructionPermit {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project    Project @relation(fields: [project_id], references: [id])
-  project_id String  @unique
+  project Project @relation(fields: [proj_id], references: [id])
+  proj_id String  @unique
 
   @@map("construction_permit")
 }
 
 // 竣工验收
 model CompletionAcceptance {
-  id                         String   @id @default(uuid())
-  project_name               String   @default("") // 工程名称
+  id    String @id @default(uuid())
+  label String @default("项目竣工验收")
+
+  proj_name                  String   @default("") // 工程名称
   completion_acceptance_no   String   @default("") // 省级竣工备案编号
   building_area              String   @default("") // 建筑面积
   actual_start_date          DateTime @default(now()) @db.Timestamptz // 实际开工日期
   completion_acceptance_date DateTime @default(now()) @db.Timestamptz // 竣工验收备案日期
-  project_manager            String   @default("") // 项目经理
+  proj_manager               String   @default("") // 项目经理
   paper_documents            String   @default("") // 纸质材料
 
   extra1 String @default("") // 额外字段1
@@ -166,8 +195,8 @@ model CompletionAcceptance {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project    Project @relation(fields: [project_id], references: [id])
-  project_id String  @unique
+  project Project @relation(fields: [proj_id], references: [id])
+  proj_id String  @unique
 
   @@map("completion_acceptance")
 }
