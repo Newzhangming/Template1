@@ -1,0 +1,16 @@
+### GET request with a header
+GET http://localhost:3005/v1/projects
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+
+### Send POST request with json body
+POST http://localhost:3005/v1/project
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "proj_no": "4501302012150001",
+  "proj_name": "广西亿鼎安吉商业广场",
+  "data_level": "B"
+}

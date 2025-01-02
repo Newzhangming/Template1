@@ -19,4 +19,4 @@ app.get("/", (c) => {
 app.mount("/", apiRouter.fetch);
 app.notFound((c) => c.json({ msg: "Not Found" }, 404));
 
-export default { port: process.env.PORT || 3000, fetch: app.fetch };
+export default { port: Bun.env.PORT || 3000, fetch: app.fetch };
