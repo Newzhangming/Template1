@@ -1,3 +1,4 @@
+import Bun from "bun";
 import { Hono } from "hono";
 import { jwt } from "hono/jwt";
 import { poweredBy } from "hono/powered-by";
@@ -12,13 +13,13 @@ const app = new Hono();
 app.use(secureHeaders());
 app.use(poweredBy());
 
-const userController = new UsersController;
-const authController = new AuthController;
+const userController = new UsersController();
+const authController = new AuthController();
 const project = new ProjectsController();
 
 app.post("/v1/login", authController.login);
 
-app.use('/v1/users/*', jwt({ secret: Bun.env.JWT_SECRET as string }));
+app.use("/v1/users/*", jwt({ secret: Bun.env.JWT_SECRET as string }));
 app.get("/v1/users", userController.getAll);
 app.post("/v1/users", userController.createUsers);
 // projects

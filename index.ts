@@ -1,3 +1,4 @@
+import Bun from "bun";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { etag } from "hono/etag";

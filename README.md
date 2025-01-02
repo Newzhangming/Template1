@@ -1,6 +1,6 @@
 # Construction Project Manager
 
-My experimental project, crafting boilerplate for honojs & prisma
+这是一个工程项目经理人才筛选 API 项目
 
 To install dependencies:
 
