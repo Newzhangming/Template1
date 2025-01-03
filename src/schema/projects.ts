@@ -31,6 +31,7 @@ export const listSelect: Prisma.ProjectSelect = {
   created_at: true,
   proj_units: {
     select: {
+      id: true,
       label: true,
       proj_id: true,
       unit_no: true,
@@ -43,28 +44,32 @@ export const listSelect: Prisma.ProjectSelect = {
     select: {
       label: true,
       data_level: true,
-      company_id: true,
       company: {
         select: {
+          id: true,
           company_name: true,
+          role_type: true,
           social_credit_code: true,
+          managers: true,
         },
       },
       tender_type: true,
       wb_no: true,
       wb_amount: true,
       wb_date: true,
-      manager_id: true,
       manager: {
         select: {
+          id: true,
           name: true,
           id_card: true,
+          companies: true,
         },
       },
     },
   },
   construction_permits: {
     select: {
+      id: true,
       label: true,
       data_level: true,
       cp_no: true,
@@ -73,8 +78,10 @@ export const listSelect: Prisma.ProjectSelect = {
       cp_area: true,
     },
   },
+  // 竣工验收备案
   acceptance_filings: {
     select: {
+      id: true,
       label: true,
       data_level: true,
       actual_area: true,
@@ -82,6 +89,64 @@ export const listSelect: Prisma.ProjectSelect = {
       actual_date: true,
       af_no: true,
       cp_no: true,
+      companies: {
+        select: {
+          company: {
+            select: {
+              id: true,
+              company_name: true,
+              role_type: true,
+              social_credit_code: true,
+              managers: {
+                select: {
+                  manager: {
+                    select: {
+                      id: true,
+                      id_card: true,
+                      name: true,
+                    }
+                  }
+                }
+              },
+            }
+          }
+        }
+      }
+    },
+  },
+  // 竣工验收
+  completion_acceptances: {
+    select: {
+      id: true,
+      label: true,
+      data_level: true,
+      actual_area: true,
+      actual_cost: true,
+      actual_date: true,
+      cp_no: true,
+      companies: {
+        select: {
+          company: {
+            select: {
+              id: true,
+              company_name: true,
+              role_type: true,
+              social_credit_code: true,
+              managers: {
+                select: {
+                  manager: {
+                    select: {
+                      id: true,
+                      id_card: true,
+                      name: true,
+                    }
+                  }
+                }
+              },
+            }
+          }
+        }
+      }
     },
   },
 };

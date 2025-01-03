@@ -22,12 +22,7 @@ export class ProjectsController {
       if (id) {
         where.id = id;
       }
-      const orderBy: Prisma.ProjectOrderByWithRelationInput = {};
-      const prismaArgs: Prisma.ProjectFindFirstArgs = {
-        select: listSelect,
-        where,
-        orderBy,
-      };
+      const prismaArgs: Prisma.ProjectFindFirstArgs = { select: listSelect, where };
       const result = await prismaProject.project.findFirst(prismaArgs);
       return c.json({ msg: "success", data: result }, 200);
     } catch (e: unknown) {
@@ -42,7 +37,7 @@ export class ProjectsController {
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         select: listSelect,
         where,
-        orderBy: { id: "desc" },
+        orderBy: { created_at: "desc" },
       };
       const [result, total] = await Promise.all([
         prismaProject.project.findMany(prismaArgs),
