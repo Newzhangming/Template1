@@ -39,11 +39,56 @@ export const listSelect: Prisma.ProjectSelect = {
       unit_cost: true,
     },
   },
+  winning_bidder: {
+    select: {
+      label: true,
+      data_level: true,
+      company_id: true,
+      company: {
+        select: {
+          company_name: true,
+          social_credit_code: true,
+        },
+      },
+      tender_type: true,
+      wb_no: true,
+      wb_amount: true,
+      wb_date: true,
+      manager_id: true,
+      manager: {
+        select: {
+          name: true,
+          id_card: true,
+        },
+      },
+    },
+  },
+  construction_permits: {
+    select: {
+      label: true,
+      data_level: true,
+      cp_no: true,
+      cp_date: true,
+      cp_amount: true,
+      cp_area: true,
+    },
+  },
+  acceptance_filings: {
+    select: {
+      label: true,
+      data_level: true,
+      actual_area: true,
+      actual_cost: true,
+      actual_date: true,
+      af_no: true,
+      cp_no: true,
+    },
+  },
 };
 
 export const createSelect: Prisma.ProjectSelect = {
   ...listSelect,
   deleted: true,
   updated_at: true,
-  human: false,
+  manager: false,
 };

@@ -22,8 +22,8 @@ model User {
   email    String @unique
 }
 
-// 人力信息表
-model Human {
+// 工程项目经理表
+model Manager {
   id               String  @id @default(uuid())
   name             String // 姓名：黄新东
   major            String? // 专业：市政公用工程
@@ -46,9 +46,10 @@ model Human {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  projects Project[]
+  projects        Project[]
+  winning_bidders WinningBidder[]
 
-  @@map("human")
+  @@map("manager")
 }
 
 // 项目信息表
@@ -75,14 +76,15 @@ model Project {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  human    Human?  @relation(fields: [human_id], references: [id])
-  human_id String?
+  manager    Manager? @relation(fields: [manager_id], references: [id])
+  manager_id String?
 
-  proj_units            ProjectUnit[]
-  winning_bidder        WinningBidder?
-  contract              Contract?
-  construction_permit   ConstructionPermit?
-  completion_acceptance CompletionAcceptance?
+  proj_units             ProjectUnit[]
+  winning_bidder         WinningBidder[]
+  contract               Contract?
+  construction_permits   ConstructionPermit[] // 项目施工许可
+  completion_acceptances CompletionAcceptance[] // 竣工验收
+  acceptance_filings     AcceptanceFiling[] // 竣工验收备案
 
   @@map("project")
 }
@@ -111,13 +113,15 @@ model ProjectUnit {
   @@map("project_unit")
 }
 
-// 中标信息表
+// 项目招投标信息表
 model WinningBidder {
-  id        String   @id @default(uuid())
-  label     String   @default("项目中标信息")
-  time      DateTime @default(now()) @db.Timestamptz // 中标时间
-  wb_no     String   @unique // 中标编号
-  wb_amount String? // 中标金额
+  id          String    @id @default(uuid())
+  label       String    @default("项目招投标信息")
+  data_level  DataLevel @default(D) // 数据等级：A级
+  tender_type String? // 招标类型：施工、设计、监理、其他
+  wb_date     DateTime  @default(now()) @db.Timestamptz // 中标时间：2018-03-01
+  wb_amount   Float? // 中标金额：11171.6
+  wb_no       String    @unique // 中标编号：3710811801310101-BD-001
 
   extra1 String @default("") // 额外字段1
   extra2 String @default("") // 额外字段2
@@ -128,8 +132,12 @@ model WinningBidder {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project Project @relation(fields: [proj_id], references: [id])
-  proj_id String  @unique
+  project    Project? @relation(fields: [proj_id], references: [id])
+  proj_id    String?
+  manager    Manager? @relation(fields: [manager_id], references: [id])
+  manager_id String?
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
 
   @@map("winning_bidder")
 }
@@ -153,10 +161,15 @@ model Contract {
   @@map("contract")
 }
 
-// 施工许可证
+// 项目施工许可
 model ConstructionPermit {
-  id    String @id @default(uuid())
-  label String @default("项目施工许可证")
+  id         String    @id @default(uuid())
+  label      String    @default("项目施工许可")
+  data_level DataLevel @default(D) // 数据等级：A级
+  cp_amount  Float? // 项目施工许可合同金额
+  cp_area    Float? // 项目施工许可面积
+  cp_date    DateTime? // 发放项目施工许可证日期
+  cp_no      String? // 项目施工许可证编号
 
   extra1 String @default("") // 额外字段1
   extra2 String @default("") // 额外字段2
@@ -167,8 +180,8 @@ model ConstructionPermit {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project Project @relation(fields: [proj_id], references: [id])
-  proj_id String  @unique
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
 
   @@map("construction_permit")
 }
@@ -195,8 +208,53 @@ model CompletionAcceptance {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project Project @relation(fields: [proj_id], references: [id])
-  proj_id String  @unique
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
 
   @@map("completion_acceptance")
+}
+
+// 竣工验收备案
+model AcceptanceFiling {
+  id          String    @id @default(uuid())
+  label       String    @default("竣工验收备案")
+  data_level  DataLevel @default(D) // 数据等级：A级
+  actual_cost Float? // 实际造价
+  actual_area Float? // 实际面积
+  actual_date DateTime? // 实际竣工验收备案时间
+  af_no       String? // 竣工验收备案编号
+  cp_no       String? // 项目施工许可证编号
+
+  extra1 String @default("") // 额外字段1
+  extra2 String @default("") // 额外字段2
+  extra3 Int    @default(0) // 额外字段3
+  extra4 Float  @default(0) // 额外字段4
+
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
+
+  @@map("acceptance_filing")
+}
+
+// 施工公司
+model Company {
+  id                 String @id @default(uuid())
+  label              String @default("施工单位")
+  company_name       String // 公司名称
+  social_credit_code String @default("") // 社会信用代码
+
+  extra2 String @default("") // 额外字段2
+  extra3 Int    @default(0) // 额外字段3
+  extra4 Float  @default(0) // 额外字段4
+
+  deleted         String          @default("no")
+  created_at      DateTime        @default(now()) @db.Timestamptz
+  updated_at      DateTime        @default(now()) @updatedAt @db.Timestamptz
+  winning_bidders WinningBidder[] // 中标信息
+
+  @@map("company")
 }
