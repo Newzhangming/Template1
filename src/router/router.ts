@@ -5,6 +5,7 @@ import { poweredBy } from "hono/powered-by";
 import { secureHeaders } from "hono/secure-headers";
 
 import { AuthController } from "../controllers/auth";
+import { ManagerController } from "../controllers/manager.ts";
 import { ProjectsController } from "../controllers/project.ts";
 import { UsersController } from "../controllers/users";
 import { checkHeader } from "./check.ts";
@@ -16,17 +17,27 @@ app.use(poweredBy());
 const userController = new UsersController();
 const authController = new AuthController();
 const project = new ProjectsController();
+const manager = new ManagerController();
 
 app.post("/v1/login", authController.login);
 
 app.use("/v1/users/*", jwt({ secret: Bun.env.JWT_SECRET as string }));
 app.get("/v1/users", userController.getAll);
 app.post("/v1/users", userController.createUsers);
-// projects
+
+// 项目工程
 app.use("/v1/projects", checkHeader);
 app.use("/v1/project", checkHeader);
 app.get("/v1/projects", project.findMany);
 app.get("/v1/project", project.findFirst);
 app.post("/v1/project", project.create);
+
+// 项目经理
+app.use("/v1/managers", checkHeader);
+app.use("/v1/manager", checkHeader);
+app.get("/v1/managers", manager.findMany);
+app.get("/v1/manager", manager.findFirst);
+app.post("/v1/manager", manager.create);
+app.delete("/v1/manager", manager.delete);
 
 export default app;

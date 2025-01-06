@@ -1,3 +1,4 @@
+import Bun from "bun";
 import type { Context, Next } from "hono";
 
 export const checkHeader = async (c: Context, next: Next) => {

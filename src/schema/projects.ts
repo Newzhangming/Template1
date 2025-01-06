@@ -3,11 +3,8 @@ import { z } from "zod";
 import type { Prisma } from "../client/prisma.ts";
 
 export const createSchema = z.object({
-  proj_no: z.string({ required_error: "项目编号是必填项" }).trim().max(16),
-  proj_name: z
-    .string({ required_error: "项目名称是必填项" })
-    .trim()
-    .min(1, "项目名称是不允许为空"),
+  proj_no: z.string({ required_error:    "项目编号是必填项" }).trim().max(16),
+  proj_name: z.string({ required_error: "项目名称是必填项" }).trim().min(1, "项目名称是不允许为空"),
   data_level: z.enum(["A", "B", "C", "D"]),
   address: z.string().trim().max(200).optional(),
   scale_desc: z.string().trim().max(900).optional(),
@@ -40,8 +37,21 @@ export const listSelect: Prisma.ProjectSelect = {
       unit_cost: true,
     },
   },
+  companies: {
+    select: {
+      company:{
+        select: {
+          id: true,
+          company_name: true,
+          role_type: true,
+          social_credit_code: true,
+        }
+      },
+    }
+  },
   winning_bidder: {
     select: {
+      id: true,
       label: true,
       data_level: true,
       company: {

@@ -3,20 +3,20 @@ import type { Context } from "hono";
 import { sign } from "hono/jwt";
 
 import prisma from "../client/prisma";
-import { loginSchema } from "../schema/auth";
+import { loginSchema, type Users } from "../schema/auth";
 
 export class AuthController {
   async login(c: Context) {
     try {
-      const body = await c.req.json();
-      const validate = loginSchema.safeParse(body);
-      if (!validate.success) {
-        return c.json({ error: validate.error }, 400);
+      const body:Users = await c.req.json();
+      const { success, data, error } = loginSchema.safeParse(body);
+      if (! success) {
+        return c.json({ error }, 400);
       }
 
       const getUsers = await prisma.user.findFirst({
         where: {
-          email: validate.data.email,
+          email:  data.email,
         },
       });
 
@@ -24,8 +24,8 @@ export class AuthController {
         return c.json({ msg: "Email/Password Incorrect" }, 200);
       }
 
-      const verify = await Bun.password.verifySync(
-        validate.data.password,
+      const verify = await Bun.password.verify (
+        data.password,
         getUsers.password,
         "bcrypt"
       );

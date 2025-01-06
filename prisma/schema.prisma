@@ -24,13 +24,14 @@ model User {
 
 // 工程项目经理表
 model Manager {
-  id               String  @id @default(uuid())
-  name             String // 姓名：黄新东
-  major            String? // 专业：市政公用工程
-  cert_name        String? // 证书名称：一级注册建造师
-  cert_status      String? // 证书状态：注销
-  cert_level       String? // 证书等级：B级
-  id_card          String? // 身份证号
+  id          String  @id @default(uuid())
+  name        String // 姓名：黄新东
+  id_card     String // 身份证号
+  major       String? // 专业：建筑工程
+  cert_name   String? // 证书名称：一级注册建造师
+  cert_status String? // 证书状态：注销
+  cert_level  String? // 证书等级：B级
+
   phone            String? // 电话
   social_insurance String? // 社保情况：社保唯一
   title_rank       String? // 职称证书等级：高级工程师
@@ -50,6 +51,7 @@ model Manager {
 
   experiences ManagerExperience[] // 项目经理经历
 
+  @@unique([name, id_card])
   @@map("manager")
 }
 
@@ -111,6 +113,7 @@ model Project {
   construction_permits   ConstructionPermit[] // 项目施工许可
   completion_acceptances CompletionAcceptance[] // 竣工验收
   acceptance_filings     AcceptanceFiling[] // 竣工验收备案
+  companies              ProjBaseOnCompanies[] // 项目与公司多对多关系
 
   @@map("project")
 }
@@ -145,7 +148,7 @@ model WinningBidder {
   label       String    @default("项目招投标信息")
   data_level  DataLevel @default(D) // 数据等级：A级
   tender_type String? // 招标类型：施工、设计、监理、其他
-  wb_date     DateTime  @default(now()) @db.Timestamptz // 中标时间：2018-03-01
+  wb_date     DateTime  @default(now()) @db.Timestamp // 中标时间：2018-03-01
   wb_amount   Float? // 中标金额：11171.6
   wb_no       String    @unique // 中标编号：3710811801310101-BD-001
 
@@ -272,9 +275,13 @@ model Company {
   company_name       String // 公司名称
   social_credit_code String @default("") // 社会信用代码
 
-  role_type String @default("施工企业") // 企业角色：设计企业，施工企业，监理企业, 勘察企业
-  extra3    Int    @default(0) // 额外字段3
-  extra4    Float  @default(0) // 额外字段4
+  role_type   String   @default("施工企业") // 企业角色：设计企业，施工企业，监理企业, 勘察企业
+  cert_type   String   @default("建筑业企业资质") // 资质类别：建筑业企业资质，设计资质
+  cert_no     String   @default("") // 资质证书编号：D145022912
+  cert_name   String   @default("") // 资质证书名称：建筑工程施工总承包特级
+  cert_date   DateTime @db.Timestamp(0) // 发证日期
+  cert_expire DateTime @db.Timestamp(0) // 发证有效期
+  cert_office String   @default("") // 发证机关：广西壮族自治区住房和城乡建设厅
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -285,8 +292,24 @@ model Company {
   completion_acceptances CAsOnCompanies[] // 项目竣工验收与公司多对多关系
   managers               ManagersOnCompanies[] // 项目经理与公司多对多关系
   manager_experiences    ManagerExperience[] // 项目经理经历
+  projects               ProjBaseOnCompanies[] // 项目与公司多对多关系
 
   @@map("company")
+}
+
+model ProjBaseOnCompanies {
+  label String @default("项目基本信息与公司多对多关系")
+
+  company    Company @relation(fields: [company_id], references: [id])
+  company_id String
+
+  project Project @relation(fields: [proj_id], references: [id])
+  proj_id String
+
+  assigned_at DateTime @default(now())
+
+  @@id([company_id, proj_id])
+  @@map("projs_on_companies")
 }
 
 // 项目竣工验收与公司多对多关系
