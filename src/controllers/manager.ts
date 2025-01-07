@@ -56,7 +56,7 @@ export class ManagerController {
 
   public async delete(c: Context) {
     try {
-      const body = await c.req.query();
+      const body = c.req.query();
       const { success, data, error } = managerDeleteSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error }, 200);
@@ -72,7 +72,7 @@ export class ManagerController {
 
   public async update(c: Context) {
     try {
-      const body = await c.req.query();
+      const body = c.req.query();
       const { success, data, error } = managerDeleteSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error }, 200);
