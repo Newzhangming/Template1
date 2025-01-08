@@ -1,0 +1,25 @@
+### GET request with a header
+GET http://localhost:3005/v1/managers
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+### GET request with id
+GET http://localhost:3005/v1/manager?id=3734c047-6fe5-4958-abaf-6397fce63b96
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+### 用姓名和身份证发GET请求
+GET http://localhost:3005/v1/manager?name=白永刚&id_card=450106197502120010
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+### 用body请求创建一条新项目经理
+POST http://localhost:3005/v1/manager
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "name": "王庆峰",
+  "id_card": "330702**********18",
+  "cert_name": "一级注册建造师"
+}
