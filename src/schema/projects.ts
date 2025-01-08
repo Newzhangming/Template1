@@ -42,7 +42,7 @@ export const listSelect: Prisma.ProjectSelect = {
       company:{
         select: {
           id: true,
-          company_name: true,
+          name: true,
           role_type: true,
           social_credit_code: true,
         }
@@ -57,7 +57,7 @@ export const listSelect: Prisma.ProjectSelect = {
       company: {
         select: {
           id: true,
-          company_name: true,
+          name: true,
           role_type: true,
           social_credit_code: true,
           managers: true,
@@ -104,7 +104,7 @@ export const listSelect: Prisma.ProjectSelect = {
           company: {
             select: {
               id: true,
-              company_name: true,
+              name: true,
               role_type: true,
               social_credit_code: true,
               managers: {
@@ -139,7 +139,7 @@ export const listSelect: Prisma.ProjectSelect = {
           company: {
             select: {
               id: true,
-              company_name: true,
+              name: true,
               role_type: true,
               social_credit_code: true,
               managers: {

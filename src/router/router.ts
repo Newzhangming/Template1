@@ -5,6 +5,7 @@ import { poweredBy } from "hono/powered-by";
 import { secureHeaders } from "hono/secure-headers";
 
 import { CompanyController } from "../controllers/company.ts";
+import { FastGPTController } from "../controllers/fastgpt.ts";
 import { ManagerController } from "../controllers/manager.ts";
 import { ProjectsController } from "../controllers/project.ts";
 import { checkHeader } from "./check.ts";
@@ -14,6 +15,7 @@ app.use(secureHeaders());
 app.use(poweredBy());
 
 const company = new CompanyController();
+const fastGPT = new FastGPTController();
 const project = new ProjectsController();
 const manager = new ManagerController();
 
@@ -43,5 +45,9 @@ app.get("/v1/companies", company.findMany);
 app.get("/v1/company", company.findFirst);
 app.post("/v1/company", company.create);
 app.delete("/v1/company", company.delete);
+
+// 调用智能体
+app.use("/v1/fastgpt", checkHeader);
+app.post("/v1/fastgpt", fastGPT.entrance);
 
 export default app;

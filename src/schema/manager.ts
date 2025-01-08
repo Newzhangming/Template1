@@ -19,6 +19,21 @@ export const listSelect: Prisma.ManagerSelect = {
   id_card: true,
   cert_name: true,
   cert_status: true,
+  projects: {
+    select: {
+      id: true,
+      proj_name: true,
+    }
+  },
+  experiences: {
+    select: {
+      start_date: true,
+      end_date: true,
+      desc: true,
+      company_id: true,
+      company: { select: { name: true, } },
+    },
+  },
   created_at: true,
-  updated_at: true,
+  updated_at: false,
 };

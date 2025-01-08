@@ -265,7 +265,7 @@ model AcceptanceFiling {
 // 公司信息表
 model Company {
   id                 String @id @default(uuid())
-  company_name       String // 公司名称
+  name               String // 公司名称
   social_credit_code String @default("") // 社会信用代码
 
   role_type   String   @default("施工企业") // 企业角色：设计企业，施工企业，监理企业, 勘察企业

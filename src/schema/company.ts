@@ -15,7 +15,7 @@ export type Company = z.infer<typeof companySchema>;
 
 export const listSelect: Prisma.CompanySelect = {
   id: true,
-  company_name: true,
+  name: true,
   role_type: true,
   cert_name: true,
 };
