@@ -28,10 +28,10 @@ export const listSelect: Prisma.ProjectSelect = {
   created_at: true,
   proj_units: {
     select: {
-      id: true,
+      id: false,
       label: true,
-      proj_id: true,
-      unit_no: true,
+      proj_id: false,
+      unit_no: false,
       unit_name: true,
       unit_area: true,
       unit_cost: true,
