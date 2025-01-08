@@ -4,26 +4,22 @@ import { jwt } from "hono/jwt";
 import { poweredBy } from "hono/powered-by";
 import { secureHeaders } from "hono/secure-headers";
 
-import { AuthController } from "../controllers/auth";
+import { CompanyController } from "../controllers/company.ts";
 import { ManagerController } from "../controllers/manager.ts";
 import { ProjectsController } from "../controllers/project.ts";
-import { UsersController } from "../controllers/users";
 import { checkHeader } from "./check.ts";
 
 const app = new Hono();
 app.use(secureHeaders());
 app.use(poweredBy());
 
-const userController = new UsersController();
-const authController = new AuthController();
+const company = new CompanyController();
 const project = new ProjectsController();
 const manager = new ManagerController();
 
-app.post("/v1/login", authController.login);
-
 app.use("/v1/users/*", jwt({ secret: Bun.env.JWT_SECRET as string }));
-app.get("/v1/users", userController.getAll);
-app.post("/v1/users", userController.createUsers);
+// app.get("/v1/users", userController.getAll);
+// app.post("/v1/users", userController.createUsers);
 
 // 项目工程
 app.use("/v1/projects", checkHeader);
@@ -39,5 +35,13 @@ app.get("/v1/managers", manager.findMany);
 app.get("/v1/manager", manager.findFirst);
 app.post("/v1/manager", manager.create);
 app.delete("/v1/manager", manager.delete);
+
+// 施工单位
+app.use("/v1/companies", checkHeader);
+app.use("/v1/company", checkHeader);
+app.get("/v1/companies", company.findMany);
+app.get("/v1/company", company.findFirst);
+app.post("/v1/company", company.create);
+app.delete("/v1/company", company.delete);
 
 export default app;

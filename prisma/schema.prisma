@@ -15,13 +15,6 @@ enum DataLevel {
   D
 }
 
-model User {
-  id       String @id @default(uuid())
-  name     String
-  password String
-  email    String @unique
-}
-
 // 工程项目经理表
 model Manager {
   id          String  @id @default(uuid())
