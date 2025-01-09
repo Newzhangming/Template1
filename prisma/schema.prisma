@@ -84,14 +84,7 @@ model Project {
   region     String    @default("") // 行政区划：广西壮族自治区-南宁市
   address    String    @default("") // 项目地址：南宁市西乡塘区高新大道以南、发展大道以东
   scale_desc String    @default("") // 项目规模描述
-  proj_use   String    @default("商住楼") // 项目用途:商住楼、居住建筑配套工程、工业建筑、排水、道路、居住建筑、工业建筑
-
-  // 其它
-
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
+  proj_use   String    @default("商住楼") // 项目用途：商住楼、居住建筑配套工程、工业建筑、排水、道路、居住建筑、工业建筑
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -114,19 +107,15 @@ model Project {
 // 项目单体信息
 model ProjectUnit {
   id      String   @id @default(uuid())
+  label   String   @default("项目单体信息")
   project Project? @relation(fields: [proj_id], references: [id])
   proj_id String?
 
   unit_no   String? // 单体编号
   unit_name String? // 单体名称
-  unit_area Float? // 建筑面积
-  unit_cost Float? // 总造价
-  height    Float? // 建筑高度
-
-  label  String @default("项目单体信息")
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
+  unit_area Float   @default(0) // 建筑面积
+  unit_cost Float   @default(0) // 总造价
+  height    Float   @default(0) // 建筑高度
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -141,14 +130,9 @@ model WinningBidder {
   label       String    @default("项目招投标信息")
   data_level  DataLevel @default(D) // 数据等级：A级
   tender_type String? // 招标类型：施工、设计、监理、其他
-  wb_date     DateTime  @default(now()) @db.Timestamp // 中标时间：2018-03-01
-  wb_amount   Float? // 中标金额：11171.6
+  wb_date     DateTime? // 中标时间：2018-03-01
+  wb_amount   Float     @default(0) // 中标金额：11171.6
   wb_no       String    @unique // 中标编号：3710811801310101-BD-001
-
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -166,12 +150,12 @@ model WinningBidder {
 
 // 合同信息表
 model Contract {
-  id     String @id @default(uuid())
-  label  String @default("项目合同信息")
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
+  id      String @id @default(uuid())
+  cont_no String @unique // 合同编号：4101822210160001-HZ-001
+  label   String @default("项目合同信息")
+
+  // 合同签订日期
+  sign_date DateTime?
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -179,6 +163,9 @@ model Contract {
 
   project Project @relation(fields: [proj_id], references: [id])
   proj_id String  @unique
+
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
 
   @@map("contract")
 }
@@ -188,8 +175,8 @@ model ConstructionPermit {
   id         String    @id @default(uuid())
   label      String    @default("项目施工许可")
   data_level DataLevel @default(D) // 数据等级：A级
-  cp_amount  Float? // 项目施工许可合同金额
-  cp_area    Float? // 项目施工许可面积
+  cp_amount  Float     @default(0) // 项目施工许可合同金额
+  cp_area    Float     @default(0) // 项目施工许可面积
   cp_date    DateTime? // 发放项目施工许可证日期
   cp_no      String? // 项目施工许可证编号
 
@@ -213,8 +200,8 @@ model CompletionAcceptance {
   id          String    @id @default(uuid())
   label       String    @default("项目竣工验收")
   data_level  DataLevel @default(D) // 数据等级：A级
-  actual_cost Float? // 实际造价
-  actual_area Float? // 实际面积
+  actual_cost Float     @default(0) // 实际造价
+  actual_area Float     @default(0) // 实际面积
   cp_no       String? // 项目施工许可证编号
   actual_date DateTime? // 实际竣工验收备案时间
 
@@ -239,8 +226,8 @@ model AcceptanceFiling {
   id          String    @id @default(uuid())
   label       String    @default("项目竣工验收备案")
   data_level  DataLevel @default(D) // 数据等级：A级
-  actual_cost Float? // 实际造价
-  actual_area Float? // 实际面积
+  actual_cost Float     @default(0) // 实际造价
+  actual_area Float     @default(0) // 实际面积
   actual_date DateTime? // 实际竣工验收备案时间
   af_no       String? // 竣工验收备案编号
   cp_no       String? // 项目施工许可证编号
@@ -268,13 +255,13 @@ model Company {
   name               String // 公司名称
   social_credit_code String @default("") // 社会信用代码
 
-  role_type   String   @default("施工企业") // 企业角色：设计企业，施工企业，监理企业, 勘察企业
-  cert_type   String   @default("建筑业企业资质") // 资质类别：建筑业企业资质，设计资质
-  cert_no     String   @default("") // 资质证书编号：D145022912
-  cert_name   String   @default("") // 资质证书名称：建筑工程施工总承包特级
-  cert_date   DateTime @db.Timestamp(0) // 发证日期
-  cert_expire DateTime @db.Timestamp(0) // 发证有效期
-  cert_office String   @default("") // 发证机关：广西壮族自治区住房和城乡建设厅
+  role_type   String    @default("施工") // 企业角色：设计，施工，监理, 勘察
+  cert_type   String    @default("建筑业企业资质") // 资质类别：建筑业企业资质，设计资质
+  cert_no     String    @default("") // 资质证书编号：D145022912
+  cert_name   String    @default("") // 资质证书名称：建筑工程施工总承包特级
+  cert_date   DateTime? // 发证日期
+  cert_expire DateTime? // 发证有效期
+  cert_office String    @default("") // 发证机关：广西壮族自治区住房和城乡建设厅
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -286,6 +273,7 @@ model Company {
   managers               ManagersOnCompanies[] // 项目经理与公司多对多关系
   manager_experiences    ManagerExperience[] // 项目经理经历
   projects               ProjBaseOnCompanies[] // 项目与公司多对多关系
+  contracts              Contract[] // 项目合同
 
   @@map("company")
 }

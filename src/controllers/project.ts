@@ -6,7 +6,9 @@ import {
   createSelect,
   listSelect,
   type ProjectCreate,
-} from "../schema/projects";
+  type ProjectUpsert,
+  upsertSchema,
+} from "../schema/project.ts";
 
 export class ProjectsController {
   async findFirst(c: Context) {
@@ -63,6 +65,69 @@ export class ProjectsController {
         data,
       };
       const result = await prismaProject.project.create(prismaArgs);
+
+      return c.json({ msg: "success", data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async upsert(c: Context) {
+    try {
+      const body: ProjectUpsert = await c.req.json();
+      const { success, error, data } = upsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      const update: Partial<ProjectUpsert> = {};
+      if (data.proj_name) {
+        update.proj_name = data.proj_name;
+      }
+      if (data.proj_no) {
+        update.proj_no = data.proj_no;
+      }
+      if (data.total_area !== undefined) {
+        update.total_area = data.total_area;
+      }
+      if (data.proj_type) {
+        update.proj_type = data.proj_type;
+      }
+      if (data.proj_use) {
+        update.proj_use = data.proj_use;
+      }
+      if (data.address) {
+        update.address = data.address;
+      }
+      if (data.region) {
+        update.region = data.region;
+      }
+      if (data.scale_desc) {
+        update.scale_desc = data.scale_desc;
+      }
+      if (data.data_level) {
+        update.data_level = data.data_level;
+      }
+      if (data.manager_id) {
+        update.manager_id = data.manager_id;
+      } else if (data.manager_name) {
+        const manager = await prisma.manager.findFirst({
+          where: { name: data.manager_name, }, select: { id: true }
+        });
+        if (manager) {
+          update.manager_id = manager.id;
+        }
+        delete data.manager_name;
+      }
+
+      const prismaArgs: Prisma.ProjectUpsertArgs = {
+        select: { id: true, manager_id: true, updated_at: true, },
+        where: { proj_no: data.proj_no },
+        create: data,
+        update: update,
+      };
+      const result = await prismaProject.project.upsert(prismaArgs);
 
       return c.json({ msg: "success", data: result }, 200);
     } catch (e: unknown) {

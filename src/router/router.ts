@@ -5,9 +5,11 @@ import { poweredBy } from "hono/powered-by";
 import { secureHeaders } from "hono/secure-headers";
 
 import { CompanyController } from "../controllers/company.ts";
+import { ContractController } from "../controllers/contract.ts";
 import { FastGPTController } from "../controllers/fastgpt.ts";
 import { ManagerController } from "../controllers/manager.ts";
 import { ProjectsController } from "../controllers/project.ts";
+import { WinningBidderController } from "../controllers/winning-bidder.ts";
 import { checkHeader } from "./check.ts";
 
 const app = new Hono();
@@ -15,8 +17,10 @@ app.use(secureHeaders());
 app.use(poweredBy());
 
 const company = new CompanyController();
+const contract = new ContractController();
 const fastGPT = new FastGPTController();
 const project = new ProjectsController();
+const wbController = new WinningBidderController();
 const manager = new ManagerController();
 
 app.use("/v1/users/*", jwt({ secret: Bun.env.JWT_SECRET as string }));
@@ -29,6 +33,17 @@ app.use("/v1/project", checkHeader);
 app.get("/v1/projects", project.findMany);
 app.get("/v1/project", project.findFirst);
 app.post("/v1/project", project.create);
+app.post("/v1/project/upsert", project.upsert);
+
+// 项目中标
+app.use("/v1/winning-bidders", checkHeader);
+app.use("/v1/winning-bidder", checkHeader);
+app.post("/v1/winning-bidder/upsert", wbController.upsert);
+
+// 项目合同
+app.use("/v1/contracts", checkHeader);
+app.use("/v1/contract", checkHeader);
+app.post("/v1/contract/upsert", contract.upsert);
 
 // 项目经理
 app.use("/v1/managers", checkHeader);

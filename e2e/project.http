@@ -23,3 +23,22 @@ Access-Token: olM68n2XV1IvfSoZEKqG
   "proj_name": "广西亿鼎安吉商业广场",
   "data_level": "B"
 }
+
+### 添加或更新项目信息
+POST http://localhost:3005/v1/project/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "proj_no": "4101822210160001",
+  "proj_name": "隆盛水木清华一期A地块建设项目",
+  "proj_type": "房屋建筑工程",
+  "total_area": 0,
+  "region": "河南省-郑州市-荥阳市",
+  "address": "荥阳市棋源路与演武路交叉口东北侧",
+  "proj_use": "居住建筑",
+  "scale_desc": "",
+  "manager_name": "李登飞",
+  "data_level": "A"
+}
+
