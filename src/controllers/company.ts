@@ -2,7 +2,7 @@ import type { Context } from "hono";
 
 import prisma from "../client/prisma";
 import type { Prisma } from "../client/prisma.ts";
-import { companyDeleteSchema, listSelect } from "../schema/company.ts";
+import { type CompanyUpsert, deleteSchema, listSelect, upsertSchema } from "../schema/company.ts";
 
 export class CompanyController {
   public async findFirst(c: Context) {
@@ -47,7 +47,7 @@ export class CompanyController {
   public async delete(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = companyDeleteSchema.safeParse(body);
+      const { success, data, error } = deleteSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error }, 200);
       }
@@ -63,7 +63,7 @@ export class CompanyController {
   public async update(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = companyDeleteSchema.safeParse(body);
+      const { success, data, error } = deleteSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error }, 200);
       }
@@ -72,6 +72,54 @@ export class CompanyController {
       return c.json({ msg: "success", data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async upsert(c: Context) {
+    try {
+      const body: CompanyUpsert = await c.req.json();
+      const { success, error, data } = upsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      const update: Partial<CompanyUpsert> = {};
+      if (data.name) {
+        update.name = data.name;
+      }
+      if (data.social_credit_code) {
+        update.social_credit_code = data.social_credit_code;
+      }
+      if (data.role_type) {
+        update.role_type = data.role_type;
+      }
+      if (data.cert_type) {
+        update.cert_type = data.cert_type;
+      }
+      if (data.cert_no) {
+        update.cert_no = data.cert_no;
+      }
+      if (data.cert_name) {
+        update.cert_name = data.cert_name;
+      }
+      if (data.role_type) {
+        update.role_type = data.role_type;
+      }
+      const cert_date = data.cert_date ? new Date(data.cert_date) : undefined;
+      const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
+
+      const prismaArgs: Prisma.CompanyUpsertArgs = {
+        select: listSelect,
+        where: { name: data.name },
+        create: { ...data, cert_date, cert_expire },
+        update: { ...update, cert_date, cert_expire },
+      };
+      const result = await prisma.company.upsert(prismaArgs);
+
+      return c.json({ msg: "success", data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
   }

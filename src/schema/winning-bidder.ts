@@ -28,10 +28,16 @@ export const upsertSchema = z.object({
   manager_name: z.string().trim().optional(),
   // 项目经理身份证
   manager_id_card: z.string().trim().optional(),
+
   // 施工公司名称
   company_name: z.string().trim().optional(),
+
+  // 施工公司社会信用代码
+  social_credit_code: z.string().trim().optional(),
+
   // 企业角色
   role_type: z.string().trim().optional(),
+
   // 项目规模
   scale_desc: z.string().trim().optional(),
 });

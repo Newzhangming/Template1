@@ -24,6 +24,7 @@ export class ContractController {
       }
       const sign_date = data.sign_date ? new Date(data.sign_date) : undefined;
 
+      let company_id = data.company_id || '';
       let proj_id = data.proj_id || '';
       const proj_name = data.proj_name;
       const company_name = data.company_name;
@@ -55,15 +56,23 @@ export class ContractController {
           select: { id: true },
         });
         if (company) {
-          data.company_id = company.id;
+          company_id = company.id;
         }
+      }
+
+      if (company_id && proj_id) {
+        await prisma.projBaseOnCompanies.upsert({
+          where: { company_id_proj_id: { company_id, proj_id } },
+          create: { company_id, proj_id },
+          update: { company_id, proj_id },
+        });
       }
 
       const prismaArgs: Prisma.ContractUpsertArgs = {
         select: listSelect,
         where: { cont_no: data.cont_no },
-        create: { ...data, sign_date, proj_id },
-        update: { ...update, sign_date },
+        create: { ...data, sign_date, proj_id, company_id },
+        update: { ...update, sign_date, proj_id, company_id },
       };
       const result = await prisma.contract.upsert(prismaArgs);
 

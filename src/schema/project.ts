@@ -53,8 +53,8 @@ export const listSelect: Prisma.ProjectSelect = {
   scale_desc: true,
   total_area: true,
   created_at: true,
-  contract:{
-    select:{
+  contract: {
+    select: {
       label: true,
       sign_date: true,
       company: {
@@ -134,7 +134,8 @@ export const listSelect: Prisma.ProjectSelect = {
       data_level: true,
       actual_area: true,
       actual_cost: true,
-      actual_date: true,
+      proj_start_date: true,
+      af_date: true,
       af_no: true,
       cp_no: true,
       companies: {
@@ -170,7 +171,8 @@ export const listSelect: Prisma.ProjectSelect = {
       data_level: true,
       actual_area: true,
       actual_cost: true,
-      actual_date: true,
+      proj_start_date: true,
+      ca_date: true,
       cp_no: true,
       companies: {
         select: {

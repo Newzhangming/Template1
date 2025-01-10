@@ -1,0 +1,14 @@
+### 添加或更新项目施工许可信息
+POST http://localhost:3005/v1/construction-permit/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "data_level": "A",
+  "cp_amount": 9768.48,
+  "cp_area": 0,
+  "cp_no": "4101822210160001-SX-001",
+  "cp_date": "2018-11-02",
+  "proj_no": "4101822210160001",
+  "company_name": "河南东顺建设工程有限公司"
+}

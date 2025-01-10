@@ -41,6 +41,7 @@ export class WinningBidderController {
 
       const proj_no = data.proj_no;
       const company_name = data.company_name;
+      const social_credit_code = data.social_credit_code;
       const manager_name = data.manager_name;
       const manager_id_card = data.manager_id_card;
       const role_type = data.role_type;
@@ -48,6 +49,7 @@ export class WinningBidderController {
 
       delete data.proj_no;
       delete data.company_name;
+      delete data.social_credit_code;
       delete data.manager_name;
       delete data.manager_id_card;
       delete data.role_type;
@@ -78,7 +80,7 @@ export class WinningBidderController {
           data.company_id = company.id;
         } else {
           const company = await prisma.company.create({
-            data: { name: company_name, role_type },
+            data: { name: company_name, role_type, social_credit_code },
             select: { id: true },
           });
           data.company_id = company.id;

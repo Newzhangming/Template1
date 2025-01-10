@@ -178,12 +178,7 @@ model ConstructionPermit {
   cp_amount  Float     @default(0) // 项目施工许可合同金额
   cp_area    Float     @default(0) // 项目施工许可面积
   cp_date    DateTime? // 发放项目施工许可证日期
-  cp_no      String? // 项目施工许可证编号
-
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
+  cp_no      String    @unique // 项目施工许可证编号
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -192,50 +187,24 @@ model ConstructionPermit {
   project Project? @relation(fields: [proj_id], references: [id])
   proj_id String?
 
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
+
   @@map("construction_permit")
-}
-
-// 竣工验收
-model CompletionAcceptance {
-  id          String    @id @default(uuid())
-  label       String    @default("项目竣工验收")
-  data_level  DataLevel @default(D) // 数据等级：A级
-  actual_cost Float     @default(0) // 实际造价
-  actual_area Float     @default(0) // 实际面积
-  cp_no       String? // 项目施工许可证编号
-  actual_date DateTime? // 实际竣工验收备案时间
-
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
-
-  deleted    String   @default("no")
-  created_at DateTime @default(now()) @db.Timestamptz
-  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
-
-  project   Project?         @relation(fields: [proj_id], references: [id])
-  proj_id   String?
-  companies CAsOnCompanies[]
-
-  @@map("completion_acceptance")
 }
 
 // 项目竣工验收备案
 model AcceptanceFiling {
-  id          String    @id @default(uuid())
-  label       String    @default("项目竣工验收备案")
-  data_level  DataLevel @default(D) // 数据等级：A级
-  actual_cost Float     @default(0) // 实际造价
-  actual_area Float     @default(0) // 实际面积
-  actual_date DateTime? // 实际竣工验收备案时间
-  af_no       String? // 竣工验收备案编号
-  cp_no       String? // 项目施工许可证编号
-
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 Int    @default(0) // 额外字段3
-  extra4 Float  @default(0) // 额外字段4
+  id              String    @id @default(uuid())
+  label           String    @default("项目竣工验收备案")
+  data_level      DataLevel @default(D) // 数据等级：A级
+  actual_cost     Float     @default(0) // 实际造价
+  actual_area     Float     @default(0) // 实际面积
+  actual_date     DateTime? // 实际竣工验收备案时间
+  proj_start_date DateTime? // 实际开工日期
+  af_date         DateTime? // 实际竣工验收备案日期
+  af_no           String    @unique // 竣工验收备案编号
+  cp_no           String    @unique // 项目施工许可证编号
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -249,10 +218,33 @@ model AcceptanceFiling {
   @@map("acceptance_filing")
 }
 
+// 项目竣工验收
+model CompletionAcceptance {
+  id              String    @id @default(uuid())
+  label           String    @default("项目竣工验收")
+  data_level      DataLevel @default(D) // 数据等级：A级
+  actual_cost     Float     @default(0) // 实际造价
+  actual_area     Float     @default(0) // 实际面积
+  cp_no           String? // 项目施工许可证编号
+  actual_date     DateTime? // 实际竣工验收备案时间
+  proj_start_date DateTime? // 实际开工日期
+  ca_date         DateTime? // 实际竣工验收时间
+
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  project   Project?         @relation(fields: [proj_id], references: [id])
+  proj_id   String?
+  companies CAsOnCompanies[]
+
+  @@map("completion_acceptance")
+}
+
 // 公司信息表
 model Company {
   id                 String @id @default(uuid())
-  name               String // 公司名称
+  name               String @unique // 公司名称
   social_credit_code String @default("") // 社会信用代码
 
   role_type   String    @default("施工") // 企业角色：设计，施工，监理, 勘察
@@ -274,6 +266,7 @@ model Company {
   manager_experiences    ManagerExperience[] // 项目经理经历
   projects               ProjBaseOnCompanies[] // 项目与公司多对多关系
   contracts              Contract[] // 项目合同
+  construction_permits   ConstructionPermit[] // 项目施工许可
 
   @@map("company")
 }

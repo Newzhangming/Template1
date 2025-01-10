@@ -1,0 +1,16 @@
+### 施工公司 company
+POST http://localhost:3005/v1/company/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "name": "河南东顺建设工程有限公司",
+  "social_credit_code": "91410581396069396W",
+  "role_type": "施工",
+  "cert_type": "建筑业企业资质",
+  "cert_no": "D141170389",
+  "cert_name": "建筑工程施工总承包一级",
+  "cert_date": "2023-01-18",
+  "cert_expire": "2028-01-18",
+  "cert_office": "住房和城乡建设部"
+}
