@@ -2,19 +2,33 @@ import type { Context } from "hono";
 
 import prisma from "../client/prisma";
 import type { Prisma } from "../client/prisma.ts";
-import { type CompanyUpsert, deleteSchema, listSelect, upsertSchema } from "../schema/company.ts";
+import {
+  type CompanyUpsert,
+  deleteSchema,
+  firstSelect,
+  listSelect,
+  upsertSchema,
+  upsertSelect
+} from "../schema/company.ts";
 
 export class CompanyController {
   public async findFirst(c: Context) {
     try {
-      const { id } = c.req.query();
+      const { id, name, social_credit_code } = c.req.query();
       const where: Prisma.CompanyWhereInput = { deleted: 'no' };
       if (id) {
         where.id = id;
+      } else if (name) {
+        where.name = name;
+      } else if (social_credit_code) {
+        where.social_credit_code = social_credit_code;
       }
-      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: listSelect, where };
-
+      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: firstSelect, where };
       const result = await prisma.company.findFirst(prismaArgs);
+      if (!result) {
+        return c.json({ msg: "查无数据", data: null }, 200);
+      }
+
       return c.json({ msg: "success", data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting company: ${e}`);
@@ -110,7 +124,7 @@ export class CompanyController {
       const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
 
       const prismaArgs: Prisma.CompanyUpsertArgs = {
-        select: listSelect,
+        select: upsertSelect,
         where: { name: data.name },
         create: { ...data, cert_date, cert_expire },
         update: { ...update, cert_date, cert_expire },

@@ -42,6 +42,14 @@ export const upsertSchema = z.object({
 export type ProjectCreate = z.infer<typeof createSchema>;
 export type ProjectUpsert = z.infer<typeof upsertSchema>;
 
+export const tinyListSelect: Prisma.ProjectSelect = {
+  proj_no: true,
+  proj_name: true,
+  data_level: true,
+  proj_type: true,
+  total_area: true,
+  updated_at: true,
+};
 export const listSelect: Prisma.ProjectSelect = {
   id: true,
   proj_no: true,

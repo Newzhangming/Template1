@@ -7,10 +7,37 @@ import {
   listSelect,
   type ProjectCreate,
   type ProjectUpsert,
+  tinyListSelect,
   upsertSchema,
 } from "../schema/project.ts";
 
 export class ProjectsController {
+  async findTinyList(c: Context) {
+    const { proj_name, proj_no } = c.req.query();
+    try {
+      const where: Prisma.ProjectWhereInput = {};
+      if (proj_name) {
+        where.proj_name = { contains: proj_name };
+      } else if (proj_no) {
+        where.proj_no = { equals: proj_no };
+      }
+
+      const prismaArgs: Prisma.ProjectFindManyArgs = {
+        select: tinyListSelect,
+        where,
+        orderBy: { created_at: "desc" },
+      };
+      const [result, total] = await Promise.all([
+        prismaProject.project.findMany(prismaArgs),
+        prisma.project.count({ where }),
+      ]);
+      return c.json({ msg: "success", total, data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
   async findFirst(c: Context) {
     try {
       const { proj_name, proj_no, id } = c.req.query();

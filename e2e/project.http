@@ -42,3 +42,8 @@ Access-Token: olM68n2XV1IvfSoZEKqG
   "data_level": "A"
 }
 
+### 查询项目小部分字段列表
+GET http://localhost:3005/v1/project/tiny-list
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+

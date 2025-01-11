@@ -35,6 +35,49 @@ export const deleteSchema = z.object({
 export type CompanyUpsert = z.infer<typeof upsertSchema>;
 
 export const listSelect: Prisma.CompanySelect = {
+  name: true,
+  role_type: true,
+  cert_name: true,
+  cert_type: true,
+  cert_date: true,
+  cert_expire: true,
+  cert_office: true,
+  updated_at: true,
+  managers: {
+    select: {
+      manager: {
+        select: {
+          name: true,
+          id_card: true
+        }
+      }
+    }
+  }
+};
+
+export const firstSelect: Prisma.CompanySelect = {
+  id: true,
+  name: true,
+  role_type: true,
+  cert_name: true,
+  cert_type: true,
+  cert_date: true,
+  cert_expire: true,
+  cert_office: true,
+  updated_at: true,
+  managers: {
+    select: {
+      manager: {
+        select: {
+          id: true,
+          name: true,
+        }
+      }
+    }
+  }
+};
+
+export const upsertSelect: Prisma.CompanySelect = {
   id: true,
   updated_at: true,
 };
