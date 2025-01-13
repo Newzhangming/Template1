@@ -1,17 +1,19 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma, { type Prisma, prismaProject } from "../client/prisma";
+import prisma, { type Prisma, prismaProject } from '../client/prisma';
 import {
+  companyUpsertSchema,
   createSchema,
   createSelect,
   listSelect,
+  type ProjectCompanyUpsert,
   type ProjectCreate,
   type ProjectUnitUpsert,
   type ProjectUpsert,
   tinyListSelect,
   unitUpsertSchema,
   upsertSchema,
-} from "../schema/project.ts";
+} from '../schema/project.ts';
 
 export class ProjectsController {
   async findTinyList(c: Context) {
@@ -24,16 +26,9 @@ export class ProjectsController {
         where.proj_no = { equals: proj_no };
       }
 
-      const prismaArgs: Prisma.ProjectFindManyArgs = {
-        select: tinyListSelect,
-        where,
-        orderBy: { created_at: "desc" },
-      };
-      const [result, total] = await Promise.all([
-        prismaProject.project.findMany(prismaArgs),
-        prisma.project.count({ where }),
-      ]);
-      return c.json({ msg: "success", total, data: result }, 200);
+      const prismaArgs: Prisma.ProjectFindManyArgs = { select: tinyListSelect, where, orderBy: { created_at: 'desc' } };
+      const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
+      return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
@@ -55,7 +50,7 @@ export class ProjectsController {
       }
       const prismaArgs: Prisma.ProjectFindFirstArgs = { select: listSelect, where };
       const result = await prismaProject.project.findFirst(prismaArgs);
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
@@ -65,16 +60,9 @@ export class ProjectsController {
   async findMany(c: Context) {
     try {
       const where: Prisma.ProjectWhereInput = {};
-      const prismaArgs: Prisma.ProjectFindManyArgs = {
-        select: listSelect,
-        where,
-        orderBy: { created_at: "desc" },
-      };
-      const [result, total] = await Promise.all([
-        prismaProject.project.findMany(prismaArgs),
-        prisma.project.count({ where }),
-      ]);
-      return c.json({ msg: "success", total, data: result }, 200);
+      const prismaArgs: Prisma.ProjectFindManyArgs = { select: listSelect, where, orderBy: { created_at: 'desc' } };
+      const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
+      return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
@@ -89,13 +77,10 @@ export class ProjectsController {
         return c.json({ msg: error }, 200);
       }
 
-      const prismaArgs: Prisma.ProjectCreateArgs = {
-        select: createSelect,
-        data,
-      };
+      const prismaArgs: Prisma.ProjectCreateArgs = { select: createSelect, data };
       const result = await prismaProject.project.create(prismaArgs);
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
@@ -142,7 +127,8 @@ export class ProjectsController {
         update.manager_id = data.manager_id;
       } else if (data.manager_name) {
         const manager = await prisma.manager.findFirst({
-          where: { name: data.manager_name, }, select: { id: true }
+          where: { name: data.manager_name },
+          select: { id: true },
         });
         if (manager) {
           update.manager_id = manager.id;
@@ -151,14 +137,14 @@ export class ProjectsController {
       }
 
       const prismaArgs: Prisma.ProjectUpsertArgs = {
-        select: { id: true, manager_id: true, updated_at: true, },
+        select: { id: true, manager_id: true, updated_at: true },
         where: { proj_no: data.proj_no },
         create: data,
         update: update,
       };
       const result = await prismaProject.project.upsert(prismaArgs);
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
@@ -173,10 +159,7 @@ export class ProjectsController {
         return c.json({ msg: error }, 200);
       }
 
-      const project = await prisma.project.findFirst({
-        where: { proj_no: data.proj_no },
-        select: { id: true }
-      });
+      const project = await prisma.project.findFirst({ where: { proj_no: data.proj_no }, select: { id: true } });
       if (!project) {
         return c.json({ msg: `无法根据项目编号:${data.proj_no}查询到项目信息` }, 200);
       }
@@ -191,15 +174,69 @@ export class ProjectsController {
           unit_cost: unit.unit_cost,
           height: unit.height,
         };
-        promises.push(prisma.projectUnit.upsert({
-          select: { id: true, updated_at: true, },
-          where: { proj_id_unit_no: { proj_id: project.id, unit_no: unit.unit_no } },
-          create: unitData,
-          update: unitData,
-        }));
+        promises.push(
+          prisma.projectUnit.upsert({
+            select: { id: true, updated_at: true },
+            where: { proj_id_unit_no: { proj_id: project.id, unit_no: unit.unit_no } },
+            create: unitData,
+            update: unitData,
+          }),
+        );
       }
       const result = await Promise.all(promises);
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result.length }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async companyUpsert(c: Context) {
+    try {
+      const body: ProjectCompanyUpsert = await c.req.json();
+      const { success, error, data } = companyUpsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      const project = await prisma.project.findFirst({
+        where: { proj_no: data.proj_no },
+        select: { id: true },
+      });
+      if (!project) {
+        return c.json({ msg: `无法根据项目编号:${data.proj_no}查询到项目信息` }, 200);
+      }
+
+      const companyPromises = [];
+      for (const item of data.companies) {
+        const companyData = { name: item.name, role_type: item.role_type, social_credit_code: item.social_credit_code };
+        companyPromises.push(
+          prisma.company.upsert({
+            select: { id: true, name: true },
+            where: { name: item.name },
+            create: companyData,
+            update: companyData,
+          }),
+        );
+      }
+      const companyResult = await Promise.all(companyPromises);
+
+      const promises = [];
+      for (const company of companyResult) {
+        const company_id = company.id;
+        const proj_id = project.id;
+        promises.push(
+          prisma.projBaseOnCompanies.upsert({
+            select: { label: true },
+            where: { company_id_proj_id: { company_id, proj_id } },
+            create: { company_id, proj_id },
+            update: { company_id, proj_id },
+          }),
+        );
+      }
+
+      const result = await Promise.all(promises);
+      return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);

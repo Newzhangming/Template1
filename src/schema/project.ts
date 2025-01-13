@@ -1,11 +1,11 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import type { Prisma } from "../client/prisma.ts";
+import type { Prisma } from '../client/prisma.ts';
 
 export const createSchema = z.object({
-  proj_no: z.string({ required_error: "项目编号是必填项" }).trim().max(16),
-  proj_name: z.string({ required_error: "项目名称是必填项" }).trim().min(1, "项目名称是不允许为空"),
-  data_level: z.enum(["A", "B", "C", "D"]),
+  proj_no: z.string({ required_error: '项目编号是必填项' }).trim().max(16),
+  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(1, '项目名称是不允许为空'),
+  data_level: z.enum(['A', 'B', 'C', 'D']),
   address: z.string().trim().max(200).optional(),
   scale_desc: z.string().trim().max(900).optional(),
   proj_use: z.string().trim().max(20).optional(),
@@ -15,13 +15,13 @@ export const createSchema = z.object({
 
 export const upsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
-  proj_name: z.string({ required_error: "项目编号是必填项" }).trim().min(3).max(30),
+  proj_name: z.string({ required_error: '项目编号是必填项' }).trim().min(3).max(30),
   // 项目编号：4101822210160001
-  proj_no: z.string({ required_error: "项目编号是必填项" }).trim().length(16),
+  proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
   // 项目分类：房屋建筑工程
-  proj_type: z.string({ required_error: "项目分类是必填项" }).trim().max(6),
+  proj_type: z.string({ required_error: '项目分类是必填项' }).trim().max(6),
   // 数据等级：A、B、C、D
-  data_level: z.enum(["A", "B", "C", "D"]),
+  data_level: z.enum(['A', 'B', 'C', 'D']),
   // 工程用途：商住楼、居住建筑配套工程、工业建筑、排水、道路、居住建筑、工业建筑
   proj_use: z.string().trim().max(8).optional(),
   // 行政区划：河南省-郑州市-荥阳市
@@ -31,20 +31,22 @@ export const upsertSchema = z.object({
   // 建设规模：框剪结构，1号楼、2号楼、3号楼地上30层，4号楼地上24层，其中商业裙楼地上3层，地下室地下2层。总建筑面积143473.53平方米，其中地上建筑（不包括商业裙楼）建筑面积88559.97平方米，商业裙楼建筑面积22300.28平方米，地下室建筑面积32613.28平方米。
   scale_desc: z.string().trim().max(274).optional(),
   // 具体地点: 荥阳市棋源路与演武路交叉口东北侧
-  address: z.string({ message: "具体地点长度不能200字符" }).trim().max(200).optional(),
+  address: z.string({ message: '具体地点长度不能200字符' }).trim().max(200).optional(),
   // 项目经理ID: xxx
-  manager_id: z.string().optional().refine((val) => val ? z.string().uuid().safeParse(val).success : true,
-    { message: '如果填写了 manager_id，类型就必须是 UUID' }),
+  manager_id: z
+    .string()
+    .optional()
+    .refine((val) => (val ? z.string().uuid().safeParse(val).success : true), { message: '如果填写了 manager_id，类型就必须是 UUID' }),
   // 项目经理姓名: xxx
   manager_name: z.string().optional(),
 });
 
 const unitSchema = z.object({
   // 单体编号
-  unit_no: z.string({ required_error: "单体编号是必填项" }).trim().max(40),
+  unit_no: z.string({ required_error: '单体编号是必填项' }).trim().max(40),
 
   // 单体名称
-  unit_name: z.string({ required_error: "单体名称是必填项" }).trim().max(66),
+  unit_name: z.string({ required_error: '单体名称是必填项' }).trim().max(66),
 
   // 单体面积
   unit_area: z.number().min(0),
@@ -58,18 +60,43 @@ const unitSchema = z.object({
 
 export const unitUpsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
-  proj_name: z.string({ required_error: "项目名称是必填项" }).trim().min(3).max(60),
+  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3).max(60),
 
   // 项目编号：4101822210160001
-  proj_no: z.string({ required_error: "项目编号是必填项" }).trim().length(16),
+  proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
 
   // 项目单体信息
-  proj_units: z.array(unitSchema).min(1, { message: "单体信息不能为空" }),
+  proj_units: z.array(unitSchema).min(1, { message: '单体信息不能为空' }),
+});
+
+// 项目参与单位及相关负责人
+const companySchema = z.object({
+  // 企业角色
+  role_type: z.string({ required_error: '企业角色(role_type)是必填项' }).trim(),
+
+  name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
+
+  social_credit_code: z.string({ required_error: '企业社会信用代码是必填项' }).trim().length(18, 'social_credit_code cannot be empty'),
+
+  manager_name: z.string({ required_error: '负责人姓名是必填项' }).trim().min(2, '负责人姓名最少2个字'),
+
+  id_card: z.string({ required_error: '负责人身份证号码是必填项' }).trim().min(17, '负责人身份证号码长度不正确'),
+});
+export const companyUpsertSchema = z.object({
+  // 项目名称：隆盛水木清华一期A地块建设项目
+  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3).max(60),
+
+  // 项目编号：4101822210160001
+  proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
+
+  // 项目参与单位及相关负责人
+  companies: z.array(companySchema).min(1, { message: '项目参与单位及相关负责人不能为空' }),
 });
 
 export type ProjectCreate = z.infer<typeof createSchema>;
 export type ProjectUpsert = z.infer<typeof upsertSchema>;
 export type ProjectUnitUpsert = z.infer<typeof unitUpsertSchema>;
+export type ProjectCompanyUpsert = z.infer<typeof companyUpsertSchema>;
 
 export const tinyListSelect: Prisma.ProjectSelect = {
   proj_no: true,
@@ -99,7 +126,7 @@ export const listSelect: Prisma.ProjectSelect = {
           name: true,
         },
       },
-    }
+    },
   },
   proj_units: {
     select: {
@@ -118,9 +145,9 @@ export const listSelect: Prisma.ProjectSelect = {
           name: true,
           role_type: true,
           social_credit_code: true,
-        }
+        },
       },
-    }
+    },
   },
   winning_bidder: {
     select: {
@@ -188,14 +215,14 @@ export const listSelect: Prisma.ProjectSelect = {
                       id: true,
                       id_card: true,
                       name: true,
-                    }
-                  }
-                }
+                    },
+                  },
+                },
               },
-            }
-          }
-        }
-      }
+            },
+          },
+        },
+      },
     },
   },
   // 竣工验收
@@ -224,14 +251,14 @@ export const listSelect: Prisma.ProjectSelect = {
                       id: true,
                       id_card: true,
                       name: true,
-                    }
-                  }
-                }
+                    },
+                  },
+                },
               },
-            }
-          }
-        }
-      }
+            },
+          },
+        },
+      },
     },
   },
 };

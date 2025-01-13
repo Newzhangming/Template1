@@ -17,22 +17,19 @@ enum DataLevel {
 
 // 工程项目经理表
 model Manager {
-  id          String  @id @default(uuid())
+  id          String    @id @default(uuid())
   name        String // 姓名：黄新东
   id_card     String // 身份证号
   major       String? // 专业：建筑工程
   cert_name   String? // 证书名称：一级注册建造师
   cert_status String? // 证书状态：注销
   cert_level  String? // 证书等级：B级
+  valid_date  DateTime? // 证书有效期
 
   phone            String? // 电话
   social_insurance String? // 社保情况：社保唯一
   title_rank       String? // 职称证书等级：高级工程师
   lending          String? // 挂证信息：中铁二十二局集团台州建设有限公司
-
-  extra1 String @default("") // 额外字段1
-  extra2 String @default("") // 额外字段2
-  extra3 String @default("") // 额外字段3
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -60,11 +57,7 @@ model ManagerExperience {
 
   start_date DateTime? // 开始时间
   end_date   DateTime? // 结束时间
-
-  extra1 String  @default("") // 额外字段1
-  extra2 String  @default("") // 额外字段2
-  extra3 String  @default("") // 额外字段3
-  desc   String? // 经历描述
+  desc       String? // 经历描述
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz

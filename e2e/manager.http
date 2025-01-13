@@ -23,3 +23,41 @@ Access-Token: olM68n2XV1IvfSoZEKqG
   "id_card": "330702**********18",
   "cert_name": "一级注册建造师"
 }
+
+### 更新项目经理信息
+POST http://localhost:3005/v1/manager/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "name": "王庆峰",
+  "id_card": "330702**********18",
+  "cert_name": "一级注册建造师",
+  "major": "建筑工程",
+  "valid_date": "2027年11月24日",
+  "lending": "浙江五一建设有限公司",
+  "experiences": [
+    {
+      "company_name": "浙江五一建设有限公司",
+      "manager_name": "王庆峰",
+      "start_date": "2024-11-25",
+      "end_date": "",
+      "desc": "2024-11-25 - 重新注册 - 建筑工程"
+    },
+    {
+      "company_name": "浙江五五建设有限公司",
+      "manager_name": "王庆峰",
+      "start_date": "2024-07-12",
+      "end_date": "2024-11-12",
+      "desc": "2024-07-12 - 重新注册 - 建筑工程;2024-11-12 - 注销手续 - 已注册专业"
+    },
+    {
+      "company_name": "江西交通工程开发有限公司",
+      "manager_name": "王庆峰",
+      "start_date": "2020-12-22",
+      "end_date": "2024-03-01",
+      "desc": "2020-12-22 - 初始注册 - 建筑工程;2024-01-25 - 重新注册 - 建筑工程;2024-03-01 - 注销手续 - 已注册专业"
+    }
+  ]
+}
+

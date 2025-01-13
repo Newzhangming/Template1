@@ -81,3 +81,23 @@ Access-Token: olM68n2XV1IvfSoZEKqG
   ]
 }
 
+
+### 添加或更新项目参与单位及相关负责人
+POST http://localhost:3005/v1/project/company/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "proj_no": "4501302012150001",
+  "proj_name": "广西亿鼎安吉商业广场",
+  "companies": [
+    {
+      "role_type": "施工企业",
+      "name": "广西建工第一建筑工程集团有限公司",
+      "social_credit_code": "91450000198229934T",
+      "manager_name": "白永刚",
+      "id_card": "450106**********10"
+    }
+  ]
+}
+

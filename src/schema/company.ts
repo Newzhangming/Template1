@@ -48,11 +48,11 @@ export const listSelect: Prisma.CompanySelect = {
       manager: {
         select: {
           name: true,
-          id_card: true
-        }
-      }
-    }
-  }
+          id_card: true,
+        },
+      },
+    },
+  },
 };
 
 export const firstSelect: Prisma.CompanySelect = {
@@ -71,10 +71,10 @@ export const firstSelect: Prisma.CompanySelect = {
         select: {
           id: true,
           name: true,
-        }
-      }
-    }
-  }
+        },
+      },
+    },
+  },
 };
 
 export const upsertSelect: Prisma.CompanySelect = {
