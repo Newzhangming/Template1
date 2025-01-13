@@ -39,8 +39,37 @@ export const upsertSchema = z.object({
   manager_name: z.string().optional(),
 });
 
+const unitSchema = z.object({
+  // 单体编号
+  unit_no: z.string({ required_error: "单体编号是必填项" }).trim().max(40),
+
+  // 单体名称
+  unit_name: z.string({ required_error: "单体名称是必填项" }).trim().max(66),
+
+  // 单体面积
+  unit_area: z.number().min(0),
+
+  // 单体造价
+  unit_cost: z.number().min(0),
+
+  // 单体高度
+  height: z.number().min(0),
+});
+
+export const unitUpsertSchema = z.object({
+  // 项目名称：隆盛水木清华一期A地块建设项目
+  proj_name: z.string({ required_error: "项目名称是必填项" }).trim().min(3).max(60),
+
+  // 项目编号：4101822210160001
+  proj_no: z.string({ required_error: "项目编号是必填项" }).trim().length(16),
+
+  // 项目单体信息
+  proj_units: z.array(unitSchema).min(1, { message: "单体信息不能为空" }),
+});
+
 export type ProjectCreate = z.infer<typeof createSchema>;
 export type ProjectUpsert = z.infer<typeof upsertSchema>;
+export type ProjectUnitUpsert = z.infer<typeof unitUpsertSchema>;
 
 export const tinyListSelect: Prisma.ProjectSelect = {
   proj_no: true,
@@ -76,8 +105,6 @@ export const listSelect: Prisma.ProjectSelect = {
     select: {
       id: false,
       label: true,
-      proj_id: false,
-      unit_no: false,
       unit_name: true,
       unit_area: true,
       unit_cost: true,

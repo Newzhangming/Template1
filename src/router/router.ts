@@ -39,6 +39,7 @@ app.get("/v1/project", project.findFirst);
 app.get("/v1/project/tiny-list", project.findTinyList);
 app.post("/v1/project", project.create);
 app.post("/v1/project/upsert", project.upsert);
+app.post("/v1/project/unit/upsert", project.unitUpsert);
 
 // 项目中标
 app.use("/v1/winning-bidders", checkHeader);

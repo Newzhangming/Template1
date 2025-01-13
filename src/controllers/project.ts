@@ -6,8 +6,10 @@ import {
   createSelect,
   listSelect,
   type ProjectCreate,
+  type ProjectUnitUpsert,
   type ProjectUpsert,
   tinyListSelect,
+  unitUpsertSchema,
   upsertSchema,
 } from "../schema/project.ts";
 
@@ -156,6 +158,47 @@ export class ProjectsController {
       };
       const result = await prismaProject.project.upsert(prismaArgs);
 
+      return c.json({ msg: "success", data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async unitUpsert(c: Context) {
+    try {
+      const body: ProjectUnitUpsert = await c.req.json();
+      const { success, error, data } = unitUpsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      const project = await prisma.project.findFirst({
+        where: { proj_no: data.proj_no },
+        select: { id: true }
+      });
+      if (!project) {
+        return c.json({ msg: `无法根据项目编号:${data.proj_no}查询到项目信息` }, 200);
+      }
+
+      const promises = [];
+      for (const unit of data.proj_units) {
+        const unitData = {
+          proj_id: project.id,
+          unit_no: unit.unit_no,
+          unit_name: unit.unit_name,
+          unit_area: unit.unit_area,
+          unit_cost: unit.unit_cost,
+          height: unit.height,
+        };
+        promises.push(prisma.projectUnit.upsert({
+          select: { id: true, updated_at: true, },
+          where: { proj_id_unit_no: { proj_id: project.id, unit_no: unit.unit_no } },
+          create: unitData,
+          update: unitData,
+        }));
+      }
+      const result = await Promise.all(promises);
       return c.json({ msg: "success", data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);

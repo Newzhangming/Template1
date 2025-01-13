@@ -47,3 +47,37 @@ GET http://localhost:3005/v1/project/tiny-list
 Content-Type: application/json
 Access-Token: olM68n2XV1IvfSoZEKqG
 
+
+### 添加或更新项目单体信息
+POST http://localhost:3005/v1/project/unit/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "proj_no": "4501302012150001",
+  "proj_name": "广西亿鼎安吉商业广场",
+  "proj_units": [
+    {
+      "unit_no": "4501302012150001-002",
+      "unit_name": "广西亿鼎安吉商业广场A座1#楼子单位工程",
+      "unit_area": 20697.34,
+      "unit_cost": 1651.57,
+      "height": 96.15
+    },
+    {
+      "unit_no": "4501302012150001-001",
+      "unit_name": "广西亿鼎安吉商业广场A座2#楼子单位工程",
+      "unit_area": 15043.53,
+      "unit_cost": 1169.22,
+      "height": 96.15
+    },
+    {
+      "unit_no": "4501302012150001-006",
+      "unit_name": "广西亿鼎安吉商业广场A座3#楼子单位工程",
+      "unit_area": 15080.91,
+      "unit_cost": 1235.16,
+      "height": 96.15
+    }
+  ]
+}
+

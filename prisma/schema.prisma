@@ -111,7 +111,7 @@ model ProjectUnit {
   project Project? @relation(fields: [proj_id], references: [id])
   proj_id String?
 
-  unit_no   String? // 单体编号
+  unit_no   String // 单体编号
   unit_name String? // 单体名称
   unit_area Float   @default(0) // 建筑面积
   unit_cost Float   @default(0) // 总造价
@@ -121,6 +121,7 @@ model ProjectUnit {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
+  @@unique([proj_id, unit_no])
   @@map("project_unit")
 }
 
