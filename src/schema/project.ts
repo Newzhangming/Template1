@@ -33,10 +33,8 @@ export const upsertSchema = z.object({
   // 具体地点: 荥阳市棋源路与演武路交叉口东北侧
   address: z.string({ message: '具体地点长度不能200字符' }).trim().max(200).optional(),
   // 项目经理ID: xxx
-  manager_id: z
-    .string()
-    .optional()
-    .refine((val) => (val ? z.string().uuid().safeParse(val).success : true), { message: '如果填写了 manager_id，类型就必须是 UUID' }),
+  manager_id: z.string().optional(),
+  // .refine((val) => (val ? z.string().uuid().safeParse(val).success : true), { message: '如果填写了 manager_id，类型就必须是 UUID' }),
   // 项目经理姓名: xxx
   manager_name: z.string().optional(),
 });

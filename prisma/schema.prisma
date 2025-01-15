@@ -194,7 +194,6 @@ model AcceptanceFiling {
   data_level      DataLevel @default(D) // 数据等级：A级
   actual_cost     Float     @default(0) // 实际造价
   actual_area     Float     @default(0) // 实际面积
-  actual_date     DateTime? // 实际竣工验收备案时间
   proj_start_date DateTime? // 实际开工日期
   af_date         DateTime? // 实际竣工验收备案日期
   af_no           String    @unique // 竣工验收备案编号
@@ -220,7 +219,6 @@ model CompletionAcceptance {
   actual_cost     Float     @default(0) // 实际造价
   actual_area     Float     @default(0) // 实际面积
   cp_no           String? // 项目施工许可证编号
-  actual_date     DateTime? // 实际竣工验收备案时间
   proj_start_date DateTime? // 实际开工日期
   ca_date         DateTime? // 实际竣工验收时间
 
@@ -274,7 +272,7 @@ model ProjBaseOnCompanies {
   project Project @relation(fields: [proj_id], references: [id])
   proj_id String
 
-  assigned_at DateTime @default(now())
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
   @@id([company_id, proj_id])
   @@map("projs_on_companies")
@@ -290,7 +288,7 @@ model CAsOnCompanies {
   completion_acceptance CompletionAcceptance @relation(fields: [ca_id], references: [id])
   ca_id                 String
 
-  assigned_at DateTime @default(now())
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
   @@id([company_id, ca_id])
   @@map("cas_on_companies")
@@ -306,7 +304,7 @@ model AFsOnCompanies {
   acceptance_filing AcceptanceFiling @relation(fields: [af_id], references: [id])
   af_id             String
 
-  assigned_at DateTime @default(now())
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
   @@id([company_id, af_id])
   @@map("afs_on_companies")
@@ -322,7 +320,7 @@ model ManagersOnCompanies {
   company    Company @relation(fields: [company_id], references: [id])
   company_id String
 
-  assigned_at DateTime @default(now())
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
   @@id([manager_id, company_id])
   @@map("managers_on_companies")

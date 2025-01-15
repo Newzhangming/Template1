@@ -1,7 +1,7 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma, { type Prisma } from "../client/prisma";
-import { type AcceptanceFilingUpsert, listSelect, upsertSchema } from "../schema/acceptance-filing.ts";
+import prisma, { type Prisma } from '../client/prisma';
+import { type AcceptanceFilingUpsert, upsertSchema } from '../schema/acceptance-filing.ts';
 
 // 项目竣工验收备案
 export class AcceptanceFilingController {
@@ -13,79 +13,81 @@ export class AcceptanceFilingController {
         return c.json({ msg: error }, 200);
       }
 
-      const update: Partial<AcceptanceFilingUpsert> = {};
-      if (data.data_level) {
-        update.data_level = data.data_level;
-      }
-      if (data.actual_cost) {
-        update.actual_cost = data.actual_cost;
-      }
-      if (data.actual_area) {
-        update.actual_area = data.actual_area;
-      }
-      if (data.af_no) {
-        update.af_no = data.af_no;
-      }
-      if (data.cp_no) {
-        update.cp_no = data.cp_no;
-      }
-
       const proj_start_date = data.proj_start_date ? new Date(data.proj_start_date) : undefined;
-      const af_date = data.af_date ? new Date(data.af_date) : undefined;
 
-      const company_name = data.company_name;
-      const proj_name = data.proj_name;
-      const scale_desc = data.scale_desc;
-      let company_id = "";
+      let proj_id = '';
+      let company_id = '';
 
-      delete data.proj_name;
-      delete data.company_name;
-      delete data.scale_desc;
-
-      if (company_name && scale_desc) {
-        const result = await prisma.company.findFirst({ where: { name: company_name }, select: { id: true } });
-        if (result) {
-          company_id = result.id;
-        }
-      }
-
-      if (proj_name) {
-        const result = await prisma.project.findFirst({
-          where: { proj_name },
+      if (data.proj_name) {
+        const result = await prisma.project.upsert({
           select: { id: true },
+          where: { proj_name: data.proj_name },
+          create: { proj_name: data.proj_name, proj_no: data.proj_no },
+          update: { proj_name: data.proj_name, proj_no: data.proj_no },
         });
-        if (result) {
-          const projData: Partial<Prisma.ProjectUncheckedUpdateInput> = {};
-          if (scale_desc) {
-            projData.scale_desc = scale_desc;
-          }
-          if (data.actual_area) {
-            projData.total_area = data.actual_area;
-          }
-          await prisma.project.update({ where: { id: result.id }, data: projData });
+        proj_id = result.id;
+      }
+
+      if (data.company_name) {
+        const result = await prisma.company.upsert({
+          select: { id: true },
+          where: { name: data.company_name },
+          create: { name: data.company_name, social_credit_code: data.social_credit_code },
+          update: { name: data.company_name, social_credit_code: data.social_credit_code },
+        });
+        company_id = result.id;
+      }
+
+      if (data.manager_name && data.id_card) {
+        const result = await prisma.manager.upsert({
+          select: { id: true },
+          where: { name_id_card: { name: data.manager_name, id_card: data.id_card } },
+          create: { id_card: data.id_card, name: data.manager_name },
+          update: { id_card: data.id_card, name: data.manager_name },
+        });
+        const manager_id = result.id;
+        await prisma.managersOnCompanies.upsert({
+          where: { manager_id_company_id: { manager_id, company_id } },
+          create: { company_id, manager_id },
+          update: { company_id, manager_id },
+        });
+      }
+
+      const promises = [];
+      for (const record of data.records) {
+        const af_date = record.af_date ? new Date(record.af_date) : undefined;
+        const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = {
+          select: { id: true },
+          where: { af_no: record.af_no },
+          create: { ...record, proj_start_date, proj_id, af_date },
+          update: { ...record, proj_start_date, proj_id, af_date },
+        };
+        promises.push(prisma.acceptanceFiling.upsert(prismaArgs));
+      }
+
+      const result = await Promise.all(promises);
+      promises.splice(0, promises.length);
+
+      for (const item of result) {
+        if (company_id && item.id) {
+          promises.push(
+            prisma.aFsOnCompanies.upsert({
+              where: { company_id_af_id: { company_id, af_id: item.id } },
+              create: { company_id, af_id: item.id },
+              update: { company_id, af_id: item.id },
+            }),
+          );
         }
       }
-
-      const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = {
-        select: listSelect,
-        where: { cp_no: data.cp_no },
-        create: { ...data, proj_start_date, af_date },
-        update: { ...update, proj_start_date, af_date },
-      };
-      const result = await prisma.acceptanceFiling.upsert(prismaArgs);
-
-      if (company_id && result.id) {
-        await prisma.aFsOnCompanies.upsert({
-          where: { company_id_af_id:{ company_id, af_id: result.id, } },
-          create: { company_id, af_id: result.id },
-          update: { company_id, af_id: result.id },
-        });
+      if (promises.length > 0) {
+        await Promise.all(promises);
+        promises.splice(0, promises.length);
       }
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 }

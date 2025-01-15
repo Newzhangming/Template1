@@ -37,10 +37,12 @@ export type CompanyUpsert = z.infer<typeof upsertSchema>;
 export const listSelect: Prisma.CompanySelect = {
   name: true,
   role_type: true,
+  social_credit_code: true,
   cert_name: true,
   cert_type: true,
   cert_date: true,
   cert_expire: true,
+  cert_no: true,
   cert_office: true,
   updated_at: true,
   managers: {

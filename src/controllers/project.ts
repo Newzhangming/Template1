@@ -123,9 +123,7 @@ export class ProjectsController {
       if (data.data_level) {
         update.data_level = data.data_level;
       }
-      if (data.manager_id) {
-        update.manager_id = data.manager_id;
-      } else if (data.manager_name) {
+      if (data.manager_name) {
         const manager = await prisma.manager.findFirst({
           where: { name: data.manager_name },
           select: { id: true },
@@ -137,7 +135,7 @@ export class ProjectsController {
       }
 
       const prismaArgs: Prisma.ProjectUpsertArgs = {
-        select: { id: true, manager_id: true, updated_at: true },
+        select: { id: true, updated_at: true },
         where: { proj_no: data.proj_no },
         create: data,
         update: update,
