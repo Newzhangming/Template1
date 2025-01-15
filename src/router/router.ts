@@ -11,6 +11,7 @@ import { ContractController } from '../controllers/contract.ts';
 import { FastGPTController } from '../controllers/fastgpt.ts';
 import { ManagerController } from '../controllers/manager.ts';
 import { ProjectsController } from '../controllers/project.ts';
+import { TaskController } from '../controllers/task.ts';
 import { WinningBidderController } from '../controllers/winning-bidder.ts';
 import { checkHeader } from './check.ts';
 
@@ -24,12 +25,19 @@ const cpController = new ConstructionPermitController();
 const contract = new ContractController();
 const fastGPT = new FastGPTController();
 const project = new ProjectsController();
+const task = new TaskController();
 const wbController = new WinningBidderController();
 const manager = new ManagerController();
 
 app.use('/v1/users/*', jwt({ secret: Bun.env.JWT_SECRET as string }));
 // app.get("/v1/users", userController.getAll);
 // app.post("/v1/users", userController.createUsers);
+
+// 采集任务
+app.use('/v1/tasks', checkHeader);
+app.use('/v1/task', checkHeader);
+app.get('/v1/tasks', task.findMany);
+app.post('/v1/task', task.create);
 
 // 项目工程
 app.use('/v1/projects', checkHeader);

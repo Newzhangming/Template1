@@ -1,0 +1,5 @@
+### GET request with a header
+GET http://localhost:3005/v1/tasks
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+ 

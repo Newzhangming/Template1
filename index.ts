@@ -1,23 +1,23 @@
-import Bun from "bun";
-import { Hono } from "hono";
-import { cors } from "hono/cors";
-import { etag } from "hono/etag";
-import { logger } from "hono/logger";
-import { prettyJSON } from "hono/pretty-json";
+import Bun from 'bun';
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import { etag } from 'hono/etag';
+import { logger } from 'hono/logger';
+import { prettyJSON } from 'hono/pretty-json';
 
-import apiRouter from "./src/router/router";
+import apiRouter from './src/router/router';
 
 const app = new Hono();
 
-app.use("*", etag(), logger());
-app.use("*", prettyJSON());
-app.use("*", cors());
+app.use('*', etag(), logger());
+app.use('*', prettyJSON());
+app.use('*', cors());
 
-app.get("/", (c) => {
-  return c.json({ msg: "Welcome To Bun.js Api!" });
+app.get('/', (c) => {
+  return c.json({ msg: 'Welcome To Bun.js Api!' });
 });
 
-app.mount("/", apiRouter.fetch);
-app.notFound((c) => c.json({ msg: "Not Found" }, 404));
+app.mount('/', apiRouter.fetch);
+app.notFound((c) => c.json({ msg: 'Not Found' }, 404));
 
 export default { port: Bun.env.PORT || 3000, fetch: app.fetch };

@@ -1,15 +1,8 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma from "../client/prisma";
-import type { Prisma } from "../client/prisma.ts";
-import {
-  type CompanyUpsert,
-  deleteSchema,
-  firstSelect,
-  listSelect,
-  upsertSchema,
-  upsertSelect
-} from "../schema/company.ts";
+import prisma from '../client/prisma';
+import type { Prisma } from '../client/prisma.ts';
+import { type CompanyUpsert, deleteSchema, firstSelect, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
 
 export class CompanyController {
   public async findFirst(c: Context) {
@@ -26,10 +19,10 @@ export class CompanyController {
       const prismaArgs: Prisma.CompanyFindFirstArgs = { select: firstSelect, where };
       const result = await prisma.company.findFirst(prismaArgs);
       if (!result) {
-        return c.json({ msg: "查无数据", data: null }, 200);
+        return c.json({ msg: '查无数据', data: null }, 200);
       }
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting company: ${e}`);
       return c.json({ msg: e }, 200);
@@ -51,7 +44,7 @@ export class CompanyController {
 
   public async create(c: Context) {
     try {
-      return c.json({ msg: "success", data: {} }, 201);
+      return c.json({ msg: 'success', data: {} }, 201);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
       return c.json({ msg: e }, 200);
@@ -67,7 +60,7 @@ export class CompanyController {
       }
 
       const result = await prisma.company.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
       return c.json({ msg: e }, 200);
@@ -83,7 +76,7 @@ export class CompanyController {
       }
 
       const result = await prisma.company.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
       return c.json({ msg: e }, 200);
@@ -131,7 +124,7 @@ export class CompanyController {
       };
       const result = await prisma.company.upsert(prismaArgs);
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
