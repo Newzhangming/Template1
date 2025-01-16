@@ -29,7 +29,7 @@ export default [
       '@stylistic/space-in-parens': ['error', 'never'],
       '@stylistic/object-curly-spacing': ['error', 'always'],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
-      'max-len': ['error', 160, 2, { ignoreComments: true, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true, ignoreRegExpLiterals: true }],
+      'max-len': ['error', 200, 2, { ignoreComments: true, ignoreUrls: true, ignoreStrings: true, ignoreTemplateLiterals: true, ignoreRegExpLiterals: true }],
       'no-multiple-empty-lines': ['error', { max: 1 }],
       'no-undef': 'warn',
       'no-unused-vars': 'warn',

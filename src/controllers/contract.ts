@@ -1,7 +1,7 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma, { type Prisma } from "../client/prisma";
-import { type ContractUpsert, listSelect, upsertSchema } from "../schema/contract.ts";
+import prisma, { type Prisma } from '../client/prisma';
+import { type ContractUpsert, listSelect, upsertSchema } from '../schema/contract.ts';
 
 export class ContractController {
   public async upsert(c: Context) {
@@ -76,7 +76,7 @@ export class ContractController {
       };
       const result = await prisma.contract.upsert(prismaArgs);
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);

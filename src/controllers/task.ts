@@ -2,7 +2,7 @@ import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
-import { createSchema, listSelect, type TaskCreate, taskDeleteSchema } from '../schema/task.ts';
+import { createSchema, listSelect, type TaskCreate, taskDeleteSchema, type TaskPatch, taskPatchSchema } from '../schema/task.ts';
 
 export class TaskController {
   public async findFirst(c: Context) {
@@ -27,8 +27,20 @@ export class TaskController {
   public async findMany(c: Context) {
     try {
       const where: Prisma.Task1WhereInput = { deleted: 'no' };
-      const prismaArgs: Prisma.Task1FindManyArgs = { select: listSelect, where, orderBy: { id: 'desc' } };
+      const prismaArgs: Prisma.Task1FindManyArgs = { select: listSelect, where, orderBy: { created_at: 'desc' } };
 
+      const result = await prisma.task1.findMany(prismaArgs);
+      return c.json({ data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
+      console.error(`Error getting tasks: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async findManyStatus(c: Context) {
+    try {
+      const where: Prisma.Task1WhereInput = { deleted: 'no', status: { not: '已采完' } };
+      const prismaArgs: Prisma.Task1FindManyArgs = { select: { proj_name: true, status: true }, where, orderBy: { created_at: 'desc' } };
       const result = await prisma.task1.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
@@ -78,6 +90,36 @@ export class TaskController {
       }
 
       const result = await prisma.task1.update({ where: { id: data.id }, data: { deleted: 'yes' }, select: { id: true } });
+      return c.json({ msg: 'success', data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error create task: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async patch(c: Context) {
+    try {
+      const body: TaskPatch = await c.req.json();
+      const { success, data, error } = taskPatchSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      const where: Prisma.Task1WhereUniqueInput = { proj_name: data.proj_name };
+      const one = await prisma.task1.findFirst({ where, select: { proj_base: true, proj_contract: true, proj_permit: true, proj_wb: true, proj_af: true } });
+      if (!one) {
+        return c.json({ msg: `无法根据项目名:「${data.proj_name}」查询到任务信息` }, 404);
+      }
+
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value !== undefined)) as Prisma.Task1UncheckedUpdateInput;
+      patchData.status = '采集中';
+      if (one.proj_base && one.proj_contract && one.proj_permit && one.proj_wb && (one.proj_af || data.proj_af)) {
+        patchData.status = '已采完';
+      }
+
+      const prismaArgs: Prisma.Task1UpdateArgs = { select: listSelect, where, data: patchData };
+
+      const result = await prisma.task1.update(prismaArgs);
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);

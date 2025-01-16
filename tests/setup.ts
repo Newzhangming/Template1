@@ -1,9 +1,9 @@
-import { afterAll } from "bun:test";
+import { afterAll } from 'bun:test';
 
-import redis from "../src/client/redis";
+import redis from '../src/client/redis';
 
 afterAll(async () => {
-  console.log("After all tests");
+  console.log('After all tests');
   redis.disconnect();
   await redis.quit();
 });

@@ -37,7 +37,9 @@ app.use('/v1/users/*', jwt({ secret: Bun.env.JWT_SECRET as string }));
 app.use('/v1/tasks', checkHeader);
 app.use('/v1/task', checkHeader);
 app.get('/v1/tasks', task.findMany);
+app.get('/v1/tasks/status', task.findManyStatus);
 app.post('/v1/task', task.create);
+app.patch('/v1/task', task.patch);
 
 // 项目工程
 app.use('/v1/projects', checkHeader);
@@ -77,6 +79,7 @@ app.get('/v1/managers', manager.findMany);
 app.get('/v1/manager', manager.findFirst);
 app.post('/v1/manager', manager.create);
 app.delete('/v1/manager', manager.delete);
+app.post('/v1/manager/upsert', manager.upsert);
 
 // 施工单位
 app.use('/v1/companies', checkHeader);

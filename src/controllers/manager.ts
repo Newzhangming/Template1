@@ -2,7 +2,8 @@ import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
-import { listSelect, type Manager, managerDeleteSchema, managerSchema } from '../schema/manager.ts';
+import { listSelect, type Manager, managerDeleteSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
+import { toDate } from '../utils/date.ts';
 
 export class ManagerController {
   public async findFirst(c: Context) {
@@ -79,6 +80,32 @@ export class ManagerController {
       }
 
       const result = await prisma.manager.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
+      return c.json({ msg: 'success', data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error create manager: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async upsert(c: Context) {
+    try {
+      const body: ManagerUpsert = await c.req.json();
+      const { success, data, error } = upsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      const update = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.ManagerUncheckedUpdateInput;
+      const valid_date = data.valid_date ? toDate(data.valid_date) : undefined;
+
+      const prismaArgs: Prisma.ManagerUpsertArgs = {
+        where: { name_id_card: { name: data.name, id_card: data.id_card } },
+        update: { ...update, valid_date },
+        create: { ...data, valid_date },
+        select: listSelect,
+      };
+
+      const result = await prisma.manager.upsert(prismaArgs);
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);

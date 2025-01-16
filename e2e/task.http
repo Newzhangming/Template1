@@ -1,5 +1,25 @@
+### 根据项目名称更新任务
+PATCH http://localhost:3005/v1/task
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+    "proj_name": "清逸佳园",
+    "proj_base": 1,
+    "proj_wb": 0,
+    "proj_contract": 0,
+    "proj_permit": 0,
+    "proj_af": 0
+}
+
 ### GET request with a header
 GET http://localhost:3005/v1/tasks
 Accept: application/json
 Access-Token: olM68n2XV1IvfSoZEKqG
- 
+
+
+### GET request with a header
+GET http://localhost:3005/v1/tasks/status
+Accept: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
