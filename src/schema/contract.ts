@@ -7,6 +7,12 @@ export const upsertSchema = z
     // 合同编号：4101822210160001-HZ-001
     cont_no: z.string({ required_error: '合同编号不能为空' }).trim(),
 
+    // 合同金额
+    cont_amount: z.number().optional(),
+
+    // 数据等级
+    data_level: z.enum(['A', 'B', 'C', 'D']),
+
     // 合同签订日期：2023-01-01
     sign_date: z.string().trim().optional(),
 

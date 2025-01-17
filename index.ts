@@ -1,5 +1,5 @@
 import Bun from 'bun';
-import { Hono } from 'hono';
+import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { etag } from 'hono/etag';
 import { logger } from 'hono/logger';
@@ -18,6 +18,6 @@ app.get('/', (c) => {
 });
 
 app.mount('/', apiRouter.fetch);
-app.notFound((c) => c.json({ msg: 'Not Found' }, 404));
+app.notFound((c: Context) => c.json({ msg: 'Not Found' }, 404));
 
 export default { port: Bun.env.PORT || 3000, fetch: app.fetch };

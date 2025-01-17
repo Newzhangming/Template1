@@ -22,6 +22,12 @@ export class ContractController {
       if (data.cont_no) {
         update.cont_no = data.cont_no;
       }
+      if (data.cont_amount) {
+        update.cont_amount = data.cont_amount;
+      }
+      if (data.data_level) {
+        update.data_level = data.data_level;
+      }
       const sign_date = data.sign_date ? new Date(data.sign_date) : undefined;
 
       let company_id = data.company_id || '';

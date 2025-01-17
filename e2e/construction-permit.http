@@ -1,7 +1,7 @@
 ### 添加或更新项目施工许可信息
 POST http://localhost:3005/v1/construction-permit/upsert
 Content-Type: application/json
-Access-Token: olM68n2XV1IvfSoZEKqG
+Access-Token: {{Access-Token}}
 
 {
   "data_level": "A",

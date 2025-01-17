@@ -1,7 +1,7 @@
 ### 根据项目名称更新任务
 PATCH http://localhost:3005/v1/task
 Accept: application/json
-Access-Token: olM68n2XV1IvfSoZEKqG
+Access-Token: {{Access-Token}}
 
 {
     "proj_name": "清逸佳园",
@@ -15,11 +15,11 @@ Access-Token: olM68n2XV1IvfSoZEKqG
 ### GET request with a header
 GET http://localhost:3005/v1/tasks
 Accept: application/json
-Access-Token: olM68n2XV1IvfSoZEKqG
+Access-Token: {{Access-Token}}
 
 
 ### GET request with a header
 GET http://localhost:3005/v1/tasks/status
 Accept: application/json
-Access-Token: olM68n2XV1IvfSoZEKqG
+Access-Token: {{Access-Token}}
 

@@ -4,6 +4,7 @@ import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import { listSelect, type Manager, managerDeleteSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
 import { toDate } from '../utils/date.ts';
+import { getSkip, getTake } from '../utils/digital.ts';
 
 export class ManagerController {
   public async findFirst(c: Context) {
@@ -28,8 +29,22 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
+      const { name, id_card, pageIndex, pageSize } = c.req.query();
       const where: Prisma.ManagerWhereInput = { deleted: 'no' };
-      const prismaArgs: Prisma.ManagerFindManyArgs = { select: listSelect, where, orderBy: { id: 'desc' } };
+      if (name) {
+        where.name = { contains: name };
+      }
+      if (id_card) {
+        where.id_card = id_card;
+      }
+
+      const prismaArgs: Prisma.ManagerFindManyArgs = {
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+        select: listSelect,
+        where,
+        orderBy: { id: 'desc' },
+      };
 
       const result = await prisma.manager.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);

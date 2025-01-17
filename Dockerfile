@@ -1,4 +1,4 @@
-FROM oven/bun:1.1.43-slim AS base
+FROM oven/bun:1.1.44-slim AS base
 WORKDIR /app
 
 # copy the source code

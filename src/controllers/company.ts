@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import { type CompanyUpsert, deleteSchema, firstSelect, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
+import { getSkip, getTake } from '../utils/digital.ts';
 
 export class CompanyController {
   public async findFirst(c: Context) {
@@ -31,8 +32,22 @@ export class CompanyController {
 
   public async findMany(c: Context) {
     try {
+      const { name, social_credit_code, pageIndex, pageSize } = c.req.query();
       const where: Prisma.CompanyWhereInput = { deleted: 'no' };
-      const prismaArgs: Prisma.CompanyFindManyArgs = { select: listSelect, where, orderBy: { id: 'desc' } };
+      if (name) {
+        where.name = { contains: name };
+      }
+      if (social_credit_code) {
+        where.social_credit_code = social_credit_code;
+      }
+
+      const prismaArgs: Prisma.CompanyFindManyArgs = {
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+        select: listSelect,
+        where,
+        orderBy: { id: 'desc' },
+      };
 
       const result = await prisma.company.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);

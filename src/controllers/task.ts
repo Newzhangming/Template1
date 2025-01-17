@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import { createSchema, listSelect, type TaskCreate, taskDeleteSchema, type TaskPatch, taskPatchSchema } from '../schema/task.ts';
+import { getSkip, getTake } from '../utils/digital.ts';
 
 export class TaskController {
   public async findFirst(c: Context) {
@@ -26,8 +27,18 @@ export class TaskController {
 
   public async findMany(c: Context) {
     try {
+      const { proj_name, pageIndex, pageSize } = c.req.query();
       const where: Prisma.Task1WhereInput = { deleted: 'no' };
-      const prismaArgs: Prisma.Task1FindManyArgs = { select: listSelect, where, orderBy: { created_at: 'desc' } };
+      if (proj_name) {
+        where.proj_name = { contains: proj_name };
+      }
+      const prismaArgs: Prisma.Task1FindManyArgs = {
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+        select: listSelect,
+        where,
+        orderBy: { created_at: 'desc' },
+      };
 
       const result = await prisma.task1.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);

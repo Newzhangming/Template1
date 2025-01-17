@@ -58,7 +58,8 @@ model Manager {
   winning_bidders WinningBidder[]
   companies       ManagersOnCompanies[] // 项目经理与公司多对多关系
 
-  experiences ManagerExperience[] // 项目经理经历
+  experiences          ManagerExperience[] // 项目经理经历
+  construction_permits ConstructionPermit[] // 项目施工许可
 
   @@unique([name, id_card])
   @@map("manager")
@@ -145,6 +146,7 @@ model WinningBidder {
   tender_type String? // 招标类型：施工、设计、监理、其他
   wb_date     DateTime? // 中标时间：2018-03-01
   wb_amount   Float     @default(0) // 中标金额：11171.6
+  wb_area     Float     @default(0) // 中标面积：11171.6
   wb_no       String    @unique // 中标编号：3710811801310101-BD-001
 
   deleted    String   @default("no")
@@ -170,6 +172,12 @@ model Contract {
   // 合同签订日期
   sign_date DateTime?
 
+  // 合同签订日期
+  data_level DataLevel @default(D) // 数据等级：D级
+
+  // 合同金额
+  cont_amount Float @default(0) // 合同金额：9768.48
+
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
@@ -187,7 +195,7 @@ model Contract {
 model ConstructionPermit {
   id         String    @id @default(uuid())
   label      String    @default("项目施工许可")
-  data_level DataLevel @default(D) // 数据等级：A级
+  data_level DataLevel @default(D) // 数据等级：D级
   cp_amount  Float     @default(0) // 项目施工许可合同金额
   cp_area    Float     @default(0) // 项目施工许可面积
   cp_date    DateTime? // 发放项目施工许可证日期
@@ -202,6 +210,9 @@ model ConstructionPermit {
 
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
+
+  manager    Manager? @relation(fields: [manager_id], references: [id])
+  manager_id String?
 
   @@map("construction_permit")
 }

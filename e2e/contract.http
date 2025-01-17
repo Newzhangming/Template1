@@ -5,8 +5,9 @@ Access-Token: olM68n2XV1IvfSoZEKqG
 
 {
   "cont_no": "4101822210160001-HZ-001",
+  "cont_amount": 9768.48,
+  "data_level": "A",
   "sign_date": "2018-08-30",
-  "proj_no": "",
   "proj_name": "隆盛水木清华一期A地块建设项目",
   "company_name": "河南东顺建设工程有限公司",
   "social_credit_code": "91410581396069396W",

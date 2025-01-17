@@ -14,19 +14,28 @@ import {
   unitUpsertSchema,
   upsertSchema,
 } from '../schema/project.ts';
+import { getSkip, getTake } from '../utils/digital.ts';
 
 export class ProjectsController {
   async findTinyList(c: Context) {
-    const { proj_name, proj_no } = c.req.query();
+    const { proj_name, proj_no, data_level, pageIndex, pageSize } = c.req.query();
     try {
       const where: Prisma.ProjectWhereInput = {};
       if (proj_name) {
         where.proj_name = { contains: proj_name };
       } else if (proj_no) {
         where.proj_no = { equals: proj_no };
+      } else if (data_level) {
+        where.data_level = data_level as Prisma.EnumDataLevelFilter;
       }
 
-      const prismaArgs: Prisma.ProjectFindManyArgs = { select: tinyListSelect, where, orderBy: { created_at: 'desc' } };
+      const prismaArgs: Prisma.ProjectFindManyArgs = {
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+        select: tinyListSelect,
+        where,
+        orderBy: { created_at: 'desc' },
+      };
       const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
       return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
@@ -59,8 +68,15 @@ export class ProjectsController {
 
   async findMany(c: Context) {
     try {
+      const { pageIndex, pageSize } = c.req.query();
       const where: Prisma.ProjectWhereInput = {};
-      const prismaArgs: Prisma.ProjectFindManyArgs = { select: listSelect, where, orderBy: { created_at: 'desc' } };
+      const prismaArgs: Prisma.ProjectFindManyArgs = {
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+        select: listSelect,
+        where,
+        orderBy: { created_at: 'desc' },
+      };
       const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
       return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
@@ -102,7 +118,7 @@ export class ProjectsController {
       if (data.proj_no) {
         update.proj_no = data.proj_no;
       }
-      if (data.total_area !== undefined) {
+      if (data.total_area) {
         update.total_area = data.total_area;
       }
       if (data.proj_type) {

@@ -17,15 +17,17 @@ export class AcceptanceFilingController {
 
       let proj_id = '';
       let company_id = '';
+      let projTotalArea = 0;
 
       if (data.proj_name) {
         const result = await prisma.project.upsert({
-          select: { id: true },
+          select: { id: true, total_area: true },
           where: { proj_name: data.proj_name },
           create: { proj_name: data.proj_name, proj_no: data.proj_no },
           update: { proj_name: data.proj_name, proj_no: data.proj_no },
         });
         proj_id = result.id;
+        projTotalArea = result.total_area;
       }
 
       if (data.company_name) {
@@ -54,8 +56,10 @@ export class AcceptanceFilingController {
       }
 
       const promises = [];
+      let totalArea = 0;
       for (const record of data.records) {
         const af_date = record.af_date ? new Date(record.af_date) : undefined;
+        totalArea += record.actual_area || 0;
         const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = {
           select: { id: true },
           where: { af_no: record.af_no },
@@ -66,7 +70,7 @@ export class AcceptanceFilingController {
       }
 
       const result = await Promise.all(promises);
-      promises.splice(0, promises.length);
+      promises.length = 0;
 
       for (const item of result) {
         if (company_id && item.id) {
@@ -79,9 +83,13 @@ export class AcceptanceFilingController {
           );
         }
       }
+
+      if (proj_id && totalArea > 0 && !projTotalArea) {
+        promises.push(prisma.project.update({ where: { id: proj_id }, data: { total_area: totalArea } }));
+      }
       if (promises.length > 0) {
         await Promise.all(promises);
-        promises.splice(0, promises.length);
+        promises.length = 0;
       }
 
       return c.json({ msg: 'success', data: result.length }, 200);

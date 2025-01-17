@@ -1,24 +1,24 @@
 ### 项目竣工验收备案 acceptance-filing
 POST http://localhost:3005/v1/acceptance-filing/upsert
 Content-Type: application/json
-Access-Token: olM68n2XV1IvfSoZEKqG
+Access-Token: {{Access-Token}}
 
 {
-  "proj_name": "津西枫（挂）2021-025号地块项目",
-  "proj_no": "1201032112130001",
-  "company_name": "韩大建设有限公司",
-  "social_credit_code": "91340522MA2RU4LP8X",
-  "manager_name": "程振涛",
-  "id_card": "411628**********12",
+  "proj_name": "隆盛水木清华一期A地块建设项目",
+  "proj_no": "4101822210160001",
+  "company_name": "河南东顺建设工程有限公司",
+  "social_credit_code": "91410581396069396W",
+  "manager_name": "李登飞",
+  "id_card": "412723**********14",
   "proj_start_date": "2018-11-03",
   "records": [
     {
-      "data_level": "B",
-      "actual_cost": 1973.46,
-      "actual_area": 9170.00,
-      "af_date": "2023-07-31",
-      "af_no": "1201032112130001-JX-019",
-      "cp_no": "1201032112130001-SX-003"
+      "data_level": "A",
+      "actual_cost": 9768.48,
+      "actual_area": 70090.43,
+      "af_date": "2022-06-02",
+      "af_no": "4101822210160001-JX-001",
+      "cp_no": "4101822210160001-SX-001"
     }
   ]
 }

@@ -1,7 +1,7 @@
 ### 施工公司 company
 POST http://localhost:3005/v1/company/upsert
 Content-Type: application/json
-Access-Token: olM68n2XV1IvfSoZEKqG
+Access-Token: {{Access-Token}}
 
 {
   "name": "河南东顺建设工程有限公司",

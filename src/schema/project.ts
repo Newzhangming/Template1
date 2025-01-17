@@ -111,14 +111,17 @@ export const listSelect: Prisma.ProjectSelect = {
   data_level: true,
   proj_type: true,
   proj_use: true,
+  region: true,
   address: true,
   scale_desc: true,
   total_area: true,
-  created_at: true,
+  updated_at: true,
   contract: {
     select: {
       label: true,
       sign_date: true,
+      cont_amount: true,
+      data_level: true,
       company: {
         select: {
           name: true,
@@ -184,6 +187,19 @@ export const listSelect: Prisma.ProjectSelect = {
       cp_date: true,
       cp_amount: true,
       cp_area: true,
+      company: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+      manager: {
+        select: {
+          id: true,
+          name: true,
+          id_card: true,
+        },
+      },
     },
   },
   // 竣工验收备案
