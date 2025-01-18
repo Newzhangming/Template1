@@ -1,5 +1,5 @@
-import Bun from "bun";
-import Redis from "ioredis";
+import Bun from 'bun';
+import Redis from 'ioredis';
 
 const redis = new Redis(Bun.env.REDIS_URL!);
 

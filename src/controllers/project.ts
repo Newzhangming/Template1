@@ -1,6 +1,8 @@
+import Bun from 'bun';
 import type { Context } from 'hono';
 
 import prisma, { type Prisma, prismaProject } from '../client/prisma';
+import redis from '../client/redis.ts';
 import {
   companyUpsertSchema,
   createSchema,
@@ -16,18 +18,22 @@ import {
 } from '../schema/project.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
-export class ProjectsController {
+export class ProjectController {
+  // 管理后台列表使用
   async findTinyList(c: Context) {
     const { proj_name, proj_no, data_level, pageIndex, pageSize } = c.req.query();
     try {
-      const where: Prisma.ProjectWhereInput = {};
-      if (proj_name) {
-        where.proj_name = { contains: proj_name };
-      } else if (proj_no) {
-        where.proj_no = { equals: proj_no };
-      } else if (data_level) {
-        where.data_level = data_level as Prisma.EnumDataLevelFilter;
+      const rdsKey = `project:${proj_name}-${proj_no}-${data_level}-${pageIndex}-${pageSize}`;
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const { total, result } = JSON.parse(cacheString);
+        return c.json({ msg: 'success', total, data: result }, 200);
       }
+
+      const where: Prisma.ProjectWhereInput = {};
+      if (proj_name) where.proj_name = { contains: proj_name };
+      if (proj_no) where.proj_no = { equals: proj_no };
+      if (data_level) where.data_level = data_level as Prisma.EnumDataLevelFilter;
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),
@@ -37,6 +43,10 @@ export class ProjectsController {
         orderBy: { created_at: 'desc' },
       };
       const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
+      if (result && total) {
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+      }
+
       return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
@@ -47,18 +57,23 @@ export class ProjectsController {
   async findFirst(c: Context) {
     try {
       const { proj_name, proj_no, id } = c.req.query();
+      const rdsKey = `project:${proj_name}-${proj_no}-${id}`;
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const result = JSON.parse(cacheString);
+        return c.json({ msg: 'success', data: result }, 200);
+      }
+
       const where: Prisma.ProjectWhereInput = {};
-      if (proj_name) {
-        where.proj_name = proj_name;
-      }
-      if (proj_no) {
-        where.proj_no = proj_no;
-      }
-      if (id) {
-        where.id = id;
-      }
+      if (proj_name) where.proj_name = proj_name;
+      if (proj_no) where.proj_no = proj_no;
+      if (id) where.id = id;
+
       const prismaArgs: Prisma.ProjectFindFirstArgs = { select: listSelect, where };
       const result = await prismaProject.project.findFirst(prismaArgs);
+      if (result) {
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+      }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);

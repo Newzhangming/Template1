@@ -1,7 +1,9 @@
+import Bun from 'bun';
 import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
+import redis from '../client/redis.ts';
 import { type CompanyUpsert, deleteSchema, firstSelect, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
@@ -33,13 +35,16 @@ export class CompanyController {
   public async findMany(c: Context) {
     try {
       const { name, social_credit_code, pageIndex, pageSize } = c.req.query();
+      const rdsKey = `company:${name}-${social_credit_code}-${pageIndex}-${pageSize}`;
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const { total, result } = JSON.parse(cacheString);
+        return c.json({ msg: 'success', total, data: result }, 200);
+      }
+
       const where: Prisma.CompanyWhereInput = { deleted: 'no' };
-      if (name) {
-        where.name = { contains: name };
-      }
-      if (social_credit_code) {
-        where.social_credit_code = social_credit_code;
-      }
+      if (name) where.name = { contains: name };
+      if (social_credit_code) where.social_credit_code = social_credit_code;
 
       const prismaArgs: Prisma.CompanyFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),
@@ -49,8 +54,11 @@ export class CompanyController {
         orderBy: { id: 'desc' },
       };
 
-      const result = await prisma.company.findMany(prismaArgs);
-      return c.json({ data: result, msg: 'success' }, 200);
+      const [result, total] = await Promise.all([prisma.company.findMany(prismaArgs), prisma.company.count({ where })]);
+      if (result && total) {
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+      }
+      return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting companies: ${e}`);
       return c.json({ msg: e }, 200);

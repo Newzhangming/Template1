@@ -10,7 +10,7 @@ import { ConstructionPermitController } from '../controllers/construction-permit
 import { ContractController } from '../controllers/contract.ts';
 import { FastGPTController } from '../controllers/fastgpt.ts';
 import { ManagerController } from '../controllers/manager.ts';
-import { ProjectsController } from '../controllers/project.ts';
+import { ProjectController } from '../controllers/project.ts';
 import { TaskController } from '../controllers/task.ts';
 import { WinningBidderController } from '../controllers/winning-bidder.ts';
 import { checkHeader } from './check.ts';
@@ -24,7 +24,7 @@ const company = new CompanyController();
 const cpController = new ConstructionPermitController();
 const contract = new ContractController();
 const fastGPT = new FastGPTController();
-const project = new ProjectsController();
+const project = new ProjectController();
 const task = new TaskController();
 const wbController = new WinningBidderController();
 const manager = new ManagerController();

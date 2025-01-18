@@ -1,7 +1,9 @@
+import Bun from 'bun';
 import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
+import redis from '../client/redis.ts';
 import { createSchema, listSelect, type TaskCreate, taskDeleteSchema, type TaskPatch, taskPatchSchema } from '../schema/task.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
@@ -28,6 +30,12 @@ export class TaskController {
   public async findMany(c: Context) {
     try {
       const { proj_name, pageIndex, pageSize } = c.req.query();
+      const rdsKey = `task:${proj_name}-${pageIndex}-${pageSize}`;
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const { total, result } = JSON.parse(cacheString);
+        return c.json({ msg: 'success', total, data: result }, 200);
+      }
       const where: Prisma.Task1WhereInput = { deleted: 'no' };
       if (proj_name) {
         where.proj_name = { contains: proj_name };
@@ -40,8 +48,11 @@ export class TaskController {
         orderBy: { created_at: 'desc' },
       };
 
-      const result = await prisma.task1.findMany(prismaArgs);
-      return c.json({ data: result, msg: 'success' }, 200);
+      const [result, total] = await Promise.all([prisma.task1.findMany(prismaArgs), prisma.task1.count({ where })]);
+      if (result && total) {
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+      }
+      return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting tasks: ${e}`);
       return c.json({ msg: e }, 200);
