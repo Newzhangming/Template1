@@ -1,7 +1,7 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma, { type Prisma } from "../client/prisma";
-import { upsertSchema, type WinningBidderUpsert } from "../schema/winning-bidder.ts";
+import prisma, { type Prisma } from '../client/prisma';
+import { upsertSchema, type WinningBidderUpsert } from '../schema/winning-bidder.ts';
 
 export class WinningBidderController {
   public async upsert(c: Context) {
@@ -28,15 +28,6 @@ export class WinningBidderController {
       if (data.wb_no) {
         update.wb_no = data.wb_no;
       }
-      if (data.manager_id) {
-        update.manager_id = data.manager_id;
-      }
-      if (data.proj_id) {
-        update.proj_id = data.proj_id;
-      }
-      if (data.company_id) {
-        update.company_id = data.company_id;
-      }
       const wb_date = data.wb_date ? new Date(data.wb_date) : undefined;
 
       const proj_no = data.proj_no;
@@ -46,6 +37,9 @@ export class WinningBidderController {
       const manager_id_card = data.manager_id_card;
       const role_type = data.role_type;
       const scale_desc = data.scale_desc;
+      let proj_id = undefined;
+      let company_id = undefined;
+      let manager_id = undefined;
 
       delete data.proj_no;
       delete data.company_name;
@@ -56,58 +50,52 @@ export class WinningBidderController {
       delete data.wb_date;
       delete data.scale_desc;
 
-      if (!data?.proj_id && proj_no) {
+      if (proj_no) {
         const project = await prisma.project.findFirst({
           where: { proj_no },
           select: { id: true, scale_desc: true },
         });
         if (project) {
-          data.proj_id = project.id;
+          proj_id = project.id;
           if (!project.scale_desc) {
-            await prisma.project.update({
-              where: { id: project.id },
-              data: { scale_desc },
-            });
+            await prisma.project.update({ where: { id: project.id }, data: { scale_desc } });
           }
         }
       }
-      if (!data?.company_id && company_name) {
+      if (company_name) {
         const company = await prisma.company.findFirst({
           where: { name: company_name },
           select: { id: true },
         });
         if (company) {
-          data.company_id = company.id;
+          company_id = company.id;
         } else {
           const company = await prisma.company.create({
             data: { name: company_name, role_type, social_credit_code },
             select: { id: true },
           });
-          data.company_id = company.id;
+          company_id = company.id;
         }
       }
-      if (!data?.manager_id && manager_name && manager_id_card) {
-        const manager = await prisma.manager.findFirst({
-          where: { name: manager_name },
-          select: { id: true, id_card: true },
+      if (manager_name && manager_id_card) {
+        const result = await prisma.manager.upsert({
+          where: { name_id_card: { name: manager_name, id_card: manager_id_card } },
+          create: { id_card: manager_id_card, name: manager_name },
+          update: { id_card: manager_id_card, name: manager_name },
+          select: { id: true },
         });
-        if (manager) {
-          data.manager_id = manager.id;
-          if ((manager.id_card?.indexOf("*") > 0 || !manager.id_card) && manager_id_card) {
-            await prisma.manager.update({ where: { id: manager.id }, data: { id_card: manager_id_card } });
-          }
-        }
+        manager_id = result.id;
       }
 
       const prismaArgs: Prisma.WinningBidderUpsertArgs = {
-        select: { id: true, updated_at: true, },
-        where: { wb_no: data.wb_no, proj_id: data.proj_id, },
-        create: { ...data, wb_date },
-        update: { ...update, wb_date },
+        select: { id: true, updated_at: true },
+        where: { wb_no: data.wb_no, proj_id },
+        create: { ...data, wb_date, company_id, proj_id, manager_id },
+        update: { ...update, wb_date, company_id, proj_id, manager_id },
       };
       const result = await prisma.winningBidder.upsert(prismaArgs);
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);

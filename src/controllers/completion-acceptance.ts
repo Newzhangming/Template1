@@ -1,7 +1,7 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma, { type Prisma } from "../client/prisma";
-import { type AcceptanceFilingUpsert, listSelect, upsertSchema } from "../schema/acceptance-filing.ts";
+import prisma, { type Prisma } from '../client/prisma';
+import { type AcceptanceFilingUpsert, listSelect, upsertSchema } from '../schema/completion-acceptance.ts';
 
 // 项目竣工验收备案
 export class AcceptanceFilingController {
@@ -36,7 +36,7 @@ export class AcceptanceFilingController {
       const company_name = data.company_name;
       const proj_name = data.proj_name;
       const scale_desc = data.scale_desc;
-      let company_id = "";
+      let company_id = undefined;
 
       delete data.proj_name;
       delete data.company_name;
@@ -76,13 +76,13 @@ export class AcceptanceFilingController {
 
       if (company_id && result.id) {
         await prisma.aFsOnCompanies.upsert({
-          where: { company_id_af_id:{ company_id, af_id: result.id, } },
+          where: { company_id_af_id: { company_id, af_id: result.id } },
           create: { company_id, af_id: result.id },
           update: { company_id, af_id: result.id },
         });
       }
 
-      return c.json({ msg: "success", data: result }, 200);
+      return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);

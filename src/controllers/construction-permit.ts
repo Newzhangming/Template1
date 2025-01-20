@@ -1,7 +1,7 @@
-import type { Context } from "hono";
+import type { Context } from 'hono';
 
-import prisma, { type Prisma } from "../client/prisma";
-import { type ConstructionPermitUpsert, listSelect, upsertSchema } from "../schema/construction-permit.ts";
+import prisma, { type Prisma } from '../client/prisma';
+import { type ConstructionPermitUpsert, listSelect, upsertSchema } from '../schema/construction-permit.ts';
 
 // 项目施工许可
 export class ConstructionPermitController {
@@ -14,61 +14,56 @@ export class ConstructionPermitController {
       }
 
       const update: Partial<ConstructionPermitUpsert> = {};
-      if (data.data_level) {
-        update.data_level = data.data_level;
-      }
-      if (data.cp_amount) {
-        update.cp_amount = data.cp_amount;
-      }
-      if (data.cp_area) {
-        update.cp_area = data.cp_area;
-      }
-      if (data.company_id) {
-        update.company_id = data.company_id;
-      }
-      if (data.proj_id) {
-        update.proj_id = data.proj_id;
-      }
+      update.cp_no = data.cp_no ? data.cp_no : undefined;
+      update.data_level = data.data_level ? data.data_level : undefined;
+      update.cp_amount = data.cp_amount ? data.cp_amount : undefined;
+      update.cp_area = data.cp_area ? data.cp_area : undefined;
+      update.cp_no = data.cp_no ? data.cp_no : undefined;
 
       const cp_date = data.cp_date ? new Date(data.cp_date) : undefined;
+      const proj_name = data.proj_name;
+      delete data.proj_name;
+      let proj_id = undefined;
 
-      const proj_no = data.proj_no;
-      const company_name = data.company_name;
-      let company_id = data.company_id;
-      let proj_id = data.proj_id;
-
-      delete data.proj_no;
-      delete data.company_name;
-
-      if (!data.company_id && company_name) {
-        const result = await prisma.company.findFirst({
-          where: { name: company_name },
-          select: { id: true },
-        });
-        if (result) {
-          company_id = result.id;
-        }
-      }
-
-      if (!data?.proj_id && proj_no) {
-        const result = await prisma.project.findFirst({
-          where: { proj_no },
-          select: { id: true },
-        });
+      if (proj_name) {
+        const result = await prisma.project.findFirst({ where: { proj_name }, select: { id: true } });
         if (result) {
           proj_id = result.id;
         }
       }
 
-      const prismaArgs: Prisma.ConstructionPermitUpsertArgs = {
-        select: listSelect,
-        where: { cp_no: data.cp_no },
-        create: { ...data, cp_date, proj_id, company_id },
-        update: { ...update, cp_date, proj_id, company_id },
-      };
-      const result = await prisma.constructionPermit.upsert(prismaArgs);
+      const promises = [];
+      for (const record of data.records) {
+        const company = await prisma.company.upsert({
+          create: { name: record.company_name, social_credit_code: record.social_credit_code || '' },
+          update: { name: record.company_name, social_credit_code: record.social_credit_code || '' },
+          where: { name: record.company_name },
+          select: { id: true },
+        });
 
-      return c.json({ msg: "success", data: result }, 200);
+        let manager_id = undefined;
+
+        if (record.manager_name && record.id_card) {
+          const manager = await prisma.manager.upsert({
+            create: { name: record.manager_name, id_card: record.id_card },
+            update: { name: record.manager_name, id_card: record.id_card },
+            where: { name_id_card: { name: record.manager_name, id_card: record.id_card } },
+            select: { id: true },
+          });
+          manager_id = manager.id;
+        }
+
+        const prismaArgs: Prisma.ConstructionPermitUpsertArgs = {
+          select: listSelect,
+          where: { cp_no: data.cp_no },
+          create: { cp_date, proj_id, company_id: company.id, manager_id, data_level: data.data_level, cp_amount: data.cp_amount, cp_area: data.cp_area, cp_no: data.cp_no },
+          update: { ...update, cp_date, proj_id, company_id: company.id, manager_id },
+        };
+        promises.push(prisma.constructionPermit.upsert(prismaArgs));
+      }
+      const result = await Promise.all(promises);
+
+      return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);

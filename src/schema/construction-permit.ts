@@ -1,10 +1,24 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import type { Prisma } from "../client/prisma.ts";
+import type { Prisma } from '../client/prisma.ts';
+
+const recordSchema = z.object({
+  // 施工公司名称
+  company_name: z.string({ required_error: '施工公司名称不能为空' }).trim(),
+
+  // 社会信用代码
+  social_credit_code: z.string({ required_error: '社会信用代码不能为空' }).trim().optional(),
+
+  // 项目经理姓名
+  manager_name: z.string({ required_error: '项目经理姓名不能为空' }).trim().optional(),
+
+  // 项目经理身份证号码
+  id_card: z.string({ required_error: '项目经理身份证号码不能为空' }).trim().optional(),
+});
 
 export const upsertSchema = z.object({
   // 数据等级
-  data_level: z.enum(["A", "B", "C", "D"]),
+  data_level: z.enum(['A', 'B', 'C', 'D']),
 
   // 项目施工许可合同金额
   cp_amount: z.number({ message: '项目施工许可合同金额不能为空' }).min(0),
@@ -16,32 +30,15 @@ export const upsertSchema = z.object({
   cp_date: z.string().trim().optional(),
 
   // 项目施工许可证编号
-  cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim(),
+  cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim().min(20, { message: '项目施工许可证编号至少20个字符' }),
 
-  // 施工公司ID
-  company_id: z.string().trim().optional().refine((val) => val ? z.string().uuid().safeParse(val).success : true,
-    { message: '如果填写了 company_id，类型就必须是 UUID' }),
+  // 项目名称
+  proj_name: z.string({ required_error: '项目名称不能为空' }).trim().optional(),
 
-  // 项目ID
-  proj_id: z.string().trim().optional().refine((val) => val ? z.string().uuid().safeParse(val).success : true,
-    { message: '如果填写了 proj_id，类型就必须是 UUID' }),
-
-  // 项目编号
-  proj_no: z.string().trim().optional(),
-
-  // 施工公司名称
-  company_name: z.string().trim().optional(),
-}).superRefine((data, ctx) => {
-  if (!data.company_id && !data.company_name) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'company_id 和 company_name 不能同时为空',
-      path: ['company_id', 'company_name'],
-    });
-  }
+  // 项目相关企业、人员
+  records: z.array(recordSchema),
 });
 
 export type ConstructionPermitUpsert = z.infer<typeof upsertSchema>;
 
-export const listSelect: Prisma.ConstructionPermitSelect = { id: true, updated_at: true, };
-
+export const listSelect: Prisma.ConstructionPermitSelect = { id: true, updated_at: true };

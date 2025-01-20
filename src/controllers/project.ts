@@ -166,7 +166,7 @@ export class ProjectController {
       }
 
       const prismaArgs: Prisma.ProjectUpsertArgs = {
-        select: { id: true, updated_at: true },
+        select: { id: true, proj_name: true },
         where: { proj_no: data.proj_no },
         create: data,
         update: update,

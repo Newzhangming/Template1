@@ -12,6 +12,8 @@ export const taskDeleteSchema = z.object({
 export const taskPatchSchema = z.object({
   proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3, '项目名称至少3个字'),
 
+  proj_name_real: z.string().trim().optional(),
+
   proj_base: z.number({ message: '项目基本信息状态必须是整数' }).int().optional(),
 
   proj_wb: z.number({ message: '项目招投标信息状态必须是整数' }).int().optional(),
@@ -26,4 +28,4 @@ export const taskPatchSchema = z.object({
 export type TaskCreate = z.infer<typeof createSchema>;
 export type TaskPatch = z.infer<typeof taskPatchSchema>;
 
-export const listSelect: Prisma.Task1Select = { proj_name: true, proj_base: true, proj_wb: true, proj_contract: true, proj_permit: true, proj_af: true, status: true, updated_at: true };
+export const listSelect: Prisma.Task1Select = { proj_name: true, proj_base: true, proj_wb: true, proj_contract: true, proj_permit: true, proj_af: true, status: true };

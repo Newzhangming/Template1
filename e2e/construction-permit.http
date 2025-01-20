@@ -4,11 +4,18 @@ Content-Type: application/json
 Access-Token: {{Access-Token}}
 
 {
-  "data_level": "A",
-  "cp_amount": 9768.48,
+  "proj_name": "保利中悦花园A区三期(1#楼)",
+  "cp_no": "4406062007220003-SX-001",
+  "data_level": "C",
+  "cp_amount": 9703.89,
   "cp_area": 0,
-  "cp_no": "4101822210160001-SX-001",
-  "cp_date": "2018-11-02",
-  "proj_no": "4101822210160001",
-  "company_name": "河南东顺建设工程有限公司"
+  "cp_date": "2020-07-03",
+  "records": [
+    {
+      "company_name": "富利建设集团有限公司",
+      "social_credit_code": "91440101190527857P",
+      "manager_name": "潘劲松",
+      "id_card": "440106**********50"
+    }
+  ]
 }

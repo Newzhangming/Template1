@@ -15,8 +15,8 @@ export class AcceptanceFilingController {
 
       const proj_start_date = data.proj_start_date ? new Date(data.proj_start_date) : undefined;
 
-      let proj_id = '';
-      let company_id = '';
+      let proj_id = undefined;
+      let company_id = undefined;
       let projTotalArea = 0;
 
       if (data.proj_name) {
@@ -49,9 +49,9 @@ export class AcceptanceFilingController {
         });
         const manager_id = result.id;
         await prisma.managersOnCompanies.upsert({
-          where: { manager_id_company_id: { manager_id, company_id } },
-          create: { company_id, manager_id },
-          update: { company_id, manager_id },
+          where: { manager_id_company_id: { manager_id, company_id: company_id! } },
+          create: { company_id: company_id!, manager_id },
+          update: { company_id: company_id!, manager_id },
         });
       }
 
