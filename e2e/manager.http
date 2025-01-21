@@ -8,6 +8,11 @@ GET http://localhost:3005/v1/manager?id=3734c047-6fe5-4958-abaf-6397fce63b96
 Accept: application/json
 Access-Token: {{Access-Token}}
 
+### GET request with name and id_card
+GET http://localhost:3005/v1/manager?name=王庆峰&id_card=330702**********18
+Accept: application/json
+Access-Token: {{Access-Token}}
+
 ### 用姓名和身份证发GET请求
 GET http://localhost:3005/v1/manager?name=白永刚&id_card=450106197502120010
 Accept: application/json
@@ -15,6 +20,17 @@ Access-Token: {{Access-Token}}
 
 ### 用body请求创建一条新项目经理
 POST http://localhost:3005/v1/manager
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "name": "王庆峰",
+  "id_card": "330702**********18",
+  "cert_name": "一级注册建造师"
+}
+
+### 更新项目经理信息
+PUT http://localhost:3005/v1/manager?id=5f00b548-fe11-4632-9fc7-7d8f3ba0b7e6
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 

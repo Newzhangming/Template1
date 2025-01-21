@@ -79,6 +79,7 @@ app.get('/v1/managers', manager.findMany);
 app.get('/v1/manager', manager.findFirst);
 app.post('/v1/manager', manager.create);
 app.delete('/v1/manager', manager.delete);
+app.put('/v1/manager', manager.update);
 app.post('/v1/manager/upsert', manager.upsert);
 
 // 施工单位

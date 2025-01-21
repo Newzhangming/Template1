@@ -40,8 +40,30 @@ export const managerSchema = z.object({
   cert_name: z.string({ required_error: 'cert_name is required' }).trim().min(1, 'cert_name cannot be empty'),
 });
 
+const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
+
+export const managerFindFirstSchema = z
+  .object({
+    id: z.string().optional(),
+    name: z.string().optional(),
+    id_card: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.id && !uuidRegex.test(data.id)) {
+        return false;
+      }
+      return !!data.id || (data.name && data.id_card);
+    },
+    { message: '要么传有效的ID，要么传有效的姓名和身份证' },
+  );
+
 export const managerDeleteSchema = z.object({
   id: z.string().uuid({ message: 'id is not a valid uuid' }),
+});
+
+export const managerIdSchema = z.object({
+  id: z.string().uuid({ message: 'ID 必须是有效的 UUID' }),
 });
 
 export type Manager = z.infer<typeof managerSchema>;

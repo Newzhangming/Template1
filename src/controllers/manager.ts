@@ -4,20 +4,24 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
-import { listSelect, type Manager, managerDeleteSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
+import { listSelect, type Manager, managerFindFirstSchema, managerIdSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
 import { toDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class ManagerController {
   public async findFirst(c: Context) {
     try {
-      const { id, name, id_card } = c.req.query();
+      const body = c.req.query();
+      const { success, data, error } = managerFindFirstSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
       const where: Prisma.ManagerWhereInput = { deleted: 'no' };
-      if (id) {
-        where.id = id;
-      } else if (name && id_card) {
-        where.name = name;
-        where.id_card = id_card;
+      if (data?.id) {
+        where.id = data?.id;
+      } else if (data?.name && data?.id_card) {
+        where.name = data?.name;
+        where.id_card = data?.id_card;
       }
       const prismaArgs: Prisma.ManagerFindFirstArgs = { select: listSelect, where };
 
@@ -67,7 +71,7 @@ export class ManagerController {
       const body: Manager = await c.req.json();
       const { success, data, error } = managerSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const result = await prisma.manager.create({ data, select: { id: true } });
@@ -81,9 +85,9 @@ export class ManagerController {
   public async delete(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = managerDeleteSchema.safeParse(body);
+      const { success, data, error } = managerIdSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const result = await prisma.manager.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
@@ -96,13 +100,19 @@ export class ManagerController {
 
   public async update(c: Context) {
     try {
-      const body = c.req.query();
-      const { success, data, error } = managerDeleteSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error }, 200);
+      const query = c.req.query();
+      const idSchema = managerIdSchema.safeParse(query);
+      if (!idSchema.success) {
+        return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.manager.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
+      const body: ManagerUpsert = await c.req.json();
+      const { success, data, error } = upsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const result = await prisma.manager.update({ where: { id: query?.id }, data });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
@@ -115,7 +125,7 @@ export class ManagerController {
       const body: ManagerUpsert = await c.req.json();
       const { success, data, error } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const update = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.ManagerUncheckedUpdateInput;

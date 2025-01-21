@@ -227,7 +227,7 @@ model AcceptanceFiling {
   proj_start_date DateTime? // 实际开工日期
   af_date         DateTime? // 实际竣工验收备案日期
   af_no           String    @unique // 竣工验收备案编号
-  cp_no           String    @unique // 项目施工许可证编号
+  cp_no           String? // 项目施工许可证编号
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
