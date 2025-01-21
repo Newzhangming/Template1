@@ -14,3 +14,8 @@ Access-Token: {{Access-Token}}
   "cert_expire": "2028-01-18",
   "cert_office": "住房和城乡建设部"
 }
+
+### 根据 ID 获取施工单位信息
+GET http://localhost:3005/v1/company?id=b7d4ebce-d688-4d6c-96db-e3807befe5ca
+Accept: application/json
+Access-Token: {{Access-Token}}

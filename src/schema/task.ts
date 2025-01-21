@@ -28,4 +28,14 @@ export const taskPatchSchema = z.object({
 export type TaskCreate = z.infer<typeof createSchema>;
 export type TaskPatch = z.infer<typeof taskPatchSchema>;
 
-export const listSelect: Prisma.Task1Select = { proj_name: true, proj_base: true, proj_wb: true, proj_contract: true, proj_permit: true, proj_af: true, status: true };
+export const listSelect: Prisma.Task1Select = {
+  id: true,
+  proj_name: true,
+  proj_base: true,
+  proj_wb: true,
+  proj_contract: true,
+  proj_permit: true,
+  proj_af: true,
+  status: true,
+  updated_at: true,
+};

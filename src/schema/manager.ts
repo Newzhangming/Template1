@@ -58,11 +58,7 @@ export const managerFindFirstSchema = z
     { message: '要么传有效的ID，要么传有效的姓名和身份证' },
   );
 
-export const managerDeleteSchema = z.object({
-  id: z.string().uuid({ message: 'id is not a valid uuid' }),
-});
-
-export const managerIdSchema = z.object({
+export const IdSchema = z.object({
   id: z.string().uuid({ message: 'ID 必须是有效的 UUID' }),
 });
 
@@ -90,6 +86,5 @@ export const listSelect: Prisma.ManagerSelect = {
       company: { select: { name: true } },
     },
   },
-  created_at: true,
-  updated_at: false,
+  updated_at: true,
 };

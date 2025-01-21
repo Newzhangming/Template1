@@ -4,7 +4,7 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
-import { listSelect, type Manager, managerFindFirstSchema, managerIdSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
+import { IdSchema, listSelect, type Manager, managerFindFirstSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
 import { toDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
@@ -85,7 +85,7 @@ export class ManagerController {
   public async delete(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = managerIdSchema.safeParse(body);
+      const { success, data, error } = IdSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
@@ -101,7 +101,7 @@ export class ManagerController {
   public async update(c: Context) {
     try {
       const query = c.req.query();
-      const idSchema = managerIdSchema.safeParse(query);
+      const idSchema = IdSchema.safeParse(query);
       if (!idSchema.success) {
         return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
       }

@@ -89,6 +89,7 @@ app.get('/v1/companies', company.findMany);
 app.get('/v1/company', company.findFirst);
 app.post('/v1/company', company.create);
 app.delete('/v1/company', company.delete);
+app.put('/v1/company', company.update);
 app.post('/v1/company/upsert', company.upsert);
 
 // 调用智能体

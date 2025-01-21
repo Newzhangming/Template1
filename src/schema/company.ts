@@ -4,7 +4,8 @@ import { z } from 'zod';
 export const upsertSchema = z.object({
   name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
 
-  social_credit_code: z.string({ required_error: 'social_credit_code is required' }).trim().length(18, 'social_credit_code cannot be empty'),
+  // 统一社会信用代码
+  social_credit_code: z.string({ required_error: 'social_credit_code is required' }).trim().length(18, '统一社会信用代码长度18个字符'),
 
   // 企业角色
   role_type: z.string({ required_error: '企业角色(role_type)是必填项' }).trim(),
@@ -28,6 +29,10 @@ export const upsertSchema = z.object({
   cert_office: z.string().trim().optional(),
 });
 
+export const IdSchema = z.object({
+  id: z.string().uuid({ message: 'ID 必须是有效的 UUID' }),
+});
+
 export const deleteSchema = z.object({
   id: z.string().uuid({ message: 'id is not a valid uuid' }),
 });
@@ -35,6 +40,7 @@ export const deleteSchema = z.object({
 export type CompanyUpsert = z.infer<typeof upsertSchema>;
 
 export const listSelect: Prisma.CompanySelect = {
+  id: true,
   name: true,
   role_type: true,
   social_credit_code: true,
@@ -60,6 +66,8 @@ export const listSelect: Prisma.CompanySelect = {
 export const firstSelect: Prisma.CompanySelect = {
   id: true,
   name: true,
+  social_credit_code: true,
+  cert_no: true,
   role_type: true,
   cert_name: true,
   cert_type: true,

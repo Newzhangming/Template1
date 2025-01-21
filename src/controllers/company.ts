@@ -4,7 +4,7 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
-import { type CompanyUpsert, deleteSchema, firstSelect, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
+import { type CompanyUpsert, deleteSchema, firstSelect, IdSchema, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class CompanyController {
@@ -92,13 +92,21 @@ export class CompanyController {
 
   public async update(c: Context) {
     try {
-      const body = c.req.query();
-      const { success, data, error } = deleteSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error }, 200);
+      const query = c.req.query();
+      const idSchema = IdSchema.safeParse(query);
+      if (!idSchema.success) {
+        return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.company.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
+      const body: CompanyUpsert = await c.req.json();
+      const { success, data, error } = upsertSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const cert_date = data.cert_date ? new Date(data.cert_date) : undefined;
+      const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
+      const result = await prisma.company.update({ where: { id: query?.id }, data: { ...data, cert_expire, cert_date } });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
