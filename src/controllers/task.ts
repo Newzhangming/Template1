@@ -1,9 +1,7 @@
-import Bun from 'bun';
 import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
-import redis from '../client/redis.ts';
 import { createSchema, listSelect, type TaskCreate, taskDeleteSchema, type TaskPatch, taskPatchSchema } from '../schema/task.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
@@ -30,12 +28,6 @@ export class TaskController {
   public async findMany(c: Context) {
     try {
       const { proj_name, status, pageIndex, pageSize } = c.req.query();
-      const rdsKey = `task:${proj_name}-${status}-${pageIndex}-${pageSize}`;
-      const cacheString = await redis.get(rdsKey);
-      if (cacheString) {
-        const { total, result } = JSON.parse(cacheString);
-        return c.json({ msg: 'success', total, data: result }, 200);
-      }
       const where: Prisma.Task1WhereInput = { deleted: 'no' };
       if (proj_name) {
         where.proj_name = { contains: proj_name };
@@ -51,10 +43,19 @@ export class TaskController {
         orderBy: { created_at: 'desc' },
       };
 
-      const [result, total] = await Promise.all([prisma.task1.findMany(prismaArgs), prisma.task1.count({ where })]);
-      if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+      const promises = [];
+      promises.push(prisma.task1.findMany(prismaArgs));
+      promises.push(prisma.task1.count({ where }));
+      const check = await prisma.task1.findFirst({
+        where: { status: '采集中' },
+        orderBy: { created_at: 'asc' },
+        select: { id: true, proj_base: true, proj_contract: true, proj_permit: true, proj_wb: true, proj_af: true },
+      });
+      if (check && check?.proj_base !== 0 && check?.proj_contract !== 0 && check?.proj_permit !== 0 && check?.proj_wb !== 0 && check?.proj_af !== 0) {
+        promises.push(prisma.task1.update({ where: { id: check.id }, data: { status: '已采完' } }));
       }
+
+      const [result, total] = await Promise.all(promises);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting tasks: ${e}`);

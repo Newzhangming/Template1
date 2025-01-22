@@ -1,7 +1,7 @@
-import Bun from "bun";
-import type { Context, Next } from "hono";
+import Bun from 'bun';
+import type { Context, Next } from 'hono';
 
-export const checkHeader = async (c: Context, next: Next) => {
+export const checkAccess = async (c: Context, next: Next) => {
   const accessToken = c.req.header('Access-Token');
   const accessKeys = Bun.env.OUTER_ACCESS_KEY?.split('|') || [];
   for (const key of accessKeys) {
@@ -10,5 +10,5 @@ export const checkHeader = async (c: Context, next: Next) => {
       return await next();
     }
   }
-  return c.json({ msg: "Unauthorized" }, 401);
+  return c.json({ msg: 'Unauthorized' }, 401);
 };

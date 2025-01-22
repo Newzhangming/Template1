@@ -1,15 +1,11 @@
-import { Prisma, PrismaClient } from "@prisma/client";
-import Bun from "bun";
+import { Prisma, PrismaClient } from '@prisma/client';
+import Bun from 'bun';
 
-import { formatToSec } from "../utils/date.ts";
+import { formatToSec } from '../utils/date.ts';
 
-const log: Prisma.LogLevel[] =
-  Bun.env.NODE_ENV === "local" ? ["info", "query"] : [];
+const log: Prisma.LogLevel[] = Bun.env.NODE_ENV === 'local' ? ['info', 'query'] : [];
 
-const prisma = new PrismaClient({
-  log: ["warn", "error", ...log],
-  errorFormat: "pretty",
-});
+const prisma = new PrismaClient({ log: ['warn', 'error', ...log], errorFormat: 'pretty' });
 
 export const prismaProject = prisma.$extends({
   result: {

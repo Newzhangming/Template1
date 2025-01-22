@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const upsertSchema = z.object({
   name: z.string({ required_error: '项目经理姓名是必填项' }).trim().min(2, '姓名最少是2个字'),
 
-  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(17, '身份证号最少是17位'),
+  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
 
   // 专业：建筑工程
   major: z.string().trim().optional(),
@@ -36,7 +36,9 @@ export const upsertSchema = z.object({
 
 export const managerSchema = z.object({
   name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
-  id_card: z.string({ required_error: 'id_card is required' }).trim().min(17, 'id_card cannot be empty'),
+
+  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
+
   cert_name: z.string({ required_error: 'cert_name is required' }).trim().min(1, 'cert_name cannot be empty'),
 });
 
