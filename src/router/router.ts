@@ -44,11 +44,12 @@ app.use('/v1/task', checkAccess);
 app.get('/v1/tasks', task.findMany);
 app.get('/v1/tasks/status', task.findManyStatus);
 app.post('/v1/task', task.create);
+// RPA 使用，不能使用 auth 验证
 app.patch('/v1/task', task.patch);
 
 // 项目工程
 app.use('/v1/projects', checkAccess);
-app.use('/v1/project', checkAccess);
+app.use('/v1/project/tiny-list', checkAccess, checkToken);
 app.get('/v1/projects', project.findMany);
 app.get('/v1/project', project.findFirst);
 app.get('/v1/project/tiny-list', project.findTinyList);

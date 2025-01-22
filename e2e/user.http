@@ -13,11 +13,11 @@ Access-Token: {{Access-Token}}
 GET http://localhost:3005/v1/user?id=2de5bf95-f8e5-40de-86fb-b083672ad869
 Content-Type: application/json
 Access-Token: {{Access-Token}}
-Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjQyYTMwZjUzLTUzZGYtNGVlYy04ZGVhLWZjMThmNjAwNWU5OCIsIm5hbWUiOiJ1c2VyNCIsImV4cCI6MTczNzYxNjQxMH0.dwU4_KaKjAfTErPxHVV0TBKKIdapT3GhODx3QB8nIW4
+Authorization: {{Authorization}}
 
 
 ### 获取多条用户信息
 GET http://localhost:3005/v1/users
 Content-Type: application/json
 Access-Token: {{Access-Token}}
-Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjQyYTMwZjUzLTUzZGYtNGVlYy04ZGVhLWZjMThmNjAwNWU5OCIsIm5hbWUiOiJ1c2VyNCIsImV4cCI6MTczNzYxNjQxMH0.dwU4_KaKjAfTErPxHVV0TBKKIdapT3GhODx3QB8nIW4
+Authorization: {{Authorization}}

@@ -142,7 +142,7 @@ export class TaskController {
       if (one.proj_base && one.proj_contract && one.proj_permit && one.proj_wb && (one.proj_af || data.proj_af)) {
         patchData.status = '已采完';
       }
-      if (data.proj_name_real) {
+      if (data.proj_name_real && data.proj_name_real !== '--') {
         patchData.proj_name = data.proj_name_real;
       }
       delete patchData.proj_name_real;
