@@ -45,7 +45,7 @@ export const upsertSchema = z.object({
   proj_start_date: z.string().trim().optional(),
 
   // 项目验收备案信息
-  records: z.array(recordSchema).min(1, { message: '至少需要一条竣工验收备案信息' }),
+  records: z.array(recordSchema),
 });
 
 export type AcceptanceFilingUpsert = z.infer<typeof upsertSchema>;

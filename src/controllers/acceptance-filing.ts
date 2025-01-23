@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
 import { type AcceptanceFilingUpsert, upsertSchema } from '../schema/acceptance-filing.ts';
+import { toNullableDate } from '../utils/date.ts';
 
 // 项目竣工验收备案
 export class AcceptanceFilingController {
@@ -13,7 +14,7 @@ export class AcceptanceFilingController {
         return c.json({ msg: error }, 200);
       }
 
-      const proj_start_date = data.proj_start_date ? new Date(data.proj_start_date) : undefined;
+      const proj_start_date = toNullableDate(data.proj_start_date);
 
       let proj_id = undefined;
       let company_id = undefined;
@@ -58,7 +59,7 @@ export class AcceptanceFilingController {
       const promises = [];
       let totalArea = 0;
       for (const record of data.records) {
-        const af_date = record.af_date ? new Date(record.af_date) : undefined;
+        const af_date = toNullableDate(record.af_date);
         totalArea += record.actual_area || 0;
         const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = {
           select: { id: true },

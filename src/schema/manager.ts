@@ -1,10 +1,20 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+const recordSchema = z.object({
+  company_name: z.string({ required_error: '公司名称是必填项' }).trim().min(2, '公司名称最少是2个字'),
+
+  start_date: z.string({ required_error: '开始时间是必填项' }).trim(),
+
+  desc: z.string({ required_error: '描述是必填项' }).trim().min(2, '描述最少是2个字'),
+});
+
 export const upsertSchema = z.object({
   name: z.string({ required_error: '项目经理姓名是必填项' }).trim().min(2, '姓名最少是2个字'),
 
   id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
+
+  gender: z.string().trim().optional(),
 
   // 专业：建筑工程
   major: z.string().trim().optional(),
@@ -32,6 +42,15 @@ export const upsertSchema = z.object({
 
   // 挂证信息：中铁二十二局集团台州建设有限公司
   lending: z.string().trim().optional(),
+
+  // 挂证信息：宏益坤（山东）建筑工程有限公司
+  lending_to: z.string().trim().optional(),
+
+  // 挂证信息：鲁1332013201432126
+  lending_no: z.string().trim().optional(),
+
+  // 项目经理证书注册轨迹
+  records: z.array(recordSchema).optional(),
 });
 
 export const managerSchema = z.object({

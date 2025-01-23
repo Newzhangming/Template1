@@ -5,8 +5,9 @@ import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
 import { IdSchema, listSelect, type Manager, managerFindFirstSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
-import { toDate } from '../utils/date.ts';
+import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
+import transformJson from '../utils/transform-track.ts';
 
 export class ManagerController {
   public async findFirst(c: Context) {
@@ -127,9 +128,11 @@ export class ManagerController {
       if (!success) {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
+      const records = data?.records;
+      delete data.records;
 
       const update = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.ManagerUncheckedUpdateInput;
-      const valid_date = data.valid_date ? toDate(data.valid_date) : undefined;
+      const valid_date = toDate(data.valid_date);
 
       const prismaArgs: Prisma.ManagerUpsertArgs = {
         where: { name_id_card: { name: data.name, id_card: data.id_card } },
@@ -139,7 +142,29 @@ export class ManagerController {
       };
 
       const result = await prisma.manager.upsert(prismaArgs);
-      return c.json({ msg: 'success', data: result }, 200);
+      const manager_id = result.id;
+      const promises = [];
+
+      if (records) {
+        const newRecords = transformJson(records);
+        for (const record of newRecords) {
+          if (record.company_name) {
+            const company = await prisma.company.upsert({ create: { name: record.company_name }, update: { name: record.company_name }, where: { name: record.company_name }, select: { id: true } });
+            const company_id = company.id;
+            promises.push(
+              prisma.managerExperience.upsert({
+                where: { company_id_manager_id: { company_id, manager_id } },
+                update: { company_id, manager_id, desc: record.desc, start_date: toNullableDate(record.start_date), end_date: toNullableDate(record.end_date) },
+                create: { company_id, manager_id, desc: record.desc, start_date: toNullableDate(record.start_date), end_date: toNullableDate(record.end_date) },
+              }),
+            );
+          }
+        }
+      }
+
+      const experience = await Promise.all(promises);
+
+      return c.json({ msg: 'success', data: experience.length || result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 200);

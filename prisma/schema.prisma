@@ -52,8 +52,9 @@ model Task1 {
 model Manager {
   id          String    @id @default(uuid())
   name        String // 姓名：黄新东
+  gender      String    @default("男") // 性别：男
   id_card     String // 身份证号
-  major       String? // 专业：建筑工程
+  major       String? // 注册专业：建筑工程
   cert_name   String? // 证书名称：一级注册建造师
   cert_status String? // 证书状态：注销
   cert_level  String? // 证书等级：B级
@@ -62,7 +63,9 @@ model Manager {
   phone            String? // 电话
   social_insurance String? // 社保情况：社保唯一
   title_rank       String? // 职称证书等级：高级工程师
-  lending          String? // 挂证信息：中铁二十二局集团台州建设有限公司
+  lending          String? // 挂证信息：宏益坤（山东）建筑工程有限公司
+  lending_to       String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
+  lending_no       String? // 注册编号/执业印章号：鲁1332013201432126
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -97,6 +100,7 @@ model ManagerExperience {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
+  @@unique([company_id, manager_id])
   @@map("manager_experience")
 }
 
