@@ -4,15 +4,26 @@ Content-Type: application/json
 Access-Token: {{Access-Token}}
 
 {
-  "name": "河南东顺建设工程有限公司",
-  "social_credit_code": "91410581396069396W",
-  "role_type": "施工",
-  "cert_type": "建筑业企业资质",
-  "cert_no": "D141170389",
-  "cert_name": "建筑工程施工总承包一级",
-  "cert_date": "2023-01-18",
-  "cert_expire": "2028-01-18",
-  "cert_office": "住房和城乡建设部"
+  "name": "江苏铖楷建筑工程有限公司",
+  "social_credit_code": "91320506MA2044YA1K",
+  "records": [
+    {
+      "cert_type": "建筑业企业资质",
+      "cert_no": "D232251693",
+      "cert_name": "建筑装修装饰工程专业承包二级",
+      "cert_date": "2021-11-26",
+      "cert_expire": "2025-05-12",
+      "cert_office": "江苏省住房和城乡建设厅"
+    },
+    {
+      "cert_type": "建筑业企业资质",
+      "cert_no": "D332457312",
+      "cert_name": "建筑工程施工总承包三级",
+      "cert_date": "2021-11-26",
+      "cert_expire": "2026-06-17",
+      "cert_office": "苏州市行政审批局"
+    }
+  ]
 }
 
 ### 根据 ID 获取施工单位信息

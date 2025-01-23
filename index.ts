@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { etag } from 'hono/etag';
 import { logger } from 'hono/logger';
 import { prettyJSON } from 'hono/pretty-json';
+import { timeout } from 'hono/timeout';
 
 import apiRouter from './src/router/router';
 
@@ -12,6 +13,7 @@ const app = new Hono();
 app.use('*', etag(), logger());
 app.use('*', prettyJSON());
 app.use('*', cors());
+app.use('*', timeout(10000));
 
 app.get('/', (c) => {
   return c.json({ msg: 'Welcome To Bun.js Api!' });

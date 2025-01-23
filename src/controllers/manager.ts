@@ -7,6 +7,7 @@ import redis from '../client/redis.ts';
 import { IdSchema, listSelect, type Manager, managerFindFirstSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
 import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
+import { getGender } from '../utils/strings.ts';
 import transformJson from '../utils/transform-track.ts';
 
 export class ManagerController {
@@ -130,6 +131,7 @@ export class ManagerController {
       }
       const records = data?.records;
       delete data.records;
+      data.gender = getGender(data.id_card);
 
       const update = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.ManagerUncheckedUpdateInput;
       const valid_date = toDate(data.valid_date);

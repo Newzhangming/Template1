@@ -48,9 +48,7 @@ Access-Token: {{Access-Token}}
 {
   "name": "朱犟",
   "id_card": "330681**********37",
-  "gender": "男",
   "cert_name": "一级注册建造师",
-  "lending": "宏益坤（山东）建筑工程有限公司",
   "lending_to": "宏益坤（山东）建筑工程有限公司",
   "lending_no": "鲁1332013201432126",
   "major": "建筑工程",

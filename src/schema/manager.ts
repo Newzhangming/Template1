@@ -40,9 +40,6 @@ export const upsertSchema = z.object({
   // 职称证书等级：高级工程师
   title_rank: z.string().trim().optional(),
 
-  // 挂证信息：中铁二十二局集团台州建设有限公司
-  lending: z.string().trim().optional(),
-
   // 挂证信息：宏益坤（山东）建筑工程有限公司
   lending_to: z.string().trim().optional(),
 
@@ -89,9 +86,12 @@ export type ManagerUpsert = z.infer<typeof upsertSchema>;
 export const listSelect: Prisma.ManagerSelect = {
   id: true,
   name: true,
+  gender: true,
   id_card: true,
   cert_name: true,
   cert_status: true,
+  lending_no: true,
+  lending_to: true,
   projects: {
     select: {
       id: true,
@@ -107,5 +107,6 @@ export const listSelect: Prisma.ManagerSelect = {
       company: { select: { name: true } },
     },
   },
+  valid_date: true,
   updated_at: true,
 };

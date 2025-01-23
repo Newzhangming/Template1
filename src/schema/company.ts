@@ -1,23 +1,15 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
-export const upsertSchema = z.object({
-  name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
-
-  // 统一社会信用代码
-  social_credit_code: z.string({ required_error: 'social_credit_code is required' }).trim().length(18, '统一社会信用代码长度18个字符'),
-
-  // 企业角色
-  role_type: z.string({ required_error: '企业角色(role_type)是必填项' }).trim(),
-
+const recordSchema = z.object({
   // 资质类别
-  cert_type: z.string({ required_error: '资质类别(cert_type)是必填项' }).trim(),
+  cert_type: z.string().trim(),
 
   // 资质证书编号
-  cert_no: z.string().trim().optional(),
+  cert_no: z.string().trim(),
 
   // 资质证书名称
-  cert_name: z.string().trim().optional(),
+  cert_name: z.string().trim(),
 
   // 发证日期
   cert_date: z.string().trim().optional(),
@@ -27,6 +19,18 @@ export const upsertSchema = z.object({
 
   // 发证机关
   cert_office: z.string().trim().optional(),
+});
+
+export const upsertSchema = z.object({
+  name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
+
+  // 统一社会信用代码
+  social_credit_code: z.string({ required_error: 'social_credit_code is required' }).trim().optional(),
+
+  // 企业角色
+  role_type: z.string({ required_error: '企业角色(role_type)是必填项' }).trim().optional(),
+
+  records: z.array(recordSchema).optional(),
 });
 
 export const IdSchema = z.object({

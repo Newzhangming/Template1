@@ -4,7 +4,8 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
-import { type CompanyUpsert, deleteSchema, firstSelect, IdSchema, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
+import { type CompanyUpsert, deleteSchema, firstSelect, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
+import { toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class CompanyController {
@@ -90,36 +91,36 @@ export class CompanyController {
     }
   }
 
-  public async update(c: Context) {
-    try {
-      const query = c.req.query();
-      const idSchema = IdSchema.safeParse(query);
-      if (!idSchema.success) {
-        return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
-      }
-
-      const body: CompanyUpsert = await c.req.json();
-      const { success, data, error } = upsertSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
-      }
-
-      const cert_date = data.cert_date ? new Date(data.cert_date) : undefined;
-      const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
-      const result = await prisma.company.update({ where: { id: query?.id }, data: { ...data, cert_expire, cert_date } });
-      return c.json({ msg: 'success', data: result }, 200);
-    } catch (e: unknown) {
-      console.error(`Error create company: ${e}`);
-      return c.json({ msg: e }, 200);
-    }
-  }
+  // public async update(c: Context) {
+  //   try {
+  //     const query = c.req.query();
+  //     const idSchema = IdSchema.safeParse(query);
+  //     if (!idSchema.success) {
+  //       return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
+  //     }
+  //
+  //     const body: CompanyUpsert = await c.req.json();
+  //     const { success, data, error } = upsertSchema.safeParse(body);
+  //     if (!success) {
+  //       return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+  //     }
+  //
+  //     const cert_date = data.cert_date ? new Date(data.cert_date) : undefined;
+  //     const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
+  //     const result = await prisma.company.update({ where: { id: query?.id }, data: { ...data, cert_expire, cert_date } });
+  //     return c.json({ msg: 'success', data: result }, 200);
+  //   } catch (e: unknown) {
+  //     console.error(`Error create company: ${e}`);
+  //     return c.json({ msg: e }, 200);
+  //   }
+  // }
 
   public async upsert(c: Context) {
     try {
       const body: CompanyUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const update: Partial<CompanyUpsert> = {};
@@ -132,28 +133,29 @@ export class CompanyController {
       if (data.role_type) {
         update.role_type = data.role_type;
       }
-      if (data.cert_type) {
-        update.cert_type = data.cert_type;
-      }
-      if (data.cert_no) {
-        update.cert_no = data.cert_no;
-      }
-      if (data.cert_name) {
-        update.cert_name = data.cert_name;
-      }
-      if (data.role_type) {
-        update.role_type = data.role_type;
-      }
-      const cert_date = data.cert_date ? new Date(data.cert_date) : undefined;
-      const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
 
-      const prismaArgs: Prisma.CompanyUpsertArgs = {
-        select: upsertSelect,
-        where: { name: data.name },
-        create: { ...data, cert_date, cert_expire },
-        update: { ...update, cert_date, cert_expire },
-      };
+      const records = data.records;
+      delete data.records;
+
+      const prismaArgs: Prisma.CompanyUpsertArgs = { select: upsertSelect, where: { name: data.name }, create: data, update };
       const result = await prisma.company.upsert(prismaArgs);
+
+      const company_id = result.id;
+      const promises = [];
+      if (records) {
+        for (const record of records) {
+          const cert_date = toNullableDate(record.cert_date);
+          const cert_expire = toNullableDate(record.cert_expire);
+          promises.push(
+            prisma.companyCertificate.upsert({
+              where: { cert_no_cert_name: { cert_no: record.cert_no, cert_name: record.cert_name } },
+              create: { ...record, cert_date, cert_expire, company_id },
+              update: { ...record, cert_date, cert_expire, company_id },
+            }),
+          );
+        }
+        await Promise.all(promises);
+      }
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {

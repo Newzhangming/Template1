@@ -52,7 +52,7 @@ model Task1 {
 model Manager {
   id          String    @id @default(uuid())
   name        String // 姓名：黄新东
-  gender      String    @default("男") // 性别：男
+  gender      String? // 性别：男
   id_card     String // 身份证号
   major       String? // 注册专业：建筑工程
   cert_name   String? // 证书名称：一级注册建造师
@@ -63,7 +63,6 @@ model Manager {
   phone            String? // 电话
   social_insurance String? // 社保情况：社保唯一
   title_rank       String? // 职称证书等级：高级工程师
-  lending          String? // 挂证信息：宏益坤（山东）建筑工程有限公司
   lending_to       String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
   lending_no       String? // 注册编号/执业印章号：鲁1332013201432126
 
@@ -307,8 +306,29 @@ model Company {
   projects               ProjBaseOnCompanies[] // 项目与公司多对多关系
   contracts              Contract[] // 项目合同
   construction_permits   ConstructionPermit[] // 项目施工许可
+  certificates           CompanyCertificate[] // 企业资质
 
   @@map("company")
+}
+
+model CompanyCertificate {
+  id String @id @default(uuid())
+
+  cert_type   String    @default("建筑业企业资质") // 资质类别：建筑业企业资质，设计资质
+  cert_no     String // 资质证书编号：D145022912
+  cert_name   String // 资质证书名称：建筑工程施工总承包特级
+  cert_date   DateTime? // 发证日期
+  cert_expire DateTime? // 发证有效期
+  cert_office String    @default("") // 发证机关：广西壮族自治区住房和城乡建设厅
+
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
+
+  @@unique([cert_no, cert_name])
+  @@map("company_certificate")
 }
 
 model ProjBaseOnCompanies {
