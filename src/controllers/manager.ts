@@ -4,7 +4,8 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
-import { IdSchema, listSelect, type Manager, managerFindFirstSchema, managerSchema, type ManagerUpsert, upsertSchema } from '../schema/manager.ts';
+import { IdSchema } from '../schema/common.ts';
+import { findFirstSchema, listSelect, type Manager, managerSchema, type ManagerUpsert, upsertSchema, upsertSelect } from '../schema/manager.ts';
 import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 import { getGender } from '../utils/strings.ts';
@@ -14,20 +15,33 @@ export class ManagerController {
   public async findFirst(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = managerFindFirstSchema.safeParse(body);
+      const { success, data, error } = findFirstSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
-      const where: Prisma.ManagerWhereInput = { deleted: 'no' };
-      if (data?.id) {
-        where.id = data?.id;
-      } else if (data?.name && data?.id_card) {
-        where.name = data?.name;
-        where.id_card = data?.id_card;
+
+      const rdsKey = `manager:id-${data.id || ''}`;
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const result = JSON.parse(cacheString);
+        return c.json({ msg: 'success', data: result }, 200);
       }
-      const prismaArgs: Prisma.ManagerFindFirstArgs = { select: listSelect, where };
+
+      const where: Prisma.ManagerWhereInput = { deleted: 'no' };
+      if (data.id) {
+        where.id = data.id;
+      } else if (data.name && data.id_card) {
+        where.name = data.name;
+        where.id_card = data.id_card;
+      }
+
+      const prismaArgs: Prisma.ManagerFindFirstArgs = { select: upsertSelect, where };
 
       const result = await prisma.manager.findFirst(prismaArgs);
+      if (result) {
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+      }
+
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting manager: ${e}`);
@@ -54,7 +68,7 @@ export class ManagerController {
         take: getTake(pageSize),
         select: listSelect,
         where,
-        orderBy: { id: 'desc' },
+        orderBy: { updated_at: 'desc' },
       };
 
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
@@ -92,7 +106,12 @@ export class ManagerController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.manager.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
+      const result = await prisma.manager.update({ where: { id: data.id }, data: { deleted: 'yes' }, select: { id: true } });
+      if (result) {
+        const rdsKey = `manager:id-${result.id || ''}`;
+        await redis.del(rdsKey);
+      }
+
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
@@ -114,7 +133,12 @@ export class ManagerController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.manager.update({ where: { id: query?.id }, data });
+      const result = await prisma.manager.update({ select: upsertSelect, where: { id: query.id }, data });
+      if (result) {
+        const rdsKey = `manager:id-${result.id || ''}`;
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+      }
+
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
@@ -140,7 +164,7 @@ export class ManagerController {
         where: { name_id_card: { name: data.name, id_card: data.id_card } },
         update: { ...update, valid_date },
         create: { ...data, valid_date },
-        select: listSelect,
+        select: upsertSelect,
       };
 
       const result = await prisma.manager.upsert(prismaArgs);
@@ -165,6 +189,11 @@ export class ManagerController {
       }
 
       const experience = await Promise.all(promises);
+
+      if (result) {
+        const rdsKey = `manager:id-${result.id || ''}`;
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+      }
 
       return c.json({ msg: 'success', data: experience.length || result }, 200);
     } catch (e: unknown) {

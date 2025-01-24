@@ -4,14 +4,28 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
-import { type CompanyUpsert, deleteSchema, firstSelect, listSelect, upsertSchema, upsertSelect } from '../schema/company.ts';
+import { IdSchema } from '../schema/common.ts';
+import { type CompanyUpdate, type CompanyUpsert, findFirstSchema, listSelect, updateSchema, upsertSchema, upsertSelect } from '../schema/company.ts';
 import { toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class CompanyController {
   public async findFirst(c: Context) {
     try {
-      const { id, name, social_credit_code } = c.req.query();
+      const body = c.req.query();
+      const { success, data, error } = findFirstSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const rdsKey = `company:id-${data.id || ''}`;
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const result = JSON.parse(cacheString);
+        return c.json({ msg: 'success', data: result }, 200);
+      }
+
+      const { id, name, social_credit_code } = data;
       const where: Prisma.CompanyWhereInput = { deleted: 'no' };
       if (id) {
         where.id = id;
@@ -20,10 +34,10 @@ export class CompanyController {
       } else if (social_credit_code) {
         where.social_credit_code = social_credit_code;
       }
-      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: firstSelect, where };
+      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: listSelect, where };
       const result = await prisma.company.findFirst(prismaArgs);
-      if (!result) {
-        return c.json({ msg: '查无数据', data: null }, 200);
+      if (result) {
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
       }
 
       return c.json({ msg: 'success', data: result }, 200);
@@ -52,7 +66,7 @@ export class CompanyController {
         take: getTake(pageSize),
         select: listSelect,
         where,
-        orderBy: { id: 'desc' },
+        orderBy: { updated_at: 'desc' },
       };
 
       const [result, total] = await Promise.all([prisma.company.findMany(prismaArgs), prisma.company.count({ where })]);
@@ -78,9 +92,9 @@ export class CompanyController {
   public async delete(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = deleteSchema.safeParse(body);
+      const { success, data, error } = IdSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const result = await prisma.company.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
@@ -91,29 +105,31 @@ export class CompanyController {
     }
   }
 
-  // public async update(c: Context) {
-  //   try {
-  //     const query = c.req.query();
-  //     const idSchema = IdSchema.safeParse(query);
-  //     if (!idSchema.success) {
-  //       return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
-  //     }
-  //
-  //     const body: CompanyUpsert = await c.req.json();
-  //     const { success, data, error } = upsertSchema.safeParse(body);
-  //     if (!success) {
-  //       return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
-  //     }
-  //
-  //     const cert_date = data.cert_date ? new Date(data.cert_date) : undefined;
-  //     const cert_expire = data.cert_expire ? new Date(data.cert_expire) : undefined;
-  //     const result = await prisma.company.update({ where: { id: query?.id }, data: { ...data, cert_expire, cert_date } });
-  //     return c.json({ msg: 'success', data: result }, 200);
-  //   } catch (e: unknown) {
-  //     console.error(`Error create company: ${e}`);
-  //     return c.json({ msg: e }, 200);
-  //   }
-  // }
+  public async update(c: Context) {
+    try {
+      const query = c.req.query();
+      const idSchema = IdSchema.safeParse(query);
+      if (!idSchema.success) {
+        return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const body: CompanyUpdate = await c.req.json();
+      const { success, data, error } = updateSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const result = await prisma.company.update({ select: upsertSelect, where: { id: query.id }, data });
+      if (result) {
+        const rdsKey = `company:id-${result.id || ''}`;
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+      }
+      return c.json({ msg: 'success', data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error create company: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
 
   public async upsert(c: Context) {
     try {
@@ -155,6 +171,11 @@ export class CompanyController {
           );
         }
         await Promise.all(promises);
+      }
+
+      if (result) {
+        const rdsKey = `company:id-${result.id || ''}`;
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
       }
 
       return c.json({ msg: 'success', data: result }, 200);

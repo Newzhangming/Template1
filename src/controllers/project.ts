@@ -90,7 +90,7 @@ export class ProjectController {
         take: getTake(pageSize),
         select: listSelect,
         where,
-        orderBy: { created_at: 'desc' },
+        orderBy: { updated_at: 'desc' },
       };
       const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
       return c.json({ msg: 'success', total, data: result }, 200);
@@ -123,7 +123,7 @@ export class ProjectController {
       const body: ProjectUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const update: Partial<ProjectUpsert> = {};

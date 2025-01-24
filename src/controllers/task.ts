@@ -2,7 +2,8 @@ import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
-import { createSchema, listSelect, type TaskCreate, taskDeleteSchema, type TaskPatch, taskPatchSchema } from '../schema/task.ts';
+import { IdSchema } from '../schema/common.ts';
+import { createSchema, listSelect, type TaskCreate, type TaskPatch, taskPatchSchema } from '../schema/task.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class TaskController {
@@ -48,7 +49,7 @@ export class TaskController {
       promises.push(prisma.task1.count({ where }));
       const check = await prisma.task1.findFirst({
         where: { status: '采集中' },
-        orderBy: { created_at: 'asc' },
+        orderBy: { updated_at: 'desc' },
         select: { id: true, proj_base: true, proj_contract: true, proj_permit: true, proj_wb: true, proj_af: true },
       });
       if (check && check?.proj_base !== 0 && check?.proj_contract !== 0 && check?.proj_permit !== 0 && check?.proj_wb !== 0 && check?.proj_af !== 0) {
@@ -66,7 +67,7 @@ export class TaskController {
   public async findManyStatus(c: Context) {
     try {
       const where: Prisma.Task1WhereInput = { deleted: 'no', status: { not: '已采完' } };
-      const prismaArgs: Prisma.Task1FindManyArgs = { select: { proj_name: true, status: true }, where, orderBy: { created_at: 'desc' } };
+      const prismaArgs: Prisma.Task1FindManyArgs = { select: { proj_name: true, status: true }, where, orderBy: { updated_at: 'desc' } };
       const result = await prisma.task1.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
@@ -94,7 +95,7 @@ export class TaskController {
   public async delete(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = taskDeleteSchema.safeParse(body);
+      const { success, data, error } = IdSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error }, 200);
       }
@@ -110,7 +111,7 @@ export class TaskController {
   public async update(c: Context) {
     try {
       const body = c.req.query();
-      const { success, data, error } = taskDeleteSchema.safeParse(body);
+      const { success, data, error } = IdSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error }, 200);
       }

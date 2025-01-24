@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
 import { upsertSchema, type WinningBidderUpsert } from '../schema/winning-bidder.ts';
+import { toNullableDate } from '../utils/date.ts';
 
 export class WinningBidderController {
   public async upsert(c: Context) {
@@ -22,13 +23,10 @@ export class WinningBidderController {
       if (data.wb_amount !== undefined) {
         update.wb_amount = data.wb_amount;
       }
-      if (data.wb_date) {
-        update.wb_date = new Date(data.wb_date).toString();
-      }
       if (data.wb_no) {
         update.wb_no = data.wb_no;
       }
-      const wb_date = data.wb_date ? new Date(data.wb_date) : undefined;
+      const wb_date = toNullableDate(data.wb_date);
 
       const proj_no = data.proj_no;
       const company_name = data.company_name;
@@ -89,10 +87,11 @@ export class WinningBidderController {
 
       const prismaArgs: Prisma.WinningBidderUpsertArgs = {
         select: { id: true, updated_at: true },
-        where: { wb_no: data.wb_no, proj_id },
+        where: { wb_no: data.wb_no },
         create: { ...data, wb_date, company_id, proj_id, manager_id },
         update: { ...update, wb_date, company_id, proj_id, manager_id },
       };
+
       const result = await prisma.winningBidder.upsert(prismaArgs);
 
       return c.json({ msg: 'success', data: result }, 200);

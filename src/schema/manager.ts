@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { uuidRegex } from './common.ts';
+
 const recordSchema = z.object({
   company_name: z.string({ required_error: '公司名称是必填项' }).trim().min(2, '公司名称最少是2个字'),
 
@@ -58,9 +60,7 @@ export const managerSchema = z.object({
   cert_name: z.string({ required_error: 'cert_name is required' }).trim().min(1, 'cert_name cannot be empty'),
 });
 
-const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
-
-export const managerFindFirstSchema = z
+export const findFirstSchema = z
   .object({
     id: z.string().optional(),
     name: z.string().optional(),
@@ -76,14 +76,38 @@ export const managerFindFirstSchema = z
     { message: '要么传有效的ID，要么传有效的姓名和身份证' },
   );
 
-export const IdSchema = z.object({
-  id: z.string().uuid({ message: 'ID 必须是有效的 UUID' }),
-});
-
 export type Manager = z.infer<typeof managerSchema>;
 export type ManagerUpsert = z.infer<typeof upsertSchema>;
 
 export const listSelect: Prisma.ManagerSelect = {
+  id: true,
+  name: true,
+  gender: true,
+  id_card: true,
+  cert_name: true,
+  cert_status: true,
+  lending_no: true,
+  lending_to: true,
+  projects: {
+    select: {
+      id: true,
+      proj_name: true,
+    },
+  },
+  experiences: {
+    select: {
+      start_date: true,
+      end_date: true,
+      desc: true,
+      company_id: true,
+      company: { select: { name: true } },
+    },
+  },
+  valid_date: true,
+  updated_at: true,
+};
+
+export const upsertSelect: Prisma.ManagerSelect = {
   id: true,
   name: true,
   gender: true,

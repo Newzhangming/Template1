@@ -15,7 +15,7 @@ export const createSchema = z.object({
 
 export const upsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
-  proj_name: z.string({ required_error: '项目编号是必填项' }).trim().min(3).max(30),
+  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3).max(60),
   // 项目编号：4101822210160001
   proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
   // 项目分类：房屋建筑工程
