@@ -34,7 +34,7 @@ export class CompanyController {
       } else if (social_credit_code) {
         where.social_credit_code = social_credit_code;
       }
-      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: listSelect, where };
+      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: upsertSelect, where };
       const result = await prisma.company.findFirst(prismaArgs);
       if (result) {
         await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);

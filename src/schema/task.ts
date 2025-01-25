@@ -19,10 +19,17 @@ export const taskPatchSchema = z.object({
   proj_permit: z.number({ message: '项目施工许可状态必须是整数' }).int().optional(),
 
   proj_af: z.number({ message: '项目竣工验收备案状态必须是整数' }).int().optional(),
+
+  rpa_account: z.string().trim().optional(),
+});
+
+export const updateSchema = z.object({
+  action: z.enum(['up', 'down']).optional(),
 });
 
 export type TaskCreate = z.infer<typeof createSchema>;
 export type TaskPatch = z.infer<typeof taskPatchSchema>;
+export type TaskUpdate = z.infer<typeof updateSchema>;
 
 export const listSelect: Prisma.Task1Select = {
   id: true,
@@ -33,5 +40,8 @@ export const listSelect: Prisma.Task1Select = {
   proj_permit: true,
   proj_af: true,
   status: true,
+  sort: true,
+  server_name: true,
+  rpa_account: true,
   updated_at: true,
 };

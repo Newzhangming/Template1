@@ -69,13 +69,18 @@ export const listSelect: Prisma.CompanySelect = {
   name: true,
   role_type: true,
   social_credit_code: true,
-  cert_name: true,
-  cert_type: true,
-  cert_date: true,
-  cert_expire: true,
-  cert_no: true,
-  cert_office: true,
   updated_at: true,
+  certificates: {
+    select: {
+      id: false,
+      cert_name: true,
+      cert_type: true,
+      cert_no: true,
+      cert_date: true,
+      cert_expire: true,
+      cert_office: true,
+    },
+  },
   managers: {
     select: {
       manager: {
@@ -104,10 +109,23 @@ export const upsertSelect: Prisma.CompanySelect = {
     select: {
       manager: {
         select: {
+          id: false,
           name: true,
           id_card: true,
+          cert_name: true,
         },
       },
+    },
+  },
+  certificates: {
+    select: {
+      id: false,
+      cert_name: true,
+      cert_type: true,
+      cert_no: true,
+      cert_date: true,
+      cert_expire: true,
+      cert_office: true,
     },
   },
 };

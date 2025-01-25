@@ -5,6 +5,8 @@ Access-Token: {{Access-Token}}
 
 {
     "proj_name": "清逸佳园",
+    "rpa_account": "小风",
+    "server_name": "",
     "proj_base": 1,
     "proj_wb": 0,
     "proj_contract": 0,
@@ -22,4 +24,13 @@ Access-Token: {{Access-Token}}
 GET http://localhost:3005/v1/tasks/status
 Accept: application/json
 Access-Token: {{Access-Token}}
+
+### 更新任务
+PUT http://localhost:3005/v1/task?id=2bc4830e-2a86-4313-b06e-3409a7d0c1b3
+Accept: application/json
+Access-Token: {{Access-Token}}
+
+{
+ "action":"down"
+}
 

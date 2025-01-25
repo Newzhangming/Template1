@@ -44,6 +44,7 @@ app.use('/v1/task', checkAccess);
 app.get('/v1/tasks', task.findMany);
 app.get('/v1/tasks/status', task.findManyStatus);
 app.post('/v1/task', task.create);
+app.put('/v1/task', task.update);
 // RPA 使用，不能使用 auth 验证
 app.patch('/v1/task', task.patch);
 
