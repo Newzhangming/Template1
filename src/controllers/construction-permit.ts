@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
 import { type ConstructionPermitUpsert, listSelect, upsertSchema } from '../schema/construction-permit.ts';
+import { getGender } from '../utils/strings.ts';
 
 // 项目施工许可
 export class ConstructionPermitController {
@@ -45,8 +46,8 @@ export class ConstructionPermitController {
 
         if (record.manager_name && record.id_card) {
           const manager = await prisma.manager.upsert({
-            create: { name: record.manager_name, id_card: record.id_card },
-            update: { name: record.manager_name, id_card: record.id_card },
+            create: { name: record.manager_name, id_card: record.id_card, gender: getGender(record.id_card) },
+            update: { name: record.manager_name, id_card: record.id_card, gender: getGender(record.id_card) },
             where: { name_id_card: { name: record.manager_name, id_card: record.id_card } },
             select: { id: true },
           });

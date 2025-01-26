@@ -90,7 +90,8 @@ export class ManagerController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.manager.create({ data, select: { id: true } });
+      const inputData = { ...data, gender: getGender(data.id_card) };
+      const result = await prisma.manager.create({ data: inputData, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 201);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
@@ -133,7 +134,9 @@ export class ManagerController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.manager.update({ select: upsertSelect, where: { id: query.id }, data });
+      const inputData = { ...data, gender: getGender(data.id_card) };
+
+      const result = await prisma.manager.update({ select: upsertSelect, where: { id: query.id }, data: inputData });
       if (result) {
         const rdsKey = `manager:id-${result.id || ''}`;
         await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);

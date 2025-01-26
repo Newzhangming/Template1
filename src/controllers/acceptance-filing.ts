@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import prisma, { type Prisma } from '../client/prisma';
 import { type AcceptanceFilingUpsert, upsertSchema } from '../schema/acceptance-filing.ts';
 import { toNullableDate } from '../utils/date.ts';
+import { getGender } from '../utils/strings.ts';
 
 // 项目竣工验收备案
 export class AcceptanceFilingController {
@@ -45,8 +46,8 @@ export class AcceptanceFilingController {
         const result = await prisma.manager.upsert({
           select: { id: true },
           where: { name_id_card: { name: data.manager_name, id_card: data.id_card } },
-          create: { id_card: data.id_card, name: data.manager_name },
-          update: { id_card: data.id_card, name: data.manager_name },
+          create: { id_card: data.id_card, name: data.manager_name, gender: getGender(data.id_card) },
+          update: { id_card: data.id_card, name: data.manager_name, gender: getGender(data.id_card) },
         });
         const manager_id = result.id;
         await prisma.managersOnCompanies.upsert({

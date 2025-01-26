@@ -24,7 +24,8 @@ export const taskPatchSchema = z.object({
 });
 
 export const updateSchema = z.object({
-  action: z.enum(['up', 'down']).optional(),
+  // 注意：还要在 controller 里改
+  action: z.enum(['up', 'down', 'reset']).optional(),
 });
 
 export type TaskCreate = z.infer<typeof createSchema>;
@@ -41,7 +42,7 @@ export const listSelect: Prisma.Task1Select = {
   proj_af: true,
   status: true,
   sort: true,
-  server_name: true,
   rpa_account: true,
+  created_at: true,
   updated_at: true,
 };

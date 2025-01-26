@@ -19,6 +19,10 @@ export class TaskController {
       const prismaArgs: Prisma.Task1FindFirstArgs = { select: listSelect, where };
 
       const result = await prisma.task1.findFirst(prismaArgs);
+      if (!result) {
+        return c.json({ msg: '查无数据', data: null }, 200);
+      }
+
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting task: ${e}`);
@@ -36,13 +40,8 @@ export class TaskController {
       if (status) {
         where.status = status;
       }
-      const prismaArgs: Prisma.Task1FindManyArgs = {
-        skip: getSkip(pageIndex, getTake(pageSize)),
-        take: getTake(pageSize),
-        select: listSelect,
-        where,
-        orderBy: [{ status: 'desc' }, { sort: 'desc' }, { created_at: 'desc' }],
-      };
+      const orderBy: Prisma.Task1OrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
+      const prismaArgs: Prisma.Task1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select: listSelect, where, orderBy };
 
       const promises = [];
       promises.push(prisma.task1.findMany(prismaArgs));
@@ -66,7 +65,8 @@ export class TaskController {
   public async findManyStatus(c: Context) {
     try {
       const where: Prisma.Task1WhereInput = { deleted: 'no', status: '未开始', rpa_account: null };
-      const prismaArgs: Prisma.Task1FindManyArgs = { select: { proj_name: true, status: true }, where, orderBy: [{ sort: 'desc' }, { updated_at: 'desc' }] };
+      const orderBy: Prisma.Task1OrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
+      const prismaArgs: Prisma.Task1FindManyArgs = { take: 4, skip: 1, select: { proj_name: true, status: true }, where, orderBy };
       const result = await prisma.task1.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
@@ -136,15 +136,24 @@ export class TaskController {
         return c.json({ msg: `任务ID「${query.id}」不存在` }, 200);
       }
 
-      let sort: Prisma.IntFieldUpdateOperationsInput = { increment: 0 };
+      const updateData: Prisma.Task1UpdateInput = {};
+      // 注意：还要在 schema/task.ts 文件中添加 action
       if (data.action === 'up') {
-        sort = { increment: 1 };
+        updateData.sort = { increment: 1 };
       } else if (data.action === 'down') {
-        sort = { decrement: 1 };
+        updateData.sort = { decrement: 1 };
+      } else if (data.action === 'reset') {
+        updateData.proj_base = 0;
+        updateData.proj_contract = 0;
+        updateData.proj_permit = 0;
+        updateData.proj_wb = 0;
+        updateData.proj_af = 0;
+        updateData.status = '未开始';
+        updateData.rpa_account = null;
       }
       delete data.action;
 
-      const result = await prisma.task1.update({ where: { id: query.id }, data: { ...data, sort }, select: listSelect });
+      const result = await prisma.task1.update({ where: { id: query.id }, data: { ...data, ...updateData }, select: listSelect });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);

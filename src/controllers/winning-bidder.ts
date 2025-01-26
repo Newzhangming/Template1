@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import prisma, { type Prisma } from '../client/prisma';
 import { upsertSchema, type WinningBidderUpsert } from '../schema/winning-bidder.ts';
 import { toNullableDate } from '../utils/date.ts';
+import { getGender } from '../utils/strings.ts';
 
 export class WinningBidderController {
   public async upsert(c: Context) {
@@ -78,8 +79,8 @@ export class WinningBidderController {
       if (manager_name && manager_id_card) {
         const result = await prisma.manager.upsert({
           where: { name_id_card: { name: manager_name, id_card: manager_id_card } },
-          create: { id_card: manager_id_card, name: manager_name },
-          update: { id_card: manager_id_card, name: manager_name },
+          create: { id_card: manager_id_card, name: manager_name, gender: getGender(manager_id_card) },
+          update: { id_card: manager_id_card, name: manager_name, gender: getGender(manager_id_card) },
           select: { id: true },
         });
         manager_id = result.id;

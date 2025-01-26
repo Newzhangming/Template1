@@ -42,6 +42,7 @@ app.get('/v1/users', user.findMany);
 app.use('/v1/tasks', checkAccess);
 app.use('/v1/task', checkAccess);
 app.get('/v1/tasks', task.findMany);
+app.get('/v1/task', task.findFirst);
 app.get('/v1/tasks/status', task.findManyStatus);
 app.post('/v1/task', task.create);
 app.put('/v1/task', task.update);
