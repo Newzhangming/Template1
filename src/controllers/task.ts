@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/bun';
 import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
@@ -25,6 +26,7 @@ export class TaskController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error getting task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -57,6 +59,7 @@ export class TaskController {
       const [result, total] = await Promise.all(promises);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error getting tasks: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -66,10 +69,11 @@ export class TaskController {
     try {
       const where: Prisma.Task1WhereInput = { deleted: 'no', status: '未开始', rpa_account: null };
       const orderBy: Prisma.Task1OrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
-      const prismaArgs: Prisma.Task1FindManyArgs = { take: 4, skip: 1, select: { proj_name: true, status: true }, where, orderBy };
+      const prismaArgs: Prisma.Task1FindManyArgs = { take: 4, skip: 1, select: { proj_name: true, proj_no: true, status: true }, where, orderBy };
       const result = await prisma.task1.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error getting tasks: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -91,6 +95,7 @@ export class TaskController {
       const result = await prisma.task1.create({ data, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 201);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -112,6 +117,7 @@ export class TaskController {
       const result = await prisma.task1.update({ where: { id: data.id }, data: { deleted: 'yes' }, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -156,6 +162,7 @@ export class TaskController {
       const result = await prisma.task1.update({ where: { id: query.id }, data: { ...data, ...updateData }, select: listSelect });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -201,6 +208,7 @@ export class TaskController {
       const [result] = await Promise.all(promises);
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }

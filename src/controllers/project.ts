@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import type { Context } from 'hono';
 
@@ -42,13 +43,14 @@ export class ProjectController {
         where,
         orderBy: { created_at: 'desc' },
       };
-      const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
+      const [result, total] = await Promise.all([prisma.project.findMany(prismaArgs), prisma.project.count({ where })]);
       if (result && total) {
         await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
       }
 
       return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -76,6 +78,7 @@ export class ProjectController {
       }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -95,6 +98,7 @@ export class ProjectController {
       const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
       return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -113,6 +117,7 @@ export class ProjectController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -175,6 +180,7 @@ export class ProjectController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -215,6 +221,7 @@ export class ProjectController {
       const result = await Promise.all(promises);
       return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -267,6 +274,7 @@ export class ProjectController {
       const result = await Promise.all(promises);
       return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }

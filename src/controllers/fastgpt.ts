@@ -1,7 +1,8 @@
-import Bun from "bun";
-import type { Context } from "hono";
+import * as Sentry from '@sentry/bun';
+import Bun from 'bun';
+import type { Context } from 'hono';
 
-import { post } from "../utils/http.ts";
+import { post } from '../utils/http.ts';
 
 export class FastGPTController {
   public async entrance(c: Context) {
@@ -31,11 +32,15 @@ export class FastGPTController {
       const unitRaw = unitResp?.choices?.[0]?.message?.content || '[]';
       const unitResult = JSON.parse(unitRaw);
 
-      return c.json({
-        msg: "success",
-        data: [dataLevelResult, totalAreaResult, isHouseResult, addressResult, ...unitResult]
-      }, 200);
+      return c.json(
+        {
+          msg: 'success',
+          data: [dataLevelResult, totalAreaResult, isHouseResult, addressResult, ...unitResult],
+        },
+        200,
+      );
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`fastgpt entrance: ${e}`);
       return c.json({ msg: e }, 200);
     }

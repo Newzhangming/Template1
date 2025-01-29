@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import type { Context } from 'hono';
 
@@ -42,6 +43,7 @@ export class CompanyController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error getting company: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -75,6 +77,7 @@ export class CompanyController {
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error getting companies: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -84,6 +87,7 @@ export class CompanyController {
     try {
       return c.json({ msg: 'success', data: {} }, 201);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create company: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -100,6 +104,7 @@ export class CompanyController {
       const result = await prisma.company.update({ where: { id: data?.id }, data: { deleted: 'yes' }, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create company: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -126,6 +131,7 @@ export class CompanyController {
       }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error create company: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -180,6 +186,7 @@ export class CompanyController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }

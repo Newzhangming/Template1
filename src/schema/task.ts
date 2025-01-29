@@ -2,11 +2,15 @@ import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 export const createSchema = z.object({
-  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3, '项目名称至少3个字'),
+  proj_name: z.string().trim().min(3, '项目名称至少3个字'),
+
+  proj_no: z.string().trim().optional(),
 });
 
 export const taskPatchSchema = z.object({
-  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3, '项目名称至少3个字'),
+  proj_name: z.string().trim().min(3, '项目名称至少3个字'),
+
+  proj_no: z.string().trim().optional(),
 
   proj_name_real: z.string().trim().optional(),
 
@@ -35,6 +39,7 @@ export type TaskUpdate = z.infer<typeof updateSchema>;
 export const listSelect: Prisma.Task1Select = {
   id: true,
   proj_name: true,
+  proj_no: true,
   proj_base: true,
   proj_wb: true,
   proj_contract: true,

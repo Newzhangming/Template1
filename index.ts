@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
@@ -8,6 +9,7 @@ import { timeout } from 'hono/timeout';
 
 import apiRouter from './src/router/router';
 
+Sentry.init({ dsn: Bun.env.SENTRY_DSN, tracesSampleRate: 1.0 });
 const app = new Hono();
 
 app.use('*', etag(), logger());

@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/bun';
 import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
@@ -97,6 +98,7 @@ export class WinningBidderController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
+      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
