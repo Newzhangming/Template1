@@ -15,7 +15,7 @@ const app = new Hono();
 app.use('*', etag(), logger());
 app.use('*', prettyJSON());
 app.use('*', cors());
-app.use('*', timeout(10000));
+app.use('*', timeout(10 * 1000));
 
 app.get('/', (c) => {
   return c.json({ msg: 'Welcome To Bun.js Api!' });

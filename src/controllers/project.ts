@@ -72,31 +72,11 @@ export class ProjectController {
       if (id) where.id = id;
 
       const prismaArgs: Prisma.ProjectFindFirstArgs = { select: listSelect, where };
-      const result = await prismaProject.project.findFirst(prismaArgs);
+      const result = await prisma.project.findFirst(prismaArgs);
       if (result) {
         await redis.set(rdsKey, JSON.stringify(result), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
       }
       return c.json({ msg: 'success', data: result }, 200);
-    } catch (e: unknown) {
-      Sentry.captureException(e);
-      console.error(`Error: ${e}`);
-      return c.json({ msg: e }, 200);
-    }
-  }
-
-  async findMany(c: Context) {
-    try {
-      const { pageIndex, pageSize } = c.req.query();
-      const where: Prisma.ProjectWhereInput = {};
-      const prismaArgs: Prisma.ProjectFindManyArgs = {
-        skip: getSkip(pageIndex, getTake(pageSize)),
-        take: getTake(pageSize),
-        select: listSelect,
-        where,
-        orderBy: { updated_at: 'desc' },
-      };
-      const [result, total] = await Promise.all([prismaProject.project.findMany(prismaArgs), prisma.project.count({ where })]);
-      return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
       Sentry.captureException(e);
       console.error(`Error: ${e}`);
@@ -171,7 +151,7 @@ export class ProjectController {
       }
 
       const prismaArgs: Prisma.ProjectUpsertArgs = {
-        select: { id: true, proj_name: true },
+        select: { id: true, proj_name: true, proj_no: true },
         where: { proj_no: data.proj_no },
         create: data,
         update: update,

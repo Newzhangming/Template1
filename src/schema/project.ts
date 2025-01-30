@@ -97,6 +97,7 @@ export type ProjectUnitUpsert = z.infer<typeof unitUpsertSchema>;
 export type ProjectCompanyUpsert = z.infer<typeof companyUpsertSchema>;
 
 export const tinyListSelect: Prisma.ProjectSelect = {
+  id: true,
   proj_no: true,
   proj_name: true,
   data_level: true,
@@ -105,17 +106,11 @@ export const tinyListSelect: Prisma.ProjectSelect = {
   updated_at: true,
 };
 export const listSelect: Prisma.ProjectSelect = {
-  id: true,
-  proj_no: true,
-  proj_name: true,
-  data_level: true,
-  proj_type: true,
+  ...tinyListSelect,
   proj_use: true,
   region: true,
   address: true,
   scale_desc: true,
-  total_area: true,
-  updated_at: true,
   contract: {
     select: {
       label: true,
