@@ -30,3 +30,4 @@ Access-Token: {{Access-Token}}
 GET http://localhost:3005/v1/company?id=b7d4ebce-d688-4d6c-96db-e3807befe5ca
 Accept: application/json
 Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}

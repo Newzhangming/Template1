@@ -1,17 +1,14 @@
-### GET request with a header
-GET http://localhost:3005/v1/projects
-Accept: application/json
-Access-Token: {{Access-Token}}
-
 ### GET request with proj_no
 GET http://localhost:3005/v1/project?proj_no=4501302012150001
 Accept: application/json
 Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
 
 ### GET request with proj_name
 GET http://localhost:3005/v1/project?proj_name=广西亿鼎安吉商业广场
 Accept: application/json
 Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
 
 ### Send POST request with json body
 POST http://localhost:3005/v1/project
@@ -46,6 +43,7 @@ Access-Token: {{Access-Token}}
 GET http://localhost:3005/v1/project/tiny-list
 Content-Type: application/json
 Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
 
 
 ### 添加或更新项目单体信息

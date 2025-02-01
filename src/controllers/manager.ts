@@ -53,7 +53,7 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const { name, id_card, pageIndex, pageSize } = c.req.query();
+      const { name, id_card, pageIndex = 1, pageSize = 10 } = c.req.query();
       const rdsKey = `manager:${name}-${id_card}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
@@ -91,6 +91,11 @@ export class ManagerController {
       const { success, data, error } = managerSchema.safeParse(body);
       if (!success) {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const one = await prisma.manager.findFirst({ select: { id: true }, where: { id_card: data.id_card, name: data.name } });
+      if (one) {
+        return c.json({ msg: '该项目经理已存在' }, 200);
       }
 
       const inputData = { ...data, gender: getGender(data.id_card) };

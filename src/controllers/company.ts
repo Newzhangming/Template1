@@ -51,7 +51,7 @@ export class CompanyController {
 
   public async findMany(c: Context) {
     try {
-      const { name, social_credit_code, pageIndex, pageSize } = c.req.query();
+      const { name, social_credit_code, pageIndex = 1, pageSize = 10 } = c.req.query();
       const rdsKey = `company:${name}-${social_credit_code}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {

@@ -17,7 +17,7 @@ Authorization: {{Authorization}}
 
 
 ### 获取多条用户信息
-GET http://localhost:3005/v1/users
+GET http://localhost:3005/v1/users?pageIndex=1&pageSize=10
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}

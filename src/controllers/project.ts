@@ -22,7 +22,7 @@ import { getSkip, getTake } from '../utils/digital.ts';
 export class ProjectController {
   // 管理后台列表使用
   async findTinyList(c: Context) {
-    const { proj_name, proj_no, data_level, pageIndex, pageSize } = c.req.query();
+    const { proj_name, proj_no, data_level, pageIndex = 1, pageSize = 10 } = c.req.query();
     try {
       const rdsKey = `project:${proj_name}-${proj_no}-${data_level}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);

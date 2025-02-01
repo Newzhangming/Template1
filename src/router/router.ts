@@ -31,76 +31,57 @@ const user = new UserController();
 const wbController = new WinningBidderController();
 
 // 用户登录
-app.use('/v1/user/login', checkAccess);
-app.post('/v1/user/login', user.login);
-app.use('/v1/user/*', checkAccess, checkToken);
-app.use('/v1/users/*', checkAccess, checkToken);
-app.get('/v1/user', user.findFirst);
-app.get('/v1/users', user.findMany);
+app.post('/v1/user/login', checkAccess, user.login);
+app.get('/v1/user', checkAccess, checkToken, user.findFirst);
+app.get('/v1/users', checkAccess, checkToken, user.findMany);
 
 // 采集任务
-app.use('/v1/tasks', checkAccess);
-app.use('/v1/task', checkAccess);
-app.get('/v1/tasks', task.findMany);
-app.get('/v1/task', task.findFirst);
-app.get('/v1/tasks/status', task.findManyStatus);
-app.post('/v1/task', task.create);
-app.put('/v1/task', task.update);
+app.get('/v1/tasks', checkAccess, checkToken, task.findMany);
+app.get('/v1/task', checkAccess, task.findFirst);
 // RPA 使用，不能使用 auth 验证
-app.patch('/v1/task', task.patch);
+app.get('/v1/tasks/status', checkAccess, task.findManyStatus);
+app.post('/v1/task', checkAccess, task.create);
+app.put('/v1/task', checkAccess, task.update);
+// RPA 使用，不能使用 auth 验证
+app.patch('/v1/task', checkAccess, task.patch);
 
 // 项目工程
-app.use('/v1/projects', checkAccess);
-app.use('/v1/project/tiny-list', checkAccess, checkToken);
-app.get('/v1/project', project.findFirst);
-app.get('/v1/project/tiny-list', project.findTinyList);
+app.get('/v1/project', checkAccess, checkToken, project.findFirst);
+app.get('/v1/project/tiny-list', checkAccess, checkToken, project.findTinyList);
 app.post('/v1/project', project.create);
-app.post('/v1/project/upsert', project.upsert);
-app.post('/v1/project/unit/upsert', project.unitUpsert);
-app.post('/v1/project/company/upsert', project.companyUpsert);
+app.post('/v1/project/upsert', checkAccess, project.upsert);
+app.post('/v1/project/unit/upsert', checkAccess, project.unitUpsert);
+app.post('/v1/project/company/upsert', checkAccess, project.companyUpsert);
 
 // 项目中标
-app.use('/v1/winning-bidders', checkAccess);
-app.use('/v1/winning-bidder', checkAccess);
-app.post('/v1/winning-bidder/upsert', wbController.upsert);
+app.post('/v1/winning-bidder/upsert', checkAccess, wbController.upsert);
 
 // 项目合同
-app.use('/v1/contracts', checkAccess);
-app.use('/v1/contract', checkAccess);
-app.post('/v1/contract/upsert', contract.upsert);
+app.post('/v1/contract/upsert', checkAccess, contract.upsert);
 
 // 项目施工许可合同
-app.use('/v1/construction-permits', checkAccess);
-app.use('/v1/construction-permit', checkAccess);
-app.post('/v1/construction-permit/upsert', cpController.upsert);
+app.post('/v1/construction-permit/upsert', checkAccess, cpController.upsert);
 
 // 项目竣工验收备案
-app.use('/v1/acceptance-filings', checkAccess);
-app.use('/v1/acceptance-filing', checkAccess);
-app.post('/v1/acceptance-filing/upsert', afController.upsert);
+app.post('/v1/acceptance-filing/upsert', checkAccess, afController.upsert);
 
 // 项目经理
-app.use('/v1/managers', checkAccess);
-app.use('/v1/manager', checkAccess);
-app.get('/v1/managers', manager.findMany);
-app.get('/v1/manager', manager.findFirst);
-app.post('/v1/manager', manager.create);
-app.delete('/v1/manager', manager.delete);
-app.put('/v1/manager', manager.update);
-app.post('/v1/manager/upsert', manager.upsert);
+app.get('/v1/managers', checkAccess, checkToken, manager.findMany);
+app.get('/v1/manager', checkAccess, checkToken, manager.findFirst);
+app.post('/v1/manager', checkAccess, checkToken, manager.create);
+app.delete('/v1/manager', checkAccess, checkToken, manager.delete);
+app.put('/v1/manager', checkAccess, manager.update);
+app.post('/v1/manager/upsert', checkAccess, manager.upsert);
 
 // 施工单位
-app.use('/v1/companies', checkAccess);
-app.use('/v1/company', checkAccess);
-app.get('/v1/companies', company.findMany);
-app.get('/v1/company', company.findFirst);
-app.post('/v1/company', company.create);
-app.delete('/v1/company', company.delete);
-app.put('/v1/company', company.update);
-app.post('/v1/company/upsert', company.upsert);
+app.get('/v1/companies', checkAccess, checkToken, company.findMany);
+app.get('/v1/company', checkAccess, checkToken, company.findFirst);
+app.post('/v1/company', checkAccess, company.create);
+app.delete('/v1/company', checkAccess, checkToken, company.delete);
+app.put('/v1/company', checkAccess, company.update);
+app.post('/v1/company/upsert', checkAccess, company.upsert);
 
 // 调用智能体
-app.use('/v1/fastgpt', checkAccess);
-app.post('/v1/fastgpt', fastGPT.entrance);
+app.post('/v1/fastgpt', checkAccess, fastGPT.entrance);
 
 export default app;

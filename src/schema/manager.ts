@@ -55,9 +55,9 @@ export const upsertSchema = z.object({
 export const managerSchema = z.object({
   name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
 
-  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
+  id_card: z.string().trim().min(18, '身份证号长度为18位').toUpperCase(),
 
-  cert_name: z.string({ required_error: 'cert_name is required' }).trim().min(1, 'cert_name cannot be empty'),
+  cert_name: z.string().trim().min(1, 'cert_name cannot be empty'),
 });
 
 export const findFirstSchema = z

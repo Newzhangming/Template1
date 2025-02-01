@@ -34,7 +34,7 @@ export class TaskController {
 
   public async findMany(c: Context) {
     try {
-      const { proj_name, status, pageIndex, pageSize } = c.req.query();
+      const { proj_name, status, pageIndex = 1, pageSize = 10 } = c.req.query();
       const where: Prisma.Task1WhereInput = { deleted: 'no' };
       if (proj_name) {
         where.proj_name = { contains: proj_name };

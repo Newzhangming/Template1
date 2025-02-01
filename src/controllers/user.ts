@@ -66,7 +66,7 @@ export class UserController {
 
   public async findMany(c: Context) {
     try {
-      const { name, pageIndex, pageSize } = c.req.query();
+      const { name, pageIndex = 1, pageSize = 10 } = c.req.query();
       const rdsKey = `user:${name}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
