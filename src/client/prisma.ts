@@ -1,26 +1,19 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import Bun from 'bun';
 
-import { formatToSec } from '../utils/date.ts';
+const log: Prisma.LogLevel[] = Bun.env.NODE_ENV === 'local' ? ['query', 'info', 'warn', 'error'] : ['error'];
 
-const log: Prisma.LogLevel[] = Bun.env.NODE_ENV === 'local' ? ['info', 'query'] : [];
+const prisma = new PrismaClient({ log, errorFormat: Bun.env.NODE_ENV === 'local' ? 'pretty' : 'colorless' });
 
-const prisma = new PrismaClient({ log: ['warn', 'error', ...log], errorFormat: 'pretty' });
-
-export const prismaProject = prisma.$extends({
-  result: {
-    project: {
-      created_at: {
-        needs: { created_at: true },
-        compute: (data: { created_at: Date }) => formatToSec(data.created_at),
-      },
-      updated_at: {
-        needs: { updated_at: true },
-        compute: (data: { updated_at: Date }) => formatToSec(data.updated_at),
-      },
-    },
-  },
-});
+if (Bun.env.NODE_ENV === 'local') {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-ignore
+  prisma.$on('query', (e: Prisma.QueryEvent) => {
+    // console.log('Query: ' + e.query);
+    console.log('Params: ' + e.params);
+    console.log('Duration: ' + e.duration + 'ms');
+  });
+}
 
 export type { Prisma };
 export default prisma;

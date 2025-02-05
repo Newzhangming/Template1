@@ -177,9 +177,15 @@ export class TaskController {
       }
 
       const where: Prisma.Task1WhereUniqueInput = { proj_name: data.proj_name };
-      const first = await prisma.task1.findFirst({ where, select: { proj_base: true, proj_contract: true, proj_permit: true, proj_wb: true, proj_af: true } });
+      const [first, second] = await Promise.all([
+        prisma.task1.findFirst({ where, select: { proj_base: true, proj_contract: true, proj_permit: true, proj_wb: true, proj_af: true } }),
+        prisma.task1.findFirst({ where: { proj_name: data.proj_name_real }, select: { id: true } }),
+      ]);
       if (!first) {
         return c.json({ msg: `无法根据任务名「${data.proj_name}」查询到记录` }, 200);
+      }
+      if (second) {
+        return c.json({ msg: `任务名「${data.proj_name_real}」已存在于数据库中` }, 200);
       }
 
       const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.Task1UncheckedUpdateInput & { proj_name_real?: string };

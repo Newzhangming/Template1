@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import type { Context } from 'hono';
 
-import prisma, { type Prisma, prismaProject } from '../client/prisma';
+import prisma, { type Prisma } from '../client/prisma';
 import redis from '../client/redis.ts';
 import {
   companyUpsertSchema,
@@ -93,7 +93,7 @@ export class ProjectController {
       }
 
       const prismaArgs: Prisma.ProjectCreateArgs = { select: createSelect, data };
-      const result = await prismaProject.project.create(prismaArgs);
+      const result = await prisma.project.create(prismaArgs);
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
@@ -156,7 +156,7 @@ export class ProjectController {
         create: data,
         update: update,
       };
-      const result = await prismaProject.project.upsert(prismaArgs);
+      const result = await prisma.project.upsert(prismaArgs);
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
