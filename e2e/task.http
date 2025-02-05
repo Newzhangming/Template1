@@ -58,9 +58,10 @@ Access-Token: {{Access-Token}}
 PUT http://localhost:3005/v1/task?id=2bc4830e-2a86-4313-b06e-3409a7d0c1b3
 Accept: application/json
 Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
 
 {
- "action":"down"
+ "action":"up"
 }
 
 

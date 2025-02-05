@@ -13,6 +13,7 @@ import { TaskController } from '../controllers/task.ts';
 import { UserController } from '../controllers/user.ts';
 import { WinningBidderController } from '../controllers/winning-bidder.ts';
 import { checkAccess } from './access.ts';
+import { payloadLogger } from './logger.ts';
 import { checkToken } from './token.ts';
 
 const app = new Hono();
@@ -29,6 +30,9 @@ const project = new ProjectController();
 const task = new TaskController();
 const user = new UserController();
 const wbController = new WinningBidderController();
+
+// 根据 .env 里的配置的 method 与 path 进行匹配，并打印请求体
+app.use('*', payloadLogger);
 
 // 用户登录
 app.post('/v1/user/login', checkAccess, user.login);

@@ -20,7 +20,7 @@ app.use('*', timeout(10 * 1000));
 app.use(secureHeaders());
 
 app.get('/', (c) => {
-  return c.json({ msg: 'Welcome To Bun.js Api!' });
+  return c.json({ msg: 'Welcome To Bun.js API!' });
 });
 
 app.mount('/', apiRouter.fetch);
