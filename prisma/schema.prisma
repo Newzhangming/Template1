@@ -39,10 +39,16 @@ model Task1 {
   proj_contract Int     @default(0) // 项目合同信息状态，-1：查无数据，0表示未填写，1：已采集
   proj_permit   Int     @default(0) // 项目施工许可信息状态，-1：查无数据，0表示未填写，1：已采集
   proj_af       Int     @default(0) // 项目竣工验收备案信息状态，-1：查无数据，0表示未填写，1：竣工验收备案信息，2：竣工验收信息
-  sort          Int     @default(0) // 排序字段，默认为0
-  server_name   String? // 服务器名称
-  rpa_account   String? // RPA账号
-  status        String  @default("未开始")
+
+  proj_wb_m       Int @default(0) // 项目招投标信息是否为多条数据，0表示单条，1：多条
+  proj_contract_m Int @default(0) // 项目合同信息是否为多条数据，0表示单条，1：多条
+  proj_permit_m   Int @default(0) // 项目施工许可信息是否为多条数据，0表示单条，1：多条
+  proj_af_m       Int @default(0) // 项目竣工验收备案信息是否为多条数据，0表示单条，1：多条
+
+  sort        Int     @default(0) // 排序字段，默认为0
+  server_name String? // 服务器名称
+  rpa_account String? // RPA账号
+  status      String  @default("未开始")
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz

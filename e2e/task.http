@@ -13,6 +13,29 @@ Access-Token: {{Access-Token}}
     "proj_af": 0
 }
 
+### 根据项目名称更新任务
+PATCH http://localhost:3005/v1/task
+Accept: application/json
+Access-Token: {{Access-Token}}
+
+{
+    "proj_name": "龙飞·君悦府",
+    "proj_af": 1
+}
+
+### 根据项目名称更新任务
+PATCH http://localhost:3005/v1/task
+Accept: application/json
+Access-Token: {{Access-Token}}
+
+{
+    "proj_name": "八方小区二期B区",
+    "proj_wb_m": 1,
+    "proj_af_m": 1,
+    "proj_permit_m": 1
+}
+
+
 ### GET request with a header
 GET http://localhost:3005/v1/tasks
 Accept: application/json
@@ -27,7 +50,7 @@ Access-Token: {{Access-Token}}
 
 
 ### 根据项目名称查询任务信息
-GET http://localhost:3005/v1/task?proj_name=美的西江御府一期一标
+GET http://localhost:3005/v1/task?proj_name=龙飞·君悦府
 Accept: application/json
 Access-Token: {{Access-Token}}
 

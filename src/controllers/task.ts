@@ -184,16 +184,14 @@ export class TaskController {
       if (!first) {
         return c.json({ msg: `无法根据任务名「${data.proj_name}」查询到记录` }, 200);
       }
-      if (second) {
-        return c.json({ msg: `任务名「${data.proj_name_real}」已存在于数据库中` }, 200);
-      }
 
       const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.Task1UncheckedUpdateInput & { proj_name_real?: string };
       patchData.status = '采集中';
       if (first.proj_base && first.proj_contract && first.proj_permit && first.proj_wb && (first.proj_af || data.proj_af)) {
         patchData.status = '已采完';
       }
-      if (data.proj_name_real && data.proj_name_real !== '--') {
+      // 如果 second 值为空，就把 proj_name_real 的值给 proj_name
+      if (data.proj_name_real && data.proj_name_real !== '--' && !second) {
         patchData.proj_name = data.proj_name_real;
       }
       delete patchData.proj_name_real;

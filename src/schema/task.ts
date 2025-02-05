@@ -24,6 +24,14 @@ export const taskPatchSchema = z.object({
 
   proj_af: z.number({ message: '项目竣工验收备案状态必须是整数' }).int().optional(),
 
+  proj_wb_m: z.number({ message: '项目招投标信息记录是否为多条的值必须是整数' }).int().optional(),
+
+  proj_contract_m: z.number({ message: '项目合同登记是否为多条的值必须是整数' }).int().optional(),
+
+  proj_permit_m: z.number({ message: '项目施工许可是否为多条的值必须是整数' }).int().optional(),
+
+  proj_af_m: z.number({ message: '项目竣工验收备案是否为多条的值必须是整数' }).int().optional(),
+
   rpa_account: z.string().trim().optional(),
 });
 
@@ -45,6 +53,10 @@ export const listSelect: Prisma.Task1Select = {
   proj_contract: true,
   proj_permit: true,
   proj_af: true,
+  proj_wb_m: true,
+  proj_contract_m: true,
+  proj_permit_m: true,
+  proj_af_m: true,
   status: true,
   sort: true,
   rpa_account: true,

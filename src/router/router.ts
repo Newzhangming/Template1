@@ -37,21 +37,25 @@ app.get('/v1/users', checkAccess, checkToken, user.findMany);
 
 // 采集任务
 app.get('/v1/tasks', checkAccess, checkToken, task.findMany);
+app.post('/v1/task', checkAccess, checkToken, task.create);
+app.put('/v1/task', checkAccess, checkToken, task.update);
+// RPA 使用，不能使用 auth 验证
 app.get('/v1/task', checkAccess, task.findFirst);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/tasks/status', checkAccess, task.findManyStatus);
-app.post('/v1/task', checkAccess, task.create);
-app.put('/v1/task', checkAccess, task.update);
 // RPA 使用，不能使用 auth 验证
 app.patch('/v1/task', checkAccess, task.patch);
 
 // 项目工程
 app.get('/v1/project', checkAccess, checkToken, project.findFirst);
 app.get('/v1/project/tiny-list', checkAccess, checkToken, project.findTinyList);
-app.post('/v1/project', project.create);
+app.post('/v1/project', checkToken, project.create);
+// RPA 使用，不能使用 auth 验证
 app.post('/v1/project/upsert', checkAccess, project.upsert);
-app.post('/v1/project/unit/upsert', checkAccess, project.unitUpsert);
+// RPA 使用，不能使用 auth 验证
 app.post('/v1/project/company/upsert', checkAccess, project.companyUpsert);
+// RPA 使用，不能使用 auth 验证
+app.post('/v1/project/unit/upsert', checkAccess, project.unitUpsert);
 
 // 项目中标
 app.post('/v1/winning-bidder/upsert', checkAccess, wbController.upsert);
@@ -70,15 +74,17 @@ app.get('/v1/managers', checkAccess, checkToken, manager.findMany);
 app.get('/v1/manager', checkAccess, checkToken, manager.findFirst);
 app.post('/v1/manager', checkAccess, checkToken, manager.create);
 app.delete('/v1/manager', checkAccess, checkToken, manager.delete);
-app.put('/v1/manager', checkAccess, manager.update);
+app.put('/v1/manager', checkAccess, checkToken, manager.update);
+// RPA 使用，不能使用 auth 验证
 app.post('/v1/manager/upsert', checkAccess, manager.upsert);
 
 // 施工单位
 app.get('/v1/companies', checkAccess, checkToken, company.findMany);
 app.get('/v1/company', checkAccess, checkToken, company.findFirst);
-app.post('/v1/company', checkAccess, company.create);
+app.post('/v1/company', checkAccess, checkToken, company.create);
 app.delete('/v1/company', checkAccess, checkToken, company.delete);
-app.put('/v1/company', checkAccess, company.update);
+app.put('/v1/company', checkAccess, checkToken, company.update);
+// RPA 使用，不能使用 auth 验证
 app.post('/v1/company/upsert', checkAccess, company.upsert);
 
 // 调用智能体

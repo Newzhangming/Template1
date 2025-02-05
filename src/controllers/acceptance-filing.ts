@@ -43,7 +43,7 @@ export class AcceptanceFilingController {
         company_id = result.id;
       }
 
-      if (data.manager_name && data.id_card) {
+      if (data.manager_name && data.manager_name !== '--' && data.id_card) {
         const result = await prisma.manager.upsert({
           select: { id: true },
           where: { name_id_card: { name: data.manager_name, id_card: data.id_card } },

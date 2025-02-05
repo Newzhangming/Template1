@@ -139,7 +139,7 @@ export class ProjectController {
       if (data.data_level) {
         update.data_level = data.data_level;
       }
-      if (data.manager_name) {
+      if (data.manager_name && data.manager_name !== '--') {
         const manager = await prisma.manager.findFirst({
           where: { name: data.manager_name },
           select: { id: true },

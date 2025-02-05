@@ -77,7 +77,7 @@ export class WinningBidderController {
           company_id = company.id;
         }
       }
-      if (manager_name && manager_id_card) {
+      if (manager_name && manager_id_card && manager_name !== '--') {
         const result = await prisma.manager.upsert({
           where: { name_id_card: { name: manager_name, id_card: manager_id_card } },
           create: { id_card: manager_id_card, name: manager_name, gender: getGender(manager_id_card) },
