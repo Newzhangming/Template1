@@ -78,7 +78,7 @@ export class WinningBidderController {
         const project = await prisma.project.findFirst({ where: { proj_no }, select: { id: true, scale_desc: true } });
         if (project) {
           proj_id = project.id;
-          const projData: Partial<Prisma.ProjectUpdateInput> = { manager_id };
+          const projData: Partial<Prisma.ProjectUncheckedUpdateInput> = { manager_id };
           if (scale_desc && !project.scale_desc) {
             projData.scale_desc = scale_desc;
           }

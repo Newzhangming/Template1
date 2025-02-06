@@ -28,7 +28,7 @@ export class ManagerController {
         return c.json({ msg: 'success', data: result }, 200);
       }
 
-      const where: Prisma.ManagerWhereInput = { deleted: 'no' };
+      const where: Prisma.ManagerWhereInput = {};
       if (data.id) {
         where.id = data.id;
       } else if (data.name && data.id_card) {
@@ -61,7 +61,7 @@ export class ManagerController {
         return c.json({ msg: 'success', total, data: result }, 200);
       }
 
-      const where: Prisma.ManagerWhereInput = { deleted: 'no' };
+      const where: Prisma.ManagerWhereInput = {};
       if (name) where.name = { contains: name };
       if (id_card) where.id_card = id_card;
 
@@ -167,7 +167,7 @@ export class ManagerController {
     }
   }
 
-  // 软删除项目经理
+  // 软删除项目经理(在四库一平台搜索不到，就在我们库里删除)
   public async patch(c: Context) {
     try {
       const body = c.req.query();

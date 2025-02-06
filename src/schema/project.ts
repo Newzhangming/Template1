@@ -114,6 +114,8 @@ export const listSelect: Prisma.ProjectSelect = {
   region: true,
   address: true,
   scale_desc: true,
+  source_id: true,
+  manager: { select: { id: true, name: true } },
   contract: {
     select: {
       label: true,

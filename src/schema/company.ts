@@ -109,7 +109,7 @@ export const upsertSelect: Prisma.CompanySelect = {
     select: {
       manager: {
         select: {
-          id: false,
+          id: true,
           name: true,
           id_card: true,
           cert_name: true,
