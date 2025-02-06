@@ -85,6 +85,43 @@ export class ManagerController {
     }
   }
 
+  // 获取信息残缺的项目经理信息
+  public async findManyDeformity(c: Context) {
+    try {
+      const { pageIndex = 1, pageSize = 10 } = c.req.query();
+      const where: Prisma.ManagerWhereInput = { deleted: 'no', cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
+      const select = { id: true, name: true, id_card: true };
+      const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where };
+      const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
+      return c.json({ total, data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
+      Sentry.captureException(e);
+      console.error(`Error getting managers: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async findManyNoIdCards(c: Context) {
+    try {
+      const { pageIndex = 1, pageSize = 10 } = c.req.query();
+      const where: Prisma.ManagerWhereInput = { deleted: 'no', id_card: { equals: '--' } };
+      const select: Prisma.ManagerSelect = {
+        id: true,
+        name: true,
+        id_card: true,
+        winning_bidders: { select: { id: true, project: { select: { id: true, proj_no: true, proj_name: true } } } },
+        projects: { select: { proj_name: true } },
+      };
+      const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where };
+      const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
+      return c.json({ total, data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
+      Sentry.captureException(e);
+      console.error(`Error getting managers: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
   public async create(c: Context) {
     try {
       const body: Manager = await c.req.json();
@@ -116,7 +153,7 @@ export class ManagerController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.manager.update({ where: { id: data.id }, data: { deleted: 'yes' }, select: { id: true } });
+      const result = await prisma.manager.delete({ where: { id: data.id } });
       if (result) {
         const rdsKey = `manager:id-${result.id || ''}`;
         await redis.del(rdsKey);
@@ -126,6 +163,27 @@ export class ManagerController {
     } catch (e: unknown) {
       Sentry.captureException(e);
       console.error(`Error create manager: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  // 软删除项目经理
+  public async patch(c: Context) {
+    try {
+      const body = c.req.query();
+      const { success, data, error } = IdSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+      const result = await prisma.manager.update({ where: { id: data.id }, data: { deleted: 'yes' } });
+      if (result) {
+        const rdsKey = `manager:id-${result.id || ''}`;
+        await redis.del(rdsKey);
+      }
+      return c.json({ msg: 'success', data: result }, 200);
+    } catch (e: unknown) {
+      Sentry.captureException(e);
+      console.error(`Error getting managers: ${e}`);
       return c.json({ msg: e }, 200);
     }
   }

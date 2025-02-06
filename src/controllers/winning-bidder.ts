@@ -50,18 +50,6 @@ export class WinningBidderController {
       delete data.wb_date;
       delete data.scale_desc;
 
-      if (proj_no) {
-        const project = await prisma.project.findFirst({
-          where: { proj_no },
-          select: { id: true, scale_desc: true },
-        });
-        if (project) {
-          proj_id = project.id;
-          if (!project.scale_desc) {
-            await prisma.project.update({ where: { id: project.id }, data: { scale_desc } });
-          }
-        }
-      }
       if (company_name) {
         const company = await prisma.company.findFirst({
           where: { name: company_name },
@@ -85,6 +73,19 @@ export class WinningBidderController {
           select: { id: true },
         });
         manager_id = result.id;
+      }
+      if (proj_no) {
+        const project = await prisma.project.findFirst({ where: { proj_no }, select: { id: true, scale_desc: true } });
+        if (project) {
+          proj_id = project.id;
+          const projData: Partial<Prisma.ProjectUpdateInput> = { manager_id };
+          if (scale_desc && !project.scale_desc) {
+            projData.scale_desc = scale_desc;
+          }
+          await prisma.project.update({ where: { id: proj_id }, data: projData });
+        } else {
+          return c.json({ msg: `无法根据 ${proj_no} 查询到项目记录` }, 404);
+        }
       }
 
       const prismaArgs: Prisma.WinningBidderUpsertArgs = {

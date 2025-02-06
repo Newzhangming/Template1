@@ -36,12 +36,6 @@ export const upsertSchema = z.object({
   // 电话
   phone: z.string().trim().optional(),
 
-  // 社保情况：社保唯一
-  social_insurance: z.string().trim().optional(),
-
-  // 职称证书等级：高级工程师
-  title_rank: z.string().trim().optional(),
-
   // 挂证信息：宏益坤（山东）建筑工程有限公司
   lending_to: z.string().trim().optional(),
 
@@ -50,6 +44,9 @@ export const upsertSchema = z.object({
 
   // 项目经理证书注册轨迹
   records: z.array(recordSchema).optional(),
+
+  // 四库一平台的ID：002303160119970520
+  source_id: z.string().trim().optional(),
 });
 
 export const managerSchema = z.object({
@@ -62,9 +59,9 @@ export const managerSchema = z.object({
 
 export const findFirstSchema = z
   .object({
-    id: z.string().optional(),
-    name: z.string().optional(),
-    id_card: z.string().optional(),
+    id: z.string().trim().optional(),
+    name: z.string().trim().optional(),
+    id_card: z.string().trim().optional(),
   })
   .refine(
     (data) => {

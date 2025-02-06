@@ -36,10 +36,10 @@ export const upsertSchema = z.object({
   social_credit_code: z.string().trim().optional(),
 
   // 项目经理姓名
-  manager_name: z.string({ required_error: '负责人姓名是必填项' }).trim().optional(),
+  manager_name: z.string().trim().optional(),
 
   // 项目经理身份证号码
-  id_card: z.string({ required_error: '负责人身份证号码是必填项' }).trim().optional(),
+  id_card: z.string().trim().optional(),
 
   // 项目实际开工日期
   proj_start_date: z.string().trim().optional(),

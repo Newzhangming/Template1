@@ -20,18 +20,9 @@ export class AcceptanceFilingController {
 
       let proj_id = undefined;
       let company_id = undefined;
+      let manager_id = undefined;
+      // 项目基本信息总面积
       let projTotalArea = 0;
-
-      if (data.proj_name) {
-        const result = await prisma.project.upsert({
-          select: { id: true, total_area: true },
-          where: { proj_name: data.proj_name },
-          create: { proj_name: data.proj_name, proj_no: data.proj_no },
-          update: { proj_name: data.proj_name, proj_no: data.proj_no },
-        });
-        proj_id = result.id;
-        projTotalArea = result.total_area;
-      }
 
       if (data.company_name) {
         const result = await prisma.company.upsert({
@@ -50,7 +41,7 @@ export class AcceptanceFilingController {
           create: { id_card: data.id_card, name: data.manager_name, gender: getGender(data.id_card) },
           update: { id_card: data.id_card, name: data.manager_name, gender: getGender(data.id_card) },
         });
-        const manager_id = result.id;
+        manager_id = result.id;
         await prisma.managersOnCompanies.upsert({
           where: { manager_id_company_id: { manager_id, company_id: company_id! } },
           create: { company_id: company_id!, manager_id },
@@ -58,7 +49,19 @@ export class AcceptanceFilingController {
         });
       }
 
+      if (data.proj_name) {
+        const result = await prisma.project.upsert({
+          select: { id: true, total_area: true },
+          where: { proj_name: data.proj_name },
+          create: { proj_name: data.proj_name, proj_no: data.proj_no, manager_id },
+          update: { proj_name: data.proj_name, proj_no: data.proj_no, manager_id },
+        });
+        proj_id = result.id;
+        projTotalArea = result.total_area;
+      }
+
       const promises = [];
+      // 项目竣工验收备案的总面积
       let totalArea = 0;
       for (const record of data.records) {
         const af_date = toNullableDate(record.af_date);
@@ -87,9 +90,11 @@ export class AcceptanceFilingController {
         }
       }
 
-      if (proj_id && totalArea > 0 && !projTotalArea) {
+      // 如果项目基本信息里的总面积为0，则更新项目基本信息里的总面积
+      if (proj_id && !projTotalArea && totalArea > 0) {
         promises.push(prisma.project.update({ where: { id: proj_id }, data: { total_area: totalArea } }));
       }
+
       if (promises.length > 0) {
         await Promise.all(promises);
         promises.length = 0;

@@ -33,10 +33,13 @@ export const upsertSchema = z.object({
   // 具体地点: 荥阳市棋源路与演武路交叉口东北侧
   address: z.string({ message: '具体地点长度不能200字符' }).trim().max(200).optional(),
   // 项目经理ID: xxx
-  manager_id: z.string().optional(),
+  manager_id: z.string().trim().optional(),
   // .refine((val) => (val ? z.string().uuid().safeParse(val).success : true), { message: '如果填写了 manager_id，类型就必须是 UUID' }),
   // 项目经理姓名: xxx
-  manager_name: z.string().optional(),
+  manager_name: z.string().trim().optional(),
+
+  // 四库一平台的ID：002303160119970520
+  source_id: z.string().trim().optional(),
 });
 
 const unitSchema = z.object({
@@ -44,16 +47,16 @@ const unitSchema = z.object({
   unit_no: z.string({ required_error: '单体编号是必填项' }).trim().max(40),
 
   // 单体名称
-  unit_name: z.string({ required_error: '单体名称是必填项' }).trim().max(66),
+  unit_name: z.string({ required_error: '单体名称是必填项' }).trim().max(200),
 
   // 单体面积
-  unit_area: z.number().min(0),
+  unit_area: z.number().min(0).max(10000000),
 
   // 单体造价
-  unit_cost: z.number().min(0),
+  unit_cost: z.number().min(0).max(10000000),
 
   // 单体高度
-  height: z.number().min(0),
+  height: z.number().min(0).max(10000000),
 });
 
 export const unitUpsertSchema = z.object({

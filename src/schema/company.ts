@@ -47,9 +47,9 @@ export const upsertSchema = z.object({
 
 export const findFirstSchema = z
   .object({
-    id: z.string().optional(),
-    name: z.string().optional(),
-    social_credit_code: z.string().optional(),
+    id: z.string().trim().optional(),
+    name: z.string().trim().optional(),
+    social_credit_code: z.string().trim().optional(),
   })
   .refine(
     (data) => {

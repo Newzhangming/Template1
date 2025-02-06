@@ -69,11 +69,10 @@ model Manager {
   cert_level  String? // 证书等级：B级
   valid_date  DateTime? // 证书有效期
 
-  phone            String? // 电话
-  social_insurance String? // 社保情况：社保唯一
-  title_rank       String? // 职称证书等级：高级工程师
-  lending_to       String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
-  lending_no       String? // 注册编号/执业印章号：鲁1332013201432126
+  phone      String? // 电话
+  lending_to String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
+  lending_no String? // 注册编号/执业印章号：鲁1332013201432126
+  source_id  String? // 四库一平台的ID
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -124,6 +123,7 @@ model Project {
   address    String    @default("") // 项目地址：南宁市西乡塘区高新大道以南、发展大道以东
   scale_desc String    @default("") // 项目规模描述
   proj_use   String    @default("商住楼") // 项目用途：商住楼、居住建筑配套工程、工业建筑、排水、道路、居住建筑、工业建筑
+  source_id  String? // 四库一平台的ID
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz

@@ -42,6 +42,7 @@ app.get('/v1/users', checkAccess, checkToken, user.findMany);
 // 采集任务
 app.get('/v1/tasks', checkAccess, checkToken, task.findMany);
 app.post('/v1/task', checkAccess, checkToken, task.create);
+app.post('/v1/tasks', checkAccess, checkToken, task.createMany);
 app.put('/v1/task', checkAccess, checkToken, task.update);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/task', checkAccess, task.findFirst);
@@ -81,6 +82,12 @@ app.delete('/v1/manager', checkAccess, checkToken, manager.delete);
 app.put('/v1/manager', checkAccess, checkToken, manager.update);
 // RPA 使用，不能使用 auth 验证
 app.post('/v1/manager/upsert', checkAccess, manager.upsert);
+// RPA 使用，不能使用 auth 验证
+app.get('/v1/manager/deformity', checkAccess, manager.findManyDeformity);
+// RPA 使用，不能使用 auth 验证
+app.patch('/v1/manager', checkAccess, manager.patch);
+// RPA 使用，不能使用 auth 验证
+// app.get('/v1/manager/no_id_cards', checkAccess, manager.findManyNoIdCards);
 
 // 施工单位
 app.get('/v1/companies', checkAccess, checkToken, company.findMany);

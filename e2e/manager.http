@@ -1,3 +1,13 @@
+### 获取信息不完整的项目经理
+GET http://localhost:3005/v1/manager/deformity
+Accept: application/json
+Access-Token: {{Access-Token}}
+
+### 获取没有身份证号的项目经理
+GET http://localhost:3005/v1/manager/no_id_cards
+Accept: application/json
+Access-Token: {{Access-Token}}
+
 ### GET request with a header
 GET http://localhost:3005/v1/managers
 Accept: application/json
@@ -33,6 +43,18 @@ Access-Token: {{Access-Token}}
   "cert_name": "一级注册建造师"
 }
 
+### 用body请求创建一条新项目经理
+POST http://localhost:3005/v1/tasks
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+{
+  "proj_name": ["兰州市第三十五中学南校区2","兰州市第三十五中学南校区2","兰州市第三十五中学南校区3","兰州市第三十五中学南校4"]
+}
+
+
+
 ### 更新项目经理信息
 PUT http://localhost:3005/v1/manager?id=5f00b548-fe11-4632-9fc7-7d8f3ba0b7e6
 Content-Type: application/json
@@ -43,6 +65,12 @@ Access-Token: {{Access-Token}}
   "id_card": "330702**********18",
   "cert_name": "一级注册建造师"
 }
+
+### 软删除项目经理
+PATCH http://localhost:3005/v1/manager?id=00570319-26df-48f7-880c-08f64602e17e
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
 
 ### 更新项目经理信息
 POST http://localhost:3005/v1/manager/upsert
@@ -55,6 +83,7 @@ Access-Token: {{Access-Token}}
   "cert_name": "一级注册建造师",
   "lending_to": "宏益坤（山东）建筑工程有限公司",
   "lending_no": "鲁1332013201432126",
+  "source_id":"002412250205189295",
   "major": "建筑工程",
   "valid_date": "2027年12月21日",
   "records": [

@@ -4,7 +4,7 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import { IdSchema } from '../schema/common.ts';
-import { createSchema, listSelect, type TaskCreate, type TaskPatch, taskPatchSchema, type TaskUpdate, updateSchema } from '../schema/task.ts';
+import { createManySchema, createSchema, listSelect, type TaskCreate, type TaskCreateMany, type TaskPatch, taskPatchSchema, type TaskUpdate, updateSchema } from '../schema/task.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class TaskController {
@@ -97,6 +97,31 @@ export class TaskController {
     } catch (e: unknown) {
       Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async createMany(c: Context) {
+    try {
+      const body: TaskCreateMany = await c.req.json();
+      const { success, data, error } = createManySchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+      const promises = [];
+      const uniqueNames = [...new Set(data.proj_name)];
+      for (const name of uniqueNames) {
+        if (!name) continue;
+        const proj_name = name.trim();
+        if (!proj_name) continue;
+        promises.push(prisma.task1.upsert({ where: { proj_name }, update: { proj_name }, create: { proj_name } }));
+      }
+
+      const result = await Promise.all(promises);
+      return c.json({ msg: 'success', data: result.length }, 201);
+    } catch (e: unknown) {
+      Sentry.captureException(e);
+      console.error(`Error createMany task: ${e}`);
       return c.json({ msg: e }, 200);
     }
   }

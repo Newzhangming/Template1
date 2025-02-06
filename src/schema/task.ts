@@ -1,6 +1,10 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+export const createManySchema = z.object({
+  proj_name: z.string().array().min(1, '至少选择一个项目'),
+});
+
 export const createSchema = z.object({
   proj_name: z.string().trim().min(3, '项目名称至少3个字'),
 
@@ -41,6 +45,7 @@ export const updateSchema = z.object({
 });
 
 export type TaskCreate = z.infer<typeof createSchema>;
+export type TaskCreateMany = z.infer<typeof createManySchema>;
 export type TaskPatch = z.infer<typeof taskPatchSchema>;
 export type TaskUpdate = z.infer<typeof updateSchema>;
 
