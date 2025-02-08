@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import type { Context } from 'hono';
 
@@ -50,7 +49,6 @@ export class ProjectController {
 
       return c.json({ msg: 'success', total, data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -78,7 +76,6 @@ export class ProjectController {
       }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -97,7 +94,6 @@ export class ProjectController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -139,6 +135,10 @@ export class ProjectController {
       if (data.data_level) {
         update.data_level = data.data_level;
       }
+      if (data.source_id) {
+        update.source_id = data.source_id;
+      }
+
       if (data.manager_name && data.manager_name !== '--') {
         const manager = await prisma.manager.findFirst({
           where: { name: data.manager_name },
@@ -160,7 +160,6 @@ export class ProjectController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -201,7 +200,6 @@ export class ProjectController {
       const result = await Promise.all(promises);
       return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -243,7 +241,7 @@ export class ProjectController {
         const proj_id = project.id;
         promises.push(
           prisma.projBaseOnCompanies.upsert({
-            select: { label: true },
+            select: { assigned_at: true },
             where: { company_id_proj_id: { company_id, proj_id } },
             create: { company_id, proj_id },
             update: { company_id, proj_id },
@@ -254,7 +252,6 @@ export class ProjectController {
       const result = await Promise.all(promises);
       return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 200);
     }

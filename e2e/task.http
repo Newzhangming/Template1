@@ -64,7 +64,6 @@ Authorization: {{Authorization}}
  "action":"up"
 }
 
-
 ### 重置任务状态
 PUT http://localhost:3005/v1/task?id=570fa1cc-9cd8-4e55-a6f5-304b480ee7da
 Accept: application/json

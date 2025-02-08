@@ -106,6 +106,7 @@ export const tinyListSelect: Prisma.ProjectSelect = {
   data_level: true,
   proj_type: true,
   total_area: true,
+  proj_units: { select: { id: true } },
   updated_at: true,
 };
 export const listSelect: Prisma.ProjectSelect = {
@@ -116,69 +117,24 @@ export const listSelect: Prisma.ProjectSelect = {
   scale_desc: true,
   source_id: true,
   manager: { select: { id: true, name: true } },
-  contract: {
-    select: {
-      label: true,
-      sign_date: true,
-      cont_amount: true,
-      cont_no: true,
-      data_level: true,
-      company: { select: { id: true, name: true } },
-    },
-  },
-  proj_units: {
-    select: {
-      id: false,
-      label: true,
-      unit_name: true,
-      unit_area: true,
-      unit_cost: true,
-    },
-  },
-  companies: {
-    select: {
-      company: {
-        select: {
-          id: true,
-          name: true,
-          role_type: true,
-          social_credit_code: true,
-        },
-      },
-    },
-  },
+  contract: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, company: { select: { id: true, name: true } } } },
+  proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true } },
+  companies: { select: { company: { select: { id: true, name: true, role_type: true, social_credit_code: true } } } },
   winning_bidder: {
     select: {
       id: true,
-      label: true,
       data_level: true,
-      company: {
-        select: {
-          id: true,
-          name: true,
-          role_type: true,
-          social_credit_code: true,
-          managers: true,
-        },
-      },
+      company: { select: { id: true, name: true, role_type: true, social_credit_code: true, managers: true } },
       tender_type: true,
       wb_no: true,
       wb_amount: true,
       wb_date: true,
-      manager: {
-        select: {
-          id: true,
-          name: true,
-          id_card: true,
-          companies: true,
-        },
-      },
+      manager: { select: { id: true, name: true, id_card: true, companies: true } },
     },
   },
   construction_permits: {
     select: {
       id: true,
-      label: true,
       data_level: true,
       cp_no: true,
       cp_date: true,
@@ -192,7 +148,6 @@ export const listSelect: Prisma.ProjectSelect = {
   acceptance_filings: {
     select: {
       id: true,
-      label: true,
       data_level: true,
       actual_area: true,
       actual_cost: true,
@@ -225,7 +180,6 @@ export const listSelect: Prisma.ProjectSelect = {
   completion_acceptances: {
     select: {
       id: true,
-      label: true,
       data_level: true,
       actual_area: true,
       actual_cost: true,

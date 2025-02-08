@@ -19,7 +19,7 @@ const recordSchema = z.object({
   af_no: z.string({ required_error: '项目竣工验收备案编号不能为空' }).trim(),
 
   // 项目施工许可证编号
-  cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim(),
+  cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim().optional(),
 });
 
 export const upsertSchema = z.object({

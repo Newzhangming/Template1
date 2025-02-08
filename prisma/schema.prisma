@@ -30,8 +30,7 @@ model User {
 }
 
 model Task1 {
-  id String @id @default(uuid())
-
+  id            String  @id @default(uuid())
   proj_no       String?
   proj_name     String  @unique
   proj_base     Int     @default(0) // 项目基本信息状态，-1：查无数据，0表示未填写，1：详细信息，2：参与单位及相关负责人，3：单体信息
@@ -46,7 +45,6 @@ model Task1 {
   proj_af_m       Int @default(0) // 项目竣工验收备案信息是否为多条数据，0表示单条，1：多条
 
   sort        Int     @default(0) // 排序字段，默认为0
-  server_name String? // 服务器名称
   rpa_account String? // RPA账号
   status      String  @default("未开始")
 
@@ -167,7 +165,6 @@ model ProjectUnit {
 // 项目招投标信息表
 model WinningBidder {
   id          String    @id @default(uuid())
-  label       String    @default("项目招投标信息")
   data_level  DataLevel @default(D) // 数据等级：A级
   tender_type String? // 招标类型：施工、设计、监理、其他
   wb_date     DateTime? // 中标时间：2018-03-01
@@ -193,7 +190,6 @@ model WinningBidder {
 model Contract {
   id      String @id @default(uuid())
   cont_no String @unique // 合同编号：4101822210160001-HZ-001
-  label   String @default("项目合同信息")
 
   // 合同签订日期
   sign_date DateTime?

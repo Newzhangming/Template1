@@ -85,21 +85,8 @@ export const listSelect: Prisma.ManagerSelect = {
   cert_status: true,
   lending_no: true,
   lending_to: true,
-  projects: {
-    select: {
-      id: true,
-      proj_name: true,
-    },
-  },
-  experiences: {
-    select: {
-      start_date: true,
-      end_date: true,
-      desc: true,
-      company_id: true,
-      company: { select: { name: true } },
-    },
-  },
+  projects: { select: { proj_name: true } },
+  experiences: { select: { id: true } },
   valid_date: true,
   updated_at: true,
 };
@@ -116,7 +103,15 @@ export const upsertSelect: Prisma.ManagerSelect = {
   projects: {
     select: {
       id: true,
+      proj_no: true,
       proj_name: true,
+      region: true,
+      acceptance_filings: {
+        select: {
+          proj_start_date: true,
+          af_date: true,
+        },
+      },
     },
   },
   experiences: {
@@ -125,7 +120,7 @@ export const upsertSelect: Prisma.ManagerSelect = {
       end_date: true,
       desc: true,
       company_id: true,
-      company: { select: { name: true } },
+      company: { select: { id: true, name: true } },
     },
   },
   valid_date: true,

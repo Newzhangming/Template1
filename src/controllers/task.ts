@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/bun';
 import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
@@ -26,7 +25,6 @@ export class TaskController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -59,7 +57,6 @@ export class TaskController {
       const [result, total] = await Promise.all(promises);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting tasks: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -67,13 +64,21 @@ export class TaskController {
 
   public async findManyStatus(c: Context) {
     try {
-      const where: Prisma.Task1WhereInput = { deleted: 'no', status: '未开始', rpa_account: null };
-      const orderBy: Prisma.Task1OrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
-      const prismaArgs: Prisma.Task1FindManyArgs = { take: 4, skip: 1, select: { proj_name: true, proj_no: true, status: true }, where, orderBy };
+      const { action } = c.req.query();
+      let where: Prisma.Task1WhereInput = { deleted: 'no', status: '未开始', rpa_account: null };
+      let orderBy: Prisma.Task1OrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
+      let select: Prisma.Task1Select = { proj_name: true, proj_no: true, status: true };
+
+      if (action === 'multiple') {
+        where = { OR: [{ proj_af_m: { gt: 1 } }, { proj_contract_m: { gt: 1 } }, { proj_permit_m: { gt: 1 } }, { proj_wb_m: { gt: 1 } }] };
+        orderBy = [{ sort: 'desc' }, { updated_at: 'desc' }];
+        select = { proj_name: true, proj_no: true, proj_af_m: true, proj_contract_m: true, proj_permit_m: true, proj_wb_m: true };
+      }
+
+      const prismaArgs: Prisma.Task1FindManyArgs = { take: 4, skip: 1, select, where, orderBy };
       const result = await prisma.task1.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting tasks: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -95,7 +100,6 @@ export class TaskController {
       const result = await prisma.task1.create({ data, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 201);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -120,7 +124,6 @@ export class TaskController {
       const result = await Promise.all(promises);
       return c.json({ msg: 'success', data: result.length }, 201);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error createMany task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -142,7 +145,6 @@ export class TaskController {
       const result = await prisma.task1.update({ where: { id: data.id }, data: { deleted: 'yes' }, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -187,7 +189,6 @@ export class TaskController {
       const result = await prisma.task1.update({ where: { id: query.id }, data: { ...data, ...updateData }, select: listSelect });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -224,6 +225,13 @@ export class TaskController {
       const promises = [];
       const prismaArgs: Prisma.Task1UpdateArgs = { select: listSelect, where, data: patchData };
       promises.push(prisma.task1.update(prismaArgs));
+      promises.push(
+        // 重置采集超过 1 小时的任务
+        prisma.task1.updateMany({
+          where: { updated_at: { lt: new Date(Date.now() - 60 * 60 * 1000) }, status: '采集中' },
+          data: { status: '未开始', rpa_account: null, proj_base: 0, proj_contract: 0, proj_permit: 0, proj_wb: 0, proj_af: 0, proj_af_m: 0, proj_contract_m: 0, proj_permit_m: 0, proj_wb_m: 0 },
+        }),
+      );
 
       const check = await prisma.task1.findFirst({
         where: { status: '采集中' },
@@ -237,7 +245,6 @@ export class TaskController {
       const [result] = await Promise.all(promises);
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create task: ${e}`);
       return c.json({ msg: e }, 200);
     }

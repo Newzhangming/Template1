@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import type { Context } from 'hono';
 
@@ -40,7 +39,6 @@ export class FastGPTController {
         200,
       );
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`fastgpt entrance: ${e}`);
       return c.json({ msg: e }, 200);
     }

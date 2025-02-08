@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/bun';
 import Bun from 'bun';
 import type { Context } from 'hono';
 
@@ -45,7 +44,6 @@ export class ManagerController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting manager: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -79,7 +77,17 @@ export class ManagerController {
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
+      console.error(`Error getting managers: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async nameIds(c: Context) {
+    try {
+      const prismaArgs: Prisma.ManagerFindManyArgs = { select: { id: true, name: true, id_card: true } };
+      const result = await prisma.manager.findMany(prismaArgs);
+      return c.json({ data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -95,7 +103,6 @@ export class ManagerController {
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting managers: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -116,7 +123,6 @@ export class ManagerController {
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting managers: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -139,7 +145,6 @@ export class ManagerController {
       const result = await prisma.manager.create({ data: inputData, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 201);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -161,7 +166,6 @@ export class ManagerController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -182,7 +186,6 @@ export class ManagerController {
       }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error getting managers: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -212,7 +215,6 @@ export class ManagerController {
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 200);
     }
@@ -264,12 +266,11 @@ export class ManagerController {
 
       if (result) {
         const rdsKey = `manager:id-${result.id || ''}`;
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
       }
 
       return c.json({ msg: 'success', data: experience.length || result }, 200);
     } catch (e: unknown) {
-      Sentry.captureException(e);
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 200);
     }
