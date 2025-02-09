@@ -133,6 +133,7 @@ model Project {
   proj_units             ProjectUnit[]
   winning_bidder         WinningBidder[]
   contract               Contract?
+  contracts              Contract1[]
   construction_permits   ConstructionPermit[] // 项目施工许可
   completion_acceptances CompletionAcceptance[] // 竣工验收
   acceptance_filings     AcceptanceFiling[] // 竣工验收备案
@@ -191,14 +192,10 @@ model Contract {
   id      String @id @default(uuid())
   cont_no String @unique // 合同编号：4101822210160001-HZ-001
 
-  // 合同签订日期
-  sign_date DateTime?
-
-  // 合同签订日期
-  data_level DataLevel @default(D) // 数据等级：D级
-
-  // 合同金额
-  cont_amount Float @default(0) // 合同金额：9768.48
+  sign_date   DateTime? // 合同签订日期
+  data_level  DataLevel @default(D) // 数据等级：D级
+  cont_amount Float     @default(0) // 合同金额：9768.48
+  scale_desc  String? // 项目规模描述
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -211,6 +208,29 @@ model Contract {
   company_id String?
 
   @@map("contract")
+}
+
+// 合同信息表
+model Contract1 {
+  id      String @id @default(uuid())
+  cont_no String @unique // 合同编号：4101822210160001-HZ-001
+
+  sign_date   DateTime? // 合同签订日期
+  data_level  DataLevel @default(D) // 数据等级：D级
+  cont_amount Float     @default(0) // 合同金额：9768.48
+  scale_desc  String? // 项目规模描述
+
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
+
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
+
+  @@map("contract1")
 }
 
 // 项目施工许可
@@ -310,6 +330,7 @@ model Company {
   manager_experiences    ManagerExperience[] // 项目经理经历
   projects               ProjBaseOnCompanies[] // 项目与公司多对多关系
   contracts              Contract[] // 项目合同
+  contract1s             Contract1[] // 项目合同
   construction_permits   ConstructionPermit[] // 项目施工许可
   certificates           CompanyCertificate[] // 企业资质
 

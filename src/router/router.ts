@@ -67,6 +67,8 @@ app.post('/v1/winning-bidder/upsert', checkAccess, wbController.upsert);
 
 // 项目合同
 app.post('/v1/contract/upsert', checkAccess, contract.upsert);
+// 项目合同
+app.post('/v2/contract/upsert', checkAccess, contract.upsertV2);
 
 // 项目施工许可合同
 app.post('/v1/construction-permit/upsert', checkAccess, cpController.upsert);

@@ -13,3 +13,45 @@ Access-Token: olM68n2XV1IvfSoZEKqG
   "social_credit_code": "91410581396069396W",
   "scale_desc": "1#楼：地下3层地上20层，面积9964.92平方米；2#楼：地下3层地上20层，面积10518.05平方米；3#楼：地下3层地上20层，面积11932.74平方米；5#楼：地下3层地上20层，面积11617.45平方米；6#楼：地下3层地上12层，面积5984.51平方米；7#楼：地上2层，面积316.84平方米；地下车库：地下2层，面积19755.92平方米"
 }
+
+### 添加或更新合同信息
+POST http://localhost:3005/v2/contract/upsert
+Content-Type: application/json
+Access-Token: olM68n2XV1IvfSoZEKqG
+
+{
+  "proj_name": "上海市同济医院内科医技综合楼项目",
+  "proj_no": "3101071506110101",
+  "proj_type": "房屋建筑工程",
+  "total_area": 32560,
+  "records": [
+    {
+      "data_level": "A",
+      "cont_no": "3101071506110101-HF-008",
+      "cont_amount": 2.45,
+      "company_name": "上海建工二建集团有限公司",
+      "social_credit_code": "913100001337139443",
+      "sign_date": "2020-08-13",
+      "scale_desc": ""
+    },
+    {
+      "data_level": "A",
+      "cont_no": "3101071506110101-HF-007",
+      "cont_amount": 190.12,
+      "company_name": "上海建工二建集团有限公司",
+      "social_credit_code": "913100001337139443",
+      "sign_date": "2019-09-23",
+      "scale_desc": ""
+    },
+    {
+      "data_level": "A",
+      "cont_no": "3101071506110101-HF-009",
+      "cont_amount": 1059.62,
+      "company_name": "上海建工二建集团有限公司",
+      "social_credit_code": "913100001337139443",
+      "sign_date": "2020-11-04",
+      "scale_desc": ""
+    }
+  ]
+}
+

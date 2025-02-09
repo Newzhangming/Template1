@@ -118,6 +118,7 @@ export const listSelect: Prisma.ProjectSelect = {
   source_id: true,
   manager: { select: { id: true, name: true } },
   contract: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, company: { select: { id: true, name: true } } } },
+  contracts: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, company: { select: { id: true, name: true } } } },
   proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true } },
   companies: { select: { company: { select: { id: true, name: true, role_type: true, social_credit_code: true } } } },
   winning_bidder: {
