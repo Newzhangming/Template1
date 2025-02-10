@@ -14,8 +14,17 @@ export const upsertSchema = z.object({
   // 中标编号：3710811801310101-BD-001
   wb_no: z.string({ required_error: '中标编号是必填项' }).trim(),
 
+  // 项目名称
+  proj_name: z.string().trim().optional(),
+
   // 项目编号
   proj_no: z.string().trim().optional(),
+
+  // 项目分类：房屋建筑工程
+  proj_type: z.string().optional(),
+
+  // 总面积：10000
+  total_area: z.number().min(0).optional(),
 
   // 项目经理姓名
   manager_name: z.string().trim().optional(),

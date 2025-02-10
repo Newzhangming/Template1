@@ -29,7 +29,10 @@ export class WinningBidderController {
       }
       const wb_date = toNullableDate(data.wb_date);
 
+      const proj_name = data.proj_name;
       const proj_no = data.proj_no;
+      const proj_type = data.proj_type;
+      const total_area = data.total_area;
       const company_name = data.company_name;
       const social_credit_code = data.social_credit_code;
       const manager_name = data.manager_name;
@@ -40,7 +43,10 @@ export class WinningBidderController {
       let company_id = undefined;
       let manager_id = undefined;
 
+      delete data.proj_name;
       delete data.proj_no;
+      delete data.proj_type;
+      delete data.total_area;
       delete data.company_name;
       delete data.social_credit_code;
       delete data.manager_name;
@@ -64,6 +70,7 @@ export class WinningBidderController {
           company_id = company.id;
         }
       }
+
       if (manager_name && manager_id_card && manager_name !== '--') {
         const result = await prisma.manager.upsert({
           where: { name_id_card: { name: manager_name, id_card: manager_id_card } },
@@ -72,19 +79,22 @@ export class WinningBidderController {
           select: { id: true },
         });
         manager_id = result.id;
+      } else {
+        return c.json({ msg: 'manager_name 和 manager_id_card 不能为空' }, 404);
       }
-      if (proj_no) {
-        const project = await prisma.project.findFirst({ where: { proj_no }, select: { id: true, scale_desc: true } });
-        if (project) {
-          proj_id = project.id;
-          const projData: Partial<Prisma.ProjectUncheckedUpdateInput> = { manager_id };
-          if (scale_desc && !project.scale_desc) {
-            projData.scale_desc = scale_desc;
-          }
-          await prisma.project.update({ where: { id: proj_id }, data: projData });
-        } else {
-          return c.json({ msg: `无法根据 ${proj_no} 查询到项目记录` }, 404);
-        }
+
+      const promises = [];
+
+      if (proj_name && proj_name.length > 2 && proj_no && proj_no.length > 2) {
+        const desc = scale_desc && scale_desc.length > 10 ? scale_desc : undefined;
+        const project = await prisma.project.upsert({
+          where: { proj_name, proj_no },
+          create: { proj_name, proj_no, total_area, proj_type, scale_desc },
+          update: { proj_name, proj_no, total_area, proj_type, scale_desc: desc },
+        });
+        proj_id = project.id;
+      } else {
+        return c.json({ msg: 'proj_name 和 proj_no 不能为空' }, 404);
       }
 
       const prismaArgs: Prisma.WinningBidderUpsertArgs = {
@@ -93,8 +103,16 @@ export class WinningBidderController {
         create: { ...data, wb_date, company_id, proj_id, manager_id },
         update: { ...update, wb_date, company_id, proj_id, manager_id },
       };
+      promises.push(prisma.winningBidder.upsert(prismaArgs));
 
-      const result = await prisma.winningBidder.upsert(prismaArgs);
+      const manager_id_company_id = { manager_id: manager_id!, company_id: company_id! };
+      promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
+
+      if (company_id && proj_id) {
+        const company_id_proj_id = { company_id: company_id!, proj_id: proj_id! };
+        promises.push(prisma.projBaseOnCompanies.upsert({ select: { assigned_at: true }, where: { company_id_proj_id }, create: company_id_proj_id, update: company_id_proj_id }));
+      }
+      const [result] = await Promise.all(promises);
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {

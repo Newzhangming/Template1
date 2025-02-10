@@ -73,7 +73,7 @@ export class ManagerController {
 
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {

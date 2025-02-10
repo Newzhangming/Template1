@@ -56,7 +56,7 @@ const unitSchema = z.object({
   unit_cost: z.number().min(0).max(10000000),
 
   // 单体高度
-  height: z.number().min(0).max(10000000),
+  height: z.number().min(0).max(10000),
 });
 
 export const unitUpsertSchema = z.object({

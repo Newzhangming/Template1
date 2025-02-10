@@ -29,10 +29,11 @@ model User {
   @@map("user")
 }
 
-model Task1 {
+model Task {
   id            String  @id @default(uuid())
   proj_no       String?
   proj_name     String  @unique
+  source_id     String? // 四库一平台的ID
   proj_base     Int     @default(0) // 项目基本信息状态，-1：查无数据，0表示未填写，1：详细信息，2：参与单位及相关负责人，3：单体信息
   proj_wb       Int     @default(0) // 项目招投标信息状态，-1：查无数据，0表示未填写，1：已采集
   proj_contract Int     @default(0) // 项目合同信息状态，-1：查无数据，0表示未填写，1：已采集
@@ -52,7 +53,7 @@ model Task1 {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  @@map("task1")
+  @@map("task")
 }
 
 // 工程项目经理表
@@ -145,7 +146,6 @@ model Project {
 // 项目单体信息
 model ProjectUnit {
   id      String   @id @default(uuid())
-  label   String   @default("项目单体信息")
   project Project? @relation(fields: [proj_id], references: [id])
   proj_id String?
 
@@ -236,7 +236,6 @@ model Contract1 {
 // 项目施工许可
 model ConstructionPermit {
   id         String    @id @default(uuid())
-  label      String    @default("项目施工许可")
   data_level DataLevel @default(D) // 数据等级：D级
   cp_amount  Float     @default(0) // 项目施工许可合同金额
   cp_area    Float     @default(0) // 项目施工许可面积
@@ -262,7 +261,6 @@ model ConstructionPermit {
 // 项目竣工验收备案
 model AcceptanceFiling {
   id              String    @id @default(uuid())
-  label           String    @default("项目竣工验收备案")
   data_level      DataLevel @default(D) // 数据等级：A级
   actual_cost     Float     @default(0) // 实际造价
   actual_area     Float     @default(0) // 实际面积
@@ -286,7 +284,6 @@ model AcceptanceFiling {
 // 项目竣工验收
 model CompletionAcceptance {
   id              String    @id @default(uuid())
-  label           String    @default("项目竣工验收")
   data_level      DataLevel @default(D) // 数据等级：A级
   actual_cost     Float     @default(0) // 实际造价
   actual_area     Float     @default(0) // 实际面积
@@ -307,9 +304,10 @@ model CompletionAcceptance {
 
 // 公司信息表
 model Company {
-  id                 String @id @default(uuid())
-  name               String @unique // 公司名称
-  social_credit_code String @default("") // 社会信用代码
+  id                 String  @id @default(uuid())
+  name               String  @unique // 公司名称
+  social_credit_code String  @default("") // 社会信用代码
+  source_id          String? // 四库一平台的ID
 
   role_type   String    @default("施工") // 企业角色：设计，施工，监理, 勘察
   cert_type   String    @default("建筑业企业资质") // 资质类别：建筑业企业资质，设计资质
@@ -358,8 +356,6 @@ model CompanyCertificate {
 }
 
 model ProjBaseOnCompanies {
-  label String @default("项目基本信息与公司多对多关系")
-
   company    Company @relation(fields: [company_id], references: [id])
   company_id String
 
@@ -374,8 +370,6 @@ model ProjBaseOnCompanies {
 
 // 项目竣工验收与公司多对多关系
 model CAsOnCompanies {
-  label String @default("项目竣工验收与公司多对多关系")
-
   company    Company @relation(fields: [company_id], references: [id])
   company_id String
 
@@ -390,8 +384,6 @@ model CAsOnCompanies {
 
 // 项目竣工验收备案与公司多对多关系
 model AFsOnCompanies {
-  label String @default("项目竣工验收备案与公司多对多关系")
-
   company    Company @relation(fields: [company_id], references: [id])
   company_id String
 
@@ -406,8 +398,6 @@ model AFsOnCompanies {
 
 // 项目经理与公司多对多关系
 model ManagersOnCompanies {
-  label String @default("项目经理与公司多对多关系")
-
   manager    Manager @relation(fields: [manager_id], references: [id])
   manager_id String
 

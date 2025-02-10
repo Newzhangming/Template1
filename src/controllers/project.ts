@@ -44,7 +44,7 @@ export class ProjectController {
       };
       const [result, total] = await Promise.all([prisma.project.findMany(prismaArgs), prisma.project.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
       }
 
       return c.json({ msg: 'success', total, data: result }, 200);
@@ -72,7 +72,7 @@ export class ProjectController {
       const prismaArgs: Prisma.ProjectFindFirstArgs = { select: listSelect, where };
       const result = await prisma.project.findFirst(prismaArgs);
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!));
       }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
@@ -140,22 +140,15 @@ export class ProjectController {
       }
 
       if (data.manager_name && data.manager_name !== '--') {
-        const manager = await prisma.manager.findFirst({
-          where: { name: data.manager_name },
-          select: { id: true },
-        });
+        const manager = await prisma.manager.findFirst({ where: { name: data.manager_name }, select: { id: true } });
         if (manager) {
           update.manager_id = manager.id;
+          data.manager_id = manager.id;
         }
         delete data.manager_name;
       }
 
-      const prismaArgs: Prisma.ProjectUpsertArgs = {
-        select: { id: true, proj_name: true, proj_no: true },
-        where: { proj_no: data.proj_no },
-        create: data,
-        update: update,
-      };
+      const prismaArgs: Prisma.ProjectUpsertArgs = { select: { id: true, proj_name: true, proj_no: true }, where: { proj_no: data.proj_no }, create: data, update: update };
       const result = await prisma.project.upsert(prismaArgs);
 
       return c.json({ msg: 'success', data: result }, 200);
@@ -180,22 +173,8 @@ export class ProjectController {
 
       const promises = [];
       for (const unit of data.proj_units) {
-        const unitData = {
-          proj_id: project.id,
-          unit_no: unit.unit_no,
-          unit_name: unit.unit_name,
-          unit_area: unit.unit_area,
-          unit_cost: unit.unit_cost,
-          height: unit.height,
-        };
-        promises.push(
-          prisma.projectUnit.upsert({
-            select: { id: true, updated_at: true },
-            where: { proj_id_unit_no: { proj_id: project.id, unit_no: unit.unit_no } },
-            create: unitData,
-            update: unitData,
-          }),
-        );
+        const unitData = { proj_id: project.id, unit_no: unit.unit_no, unit_name: unit.unit_name, unit_area: unit.unit_area, unit_cost: unit.unit_cost, height: unit.height };
+        promises.push(prisma.projectUnit.upsert({ select: { id: true }, where: { proj_id_unit_no: { proj_id: project.id, unit_no: unit.unit_no } }, create: unitData, update: unitData }));
       }
       const result = await Promise.all(promises);
       return c.json({ msg: 'success', data: result.length }, 200);

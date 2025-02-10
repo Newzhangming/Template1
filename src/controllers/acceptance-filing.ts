@@ -31,6 +31,8 @@ export class AcceptanceFilingController {
           update: { name: data.company_name, social_credit_code: data.social_credit_code },
         });
         company_id = result.id;
+      } else {
+        //
       }
 
       if (data.manager_name && data.manager_name !== '--' && data.id_card) {
@@ -42,10 +44,13 @@ export class AcceptanceFilingController {
         });
         manager_id = result.id;
         await prisma.managersOnCompanies.upsert({
+          select: { assigned_at: true },
           where: { manager_id_company_id: { manager_id, company_id: company_id! } },
           create: { company_id: company_id!, manager_id },
           update: { company_id: company_id!, manager_id },
         });
+      } else {
+        //
       }
 
       if (data.proj_name) {
@@ -81,6 +86,7 @@ export class AcceptanceFilingController {
         if (company_id && item.id) {
           promises.push(
             prisma.aFsOnCompanies.upsert({
+              select: { assigned_at: true },
               where: { company_id_af_id: { company_id, af_id: item.id } },
               create: { company_id, af_id: item.id },
               update: { company_id, af_id: item.id },
@@ -90,14 +96,17 @@ export class AcceptanceFilingController {
       }
 
       // 如果项目基本信息里的总面积为0，则更新项目基本信息里的总面积
-      if (proj_id && !projTotalArea && totalArea > 0) {
+      if (!projTotalArea && totalArea > 0) {
         promises.push(prisma.project.update({ where: { id: proj_id }, data: { total_area: totalArea } }));
       }
 
-      if (promises.length > 0) {
-        await Promise.all(promises);
-        promises.length = 0;
+      if (company_id && proj_id) {
+        const company_id_proj_id = { company_id, proj_id };
+        promises.push(prisma.projBaseOnCompanies.upsert({ select: { assigned_at: true }, where: { company_id_proj_id }, create: company_id_proj_id, update: company_id_proj_id }));
       }
+
+      await Promise.all(promises);
+      promises.length = 0;
 
       return c.json({ msg: 'success', data: result.length }, 200);
     } catch (e: unknown) {

@@ -16,6 +16,8 @@ export const taskPatchSchema = z.object({
 
   proj_no: z.string().trim().optional(),
 
+  source_id: z.string().trim().optional(),
+
   proj_name_real: z.string().trim().optional(),
 
   proj_base: z.number({ message: '项目基本信息状态必须是整数' }).int().optional(),
@@ -49,7 +51,7 @@ export type TaskCreateMany = z.infer<typeof createManySchema>;
 export type TaskPatch = z.infer<typeof taskPatchSchema>;
 export type TaskUpdate = z.infer<typeof updateSchema>;
 
-export const listSelect: Prisma.Task1Select = {
+export const listSelect: Prisma.TaskSelect = {
   id: true,
   proj_name: true,
   proj_no: true,

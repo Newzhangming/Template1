@@ -35,6 +35,15 @@ export const upsertSchema = z.object({
   // 项目名称
   proj_name: z.string({ required_error: '项目名称不能为空' }).trim().optional(),
 
+  // 项目编号
+  proj_no: z.string({ required_error: '项目编号不能为空' }).trim().optional(),
+
+  // 项目总面积
+  total_area: z.number().min(0).optional(),
+
+  // 项目类型
+  proj_type: z.string().trim().optional(),
+
   // 项目相关企业、人员
   records: z.array(recordSchema),
 });
