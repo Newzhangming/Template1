@@ -16,6 +16,7 @@ export class AcceptanceFilingController {
       }
 
       const proj_start_date = toNullableDate(data.proj_start_date);
+      const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
 
       let proj_id = undefined;
       let company_id = undefined;
@@ -73,8 +74,8 @@ export class AcceptanceFilingController {
         const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = {
           select: { id: true },
           where: { af_no: record.af_no },
-          create: { ...record, proj_start_date, proj_id, af_date },
-          update: { ...record, proj_start_date, proj_id, af_date },
+          create: { ...record, proj_start_date, proj_id, af_date, data_from },
+          update: { ...record, proj_start_date, proj_id, af_date, data_from },
         };
         promises.push(prisma.acceptanceFiling.upsert(prismaArgs));
       }

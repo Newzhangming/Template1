@@ -9,6 +9,7 @@ import { ContractController } from '../controllers/contract.ts';
 import { FastGPTController } from '../controllers/fastgpt.ts';
 import { ManagerController } from '../controllers/manager.ts';
 import { ProjectController } from '../controllers/project.ts';
+import { ProjectTechKpiController } from '../controllers/project-tech-kpi.ts';
 import { TaskController } from '../controllers/task.ts';
 import { UserController } from '../controllers/user.ts';
 import { WinningBidderController } from '../controllers/winning-bidder.ts';
@@ -27,6 +28,7 @@ const contract = new ContractController();
 const fastGPT = new FastGPTController();
 const manager = new ManagerController();
 const project = new ProjectController();
+const projTechKpi = new ProjectTechKpiController();
 const task = new TaskController();
 const user = new UserController();
 const wbController = new WinningBidderController();
@@ -73,6 +75,9 @@ app.post('/v1/construction-permit/upsert', checkAccess, cpController.upsert);
 
 // 项目竣工验收备案
 app.post('/v1/acceptance-filing/upsert', checkAccess, afController.upsert);
+
+// 项目业绩技术指标
+app.post('/v1/project-tech-kpi/upsert', checkAccess, projTechKpi.upsert);
 
 // 项目经理
 app.get('/v1/managers', checkAccess, checkToken, manager.findMany);

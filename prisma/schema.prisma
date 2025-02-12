@@ -83,6 +83,7 @@ model Manager {
 
   experiences          ManagerExperience[] // 项目经理经历
   construction_permits ConstructionPermit[] // 项目施工许可
+  mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
 
   @@unique([name, id_card])
   @@map("manager")
@@ -110,6 +111,33 @@ model ManagerExperience {
   @@map("manager_experience")
 }
 
+// 项目经理业绩技术指标表
+model ManagerTechKPI {
+  id String @id @default(uuid())
+
+  kpi_no String @unique // 业绩记录编号:YJ-4501012307050006-001
+
+  kpi_type String? // 招标类型：施工、设计、监理、其他
+
+  start_date DateTime? // 工作开始时间
+  end_date   DateTime? // 工作结束时间
+
+  kpi_desc String? // 业绩记录描述
+
+  data_level DataLevel @default(D)
+
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
+
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
+
+  manager    Manager? @relation(fields: [manager_id], references: [id])
+  manager_id String?
+
+  @@map("manager_tech_kpi")
+}
+
 // 项目信息表
 model Project {
   id         String    @id @default(uuid())
@@ -123,6 +151,7 @@ model Project {
   scale_desc String    @default("") // 项目规模描述
   proj_use   String    @default("商住楼") // 项目用途：商住楼、居住建筑配套工程、工业建筑、排水、道路、居住建筑、工业建筑
   source_id  String? // 四库一平台的ID
+  data_from  String? // 数据来源：历史业绩补录、业务办理或--
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -131,14 +160,15 @@ model Project {
   manager    Manager? @relation(fields: [manager_id], references: [id])
   manager_id String?
 
-  proj_units             ProjectUnit[]
-  winning_bidder         WinningBidder[]
-  contract               Contract?
-  contracts              Contract1[]
-  construction_permits   ConstructionPermit[] // 项目施工许可
-  completion_acceptances CompletionAcceptance[] // 竣工验收
-  acceptance_filings     AcceptanceFiling[] // 竣工验收备案
-  companies              ProjBaseOnCompanies[] // 项目与公司多对多关系
+  proj_units           ProjectUnit[]
+  winning_bidder       WinningBidder[]
+  contract             Contract?
+  contracts            Contract1[]
+  construction_permits ConstructionPermit[] // 项目施工许可
+  acceptance_filings   AcceptanceFiling[] // 竣工验收备案
+  companies            ProjBaseOnCompanies[] // 项目与公司多对多关系
+  proj_tech_kpis       ProjectTechKPI[] // 项目业绩技术指标
+  mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
 
   @@map("project")
 }
@@ -172,6 +202,7 @@ model WinningBidder {
   wb_amount   Float     @default(0) // 中标金额：11171.6
   wb_area     Float     @default(0) // 中标面积：11171.6
   wb_no       String    @unique // 中标编号：3710811801310101-BD-001
+  data_from   String? // 数据来源：历史业绩补录、业务办理或--
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -196,6 +227,7 @@ model Contract {
   data_level  DataLevel @default(D) // 数据等级：D级
   cont_amount Float     @default(0) // 合同金额：9768.48
   scale_desc  String? // 项目规模描述
+  data_from   String? // 数据来源：历史业绩补录、业务办理或--
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -219,6 +251,7 @@ model Contract1 {
   data_level  DataLevel @default(D) // 数据等级：D级
   cont_amount Float     @default(0) // 合同金额：9768.48
   scale_desc  String? // 项目规模描述
+  data_from   String? // 数据来源：历史业绩补录、业务办理或--
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -241,6 +274,7 @@ model ConstructionPermit {
   cp_area    Float     @default(0) // 项目施工许可面积
   cp_date    DateTime? // 发放项目施工许可证日期
   cp_no      String    @unique // 项目施工许可证编号
+  data_from  String? // 数据来源：历史业绩补录、业务办理或--
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -268,6 +302,7 @@ model AcceptanceFiling {
   af_date         DateTime? // 实际竣工验收备案日期
   af_no           String    @unique // 竣工验收备案编号
   cp_no           String? // 项目施工许可证编号
+  data_from       String? // 数据来源：历史业绩补录、业务办理或--
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
@@ -281,25 +316,28 @@ model AcceptanceFiling {
   @@map("acceptance_filing")
 }
 
-// 项目竣工验收
-model CompletionAcceptance {
-  id              String    @id @default(uuid())
-  data_level      DataLevel @default(D) // 数据等级：A级
-  actual_cost     Float     @default(0) // 实际造价
-  actual_area     Float     @default(0) // 实际面积
-  cp_no           String? // 项目施工许可证编号
-  proj_start_date DateTime? // 实际开工日期
-  ca_date         DateTime? // 实际竣工验收时间
+// 项目业绩技术指标表
+model ProjectTechKPI {
+  id String @id @default(uuid())
 
-  deleted    String   @default("no")
-  created_at DateTime @default(now()) @db.Timestamptz
-  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+  kpi_no String @unique // 业绩记录编号:YJ-4501012307050006-001
 
-  project   Project?         @relation(fields: [proj_id], references: [id])
-  proj_id   String?
-  companies CAsOnCompanies[]
+  kpi_type String? // 招标类型：施工、设计、监理、其他
 
-  @@map("completion_acceptance")
+  start_date DateTime? // 工作开始时间
+  end_date   DateTime? // 工作结束时间
+
+  kpi_desc String? // 工程项目规模等级及详细技术指标
+
+  data_level DataLevel @default(D)
+
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
+
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
+
+  @@map("proj_tech_kpi")
 }
 
 // 公司信息表
@@ -321,16 +359,17 @@ model Company {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  winning_bidders        WinningBidder[] // 中标信息
-  acceptance_filings     AFsOnCompanies[] // 项目竣工验收备案与公司多对多关系
-  completion_acceptances CAsOnCompanies[] // 项目竣工验收与公司多对多关系
-  managers               ManagersOnCompanies[] // 项目经理与公司多对多关系
-  manager_experiences    ManagerExperience[] // 项目经理经历
-  projects               ProjBaseOnCompanies[] // 项目与公司多对多关系
-  contracts              Contract[] // 项目合同
-  contract1s             Contract1[] // 项目合同
-  construction_permits   ConstructionPermit[] // 项目施工许可
-  certificates           CompanyCertificate[] // 企业资质
+  winning_bidders      WinningBidder[] // 中标信息
+  acceptance_filings   AFsOnCompanies[] // 项目竣工验收备案与公司多对多关系
+  managers             ManagersOnCompanies[] // 项目经理与公司多对多关系
+  manager_experiences  ManagerExperience[] // 项目经理经历
+  projects             ProjBaseOnCompanies[] // 项目与公司多对多关系
+  contracts            Contract[] // 项目合同
+  contract1s           Contract1[] // 项目合同
+  construction_permits ConstructionPermit[] // 项目施工许可
+  certificates         CompanyCertificate[] // 企业资质
+  proj_tech_kpis       ProjectTechKPI[] // 业绩技术指标表
+  mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标表
 
   @@map("company")
 }
@@ -366,20 +405,6 @@ model ProjBaseOnCompanies {
 
   @@id([company_id, proj_id])
   @@map("projs_on_companies")
-}
-
-// 项目竣工验收与公司多对多关系
-model CAsOnCompanies {
-  company    Company @relation(fields: [company_id], references: [id])
-  company_id String
-
-  completion_acceptance CompletionAcceptance @relation(fields: [ca_id], references: [id])
-  ca_id                 String
-
-  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
-
-  @@id([company_id, ca_id])
-  @@map("cas_on_companies")
 }
 
 // 项目竣工验收备案与公司多对多关系

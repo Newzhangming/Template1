@@ -39,7 +39,7 @@ export class ManagerController {
 
       const result = await prisma.manager.findFirst(prismaArgs);
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 4);
       }
 
       return c.json({ msg: 'success', data: result }, 200);

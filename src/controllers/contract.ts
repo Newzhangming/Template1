@@ -33,6 +33,7 @@ export class ContractController {
       const company_name = data.company_name;
       const social_credit_code = data.social_credit_code;
       const scale_desc = data.scale_desc;
+      const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
 
       delete data.proj_no;
       delete data.proj_type;
@@ -41,10 +42,11 @@ export class ContractController {
       delete data.social_credit_code;
       delete data.scale_desc;
       delete data.proj_name;
+      delete data.data_from;
 
       const promises = [];
 
-      if (proj_name && proj_name.length > 2 && proj_no && proj_no.length > 2) {
+      if (proj_name && proj_name.length >= 2 && proj_no && proj_no.length > 2) {
         const desc = scale_desc && scale_desc.length > 10 ? scale_desc : undefined;
         const project = await prisma.project.upsert({
           where: { proj_name, proj_no },
@@ -76,8 +78,8 @@ export class ContractController {
       promises.push(
         prisma.contract1.upsert({
           where: { cont_no: data.cont_no },
-          create: { ...data, ...company_id_proj_id, sign_date },
-          update: { ...update, ...company_id_proj_id, sign_date },
+          create: { ...data, ...company_id_proj_id, sign_date, data_from },
+          update: { ...update, ...company_id_proj_id, sign_date, data_from },
           select: { id: true },
         }),
       );
@@ -106,7 +108,7 @@ export class ContractController {
       const proj_type = data.proj_type;
       const total_area = data.total_area;
 
-      if (proj_name && proj_name.length > 2 && proj_no && proj_no.length > 2) {
+      if (proj_name && proj_name.length >= 2 && proj_no && proj_no.length > 2) {
         const project = await prisma.project.upsert({
           where: { proj_name, proj_no },
           create: { proj_name, proj_no, total_area, proj_type },

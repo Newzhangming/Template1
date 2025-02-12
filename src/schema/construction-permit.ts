@@ -33,7 +33,7 @@ export const upsertSchema = z.object({
   cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim().min(20, { message: '项目施工许可证编号至少20个字符' }),
 
   // 项目名称
-  proj_name: z.string({ required_error: '项目名称不能为空' }).trim().optional(),
+  proj_name: z.string().trim().optional(),
 
   // 项目编号
   proj_no: z.string({ required_error: '项目编号不能为空' }).trim().optional(),
@@ -43,6 +43,9 @@ export const upsertSchema = z.object({
 
   // 项目类型
   proj_type: z.string().trim().optional(),
+
+  // 数据来源：历史业绩补录、业务办理或--
+  data_from: z.string().trim().optional(),
 
   // 项目相关企业、人员
   records: z.array(recordSchema),

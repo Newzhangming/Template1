@@ -138,6 +138,7 @@ export class ProjectController {
       if (data.source_id) {
         update.source_id = data.source_id;
       }
+      const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
 
       if (data.manager_name && data.manager_name !== '--') {
         const manager = await prisma.manager.findFirst({ where: { name: data.manager_name }, select: { id: true } });
@@ -148,7 +149,12 @@ export class ProjectController {
         delete data.manager_name;
       }
 
-      const prismaArgs: Prisma.ProjectUpsertArgs = { select: { id: true, proj_name: true, proj_no: true }, where: { proj_no: data.proj_no }, create: data, update: update };
+      const prismaArgs: Prisma.ProjectUpsertArgs = {
+        select: { id: true, proj_name: true, proj_no: true },
+        where: { proj_no: data.proj_no },
+        create: { ...data, data_from },
+        update: { ...update, data_from },
+      };
       const result = await prisma.project.upsert(prismaArgs);
 
       return c.json({ msg: 'success', data: result }, 200);

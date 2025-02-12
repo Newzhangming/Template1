@@ -76,6 +76,9 @@ export const upsertSchema = z.object({
 
   // 项目规模
   scale_desc: z.string().trim().optional(),
+
+  // 数据来源：历史业绩补录、业务办理或--
+  data_from: z.string().trim().optional(),
 });
 
 // export type ContractUpsertV2 = z.infer<typeof upsertSchemaV2>;

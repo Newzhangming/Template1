@@ -4,7 +4,7 @@ import type { Prisma } from '../client/prisma.ts';
 
 export const createSchema = z.object({
   proj_no: z.string({ required_error: '项目编号是必填项' }).trim().max(16),
-  proj_name: z.string().trim().min(3, '项目名称是至少3个汉字'),
+  proj_name: z.string().trim().min(2, '项目名称至少2个汉字'),
   data_level: z.enum(['A', 'B', 'C', 'D']),
   address: z.string().trim().max(200).optional(),
   scale_desc: z.string().trim().max(900).optional(),
@@ -15,7 +15,7 @@ export const createSchema = z.object({
 
 export const upsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
-  proj_name: z.string().trim().min(3, '项目名称是至少3个汉字').max(236),
+  proj_name: z.string().trim().min(2, '项目名称至少2个汉字'),
   // 项目编号：4101822210160001
   proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
   // 项目分类：房屋建筑工程
@@ -40,6 +40,9 @@ export const upsertSchema = z.object({
 
   // 四库一平台的ID：002303160119970520
   source_id: z.string().trim().optional(),
+
+  // 数据来源：历史业绩补录、业务办理或--
+  data_from: z.string().trim().optional(),
 });
 
 const unitSchema = z.object({
@@ -61,7 +64,7 @@ const unitSchema = z.object({
 
 export const unitUpsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
-  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3, '项目名称至少3个字').max(236),
+  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3, '项目名称至少3个汉字'),
 
   // 项目编号：4101822210160001
   proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
@@ -85,7 +88,7 @@ const companySchema = z.object({
 });
 export const companyUpsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
-  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(3, '项目名称至少3个字').max(236),
+  proj_name: z.string({ required_error: '项目名称是必填项' }).trim().min(2, '项目名称至少2个汉字'),
 
   // 项目编号：4101822210160001
   proj_no: z.string({ required_error: '项目编号是必填项' }).trim().length(16),
@@ -116,15 +119,16 @@ export const listSelect: Prisma.ProjectSelect = {
   address: true,
   scale_desc: true,
   source_id: true,
-  manager: { select: { id: true, name: true } },
-  contract: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, company: { select: { id: true, name: true } } } },
-  contracts: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, company: { select: { id: true, name: true } } } },
+  data_from: true,
+  manager: { select: { id: true, name: true, id_card: true } },
+  contracts: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, data_from: true, company: { select: { id: true, name: true } } } },
   proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true } },
   companies: { select: { company: { select: { id: true, name: true, role_type: true, social_credit_code: true } } } },
   winning_bidder: {
     select: {
       id: true,
       data_level: true,
+      data_from: true,
       company: { select: { id: true, name: true, role_type: true, social_credit_code: true, managers: true } },
       tender_type: true,
       wb_no: true,
@@ -141,6 +145,7 @@ export const listSelect: Prisma.ProjectSelect = {
       cp_date: true,
       cp_amount: true,
       cp_area: true,
+      data_from: true,
       company: { select: { id: true, name: true } },
       manager: { select: { id: true, name: true, id_card: true } },
     },
@@ -156,6 +161,7 @@ export const listSelect: Prisma.ProjectSelect = {
       af_date: true,
       af_no: true,
       cp_no: true,
+      data_from: true,
       companies: {
         select: {
           company: {
@@ -177,37 +183,26 @@ export const listSelect: Prisma.ProjectSelect = {
       },
     },
   },
-  // 竣工验收
-  completion_acceptances: {
+  // 业绩技术指标
+  proj_tech_kpis: {
     select: {
       id: true,
       data_level: true,
-      actual_area: true,
-      actual_cost: true,
-      proj_start_date: true,
-      ca_date: true,
-      cp_no: true,
-      companies: {
+      kpi_no: true,
+      kpi_type: true,
+      company: { select: { id: true, name: true, social_credit_code: true } },
+      start_date: true,
+      end_date: true,
+      kpi_desc: true,
+    },
+  },
+  mgr_tech_kpis: {
+    select: {
+      manager: {
         select: {
-          company: {
-            select: {
-              id: true,
-              name: true,
-              role_type: true,
-              social_credit_code: true,
-              managers: {
-                select: {
-                  manager: {
-                    select: {
-                      id: true,
-                      id_card: true,
-                      name: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
+          id: true,
+          name: true,
+          id_card: true,
         },
       },
     },

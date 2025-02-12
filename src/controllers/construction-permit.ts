@@ -24,12 +24,13 @@ export class ConstructionPermitController {
       const cp_date = data.cp_date ? new Date(data.cp_date) : undefined;
       const proj_name = data.proj_name;
       const proj_no = data.proj_no;
-      const total_area = data.total_area ?? 0;
-      const proj_type = data.proj_type ?? undefined;
+      const total_area = data.total_area;
+      const proj_type = data.proj_type;
+      const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
 
       let proj_id = undefined;
 
-      if (proj_name && proj_name.length > 2 && proj_no && proj_no.length > 2) {
+      if (proj_name && proj_name.length >= 2 && proj_no && proj_no.length > 2) {
         const project = await prisma.project.upsert({
           where: { proj_name, proj_no },
           create: { proj_name, proj_no, total_area, proj_type },
@@ -64,8 +65,8 @@ export class ConstructionPermitController {
         const prismaArgs: Prisma.ConstructionPermitUpsertArgs = {
           select: listSelect,
           where: { cp_no: data.cp_no },
-          create: { cp_date, proj_id, company_id, manager_id, data_level: data.data_level, cp_amount: data.cp_amount, cp_area: data.cp_area, cp_no: data.cp_no },
-          update: { ...update, cp_date, proj_id, company_id, manager_id },
+          create: { cp_date, proj_id, company_id, manager_id, data_level: data.data_level, cp_amount: data.cp_amount, cp_area: data.cp_area, cp_no: data.cp_no, data_from },
+          update: { ...update, cp_date, proj_id, company_id, manager_id, data_from },
         };
         promises.push(prisma.constructionPermit.upsert(prismaArgs));
 

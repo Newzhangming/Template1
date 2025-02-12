@@ -39,6 +39,7 @@ export class WinningBidderController {
       const manager_id_card = data.manager_id_card;
       const role_type = data.role_type;
       const scale_desc = data.scale_desc;
+      const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
       let proj_id = undefined;
       let company_id = undefined;
       let manager_id = undefined;
@@ -54,6 +55,7 @@ export class WinningBidderController {
       delete data.role_type;
       delete data.wb_date;
       delete data.scale_desc;
+      delete data.data_from;
 
       if (company_name) {
         const company = await prisma.company.findFirst({
@@ -85,7 +87,7 @@ export class WinningBidderController {
 
       const promises = [];
 
-      if (proj_name && proj_name.length > 2 && proj_no && proj_no.length > 2) {
+      if (proj_name && proj_name.length >= 2 && proj_no && proj_no.length > 2) {
         const desc = scale_desc && scale_desc.length > 10 ? scale_desc : undefined;
         const project = await prisma.project.upsert({
           where: { proj_name, proj_no },
@@ -100,8 +102,8 @@ export class WinningBidderController {
       const prismaArgs: Prisma.WinningBidderUpsertArgs = {
         select: { id: true, updated_at: true },
         where: { wb_no: data.wb_no },
-        create: { ...data, wb_date, company_id, proj_id, manager_id },
-        update: { ...update, wb_date, company_id, proj_id, manager_id },
+        create: { ...data, wb_date, company_id, proj_id, manager_id, data_from },
+        update: { ...update, wb_date, company_id, proj_id, manager_id, data_from },
       };
       promises.push(prisma.winningBidder.upsert(prismaArgs));
 
