@@ -1,7 +1,7 @@
 {
   "name": "cpm-api",
   "description": "API for the Construction Project Manager",
-  "version": "0.1.45",
+  "version": "0.1.48",
   "module": "index.ts",
   "type": "module",
   "scripts": {
@@ -24,7 +24,7 @@
     "eslint-plugin-prettier": "^5.2.3",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-unused-imports": "^4.1.4",
-    "globals": "^15.14.0",
+    "globals": "^15.15.0",
     "prisma": "^6.3.1",
     "typescript-eslint": "^8.24.0"
   },

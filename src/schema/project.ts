@@ -2,17 +2,6 @@ import { z } from 'zod';
 
 import type { Prisma } from '../client/prisma.ts';
 
-export const createSchema = z.object({
-  proj_no: z.string({ required_error: '项目编号是必填项' }).trim().max(16),
-  proj_name: z.string().trim().min(2, '项目名称至少2个汉字'),
-  data_level: z.enum(['A', 'B', 'C', 'D']),
-  address: z.string().trim().max(200).optional(),
-  scale_desc: z.string().trim().max(900).optional(),
-  proj_use: z.string().trim().max(20).optional(),
-  proj_type: z.string().trim().max(20).optional(),
-  total_area: z.number().min(0).optional(),
-});
-
 export const upsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目
   proj_name: z.string().trim().min(2, '项目名称至少2个汉字'),
@@ -43,6 +32,12 @@ export const upsertSchema = z.object({
 
   // 数据来源：历史业绩补录、业务办理或--
   data_from: z.string().trim().optional(),
+
+  // 结论：pass,pending,scrap
+  conclusion: z.string().trim().max(20).optional(),
+
+  // 备注
+  remark: z.string().trim().max(300).optional(),
 });
 
 const unitSchema = z.object({
@@ -97,7 +92,6 @@ export const companyUpsertSchema = z.object({
   companies: z.array(companySchema).min(1, { message: '项目参与单位及相关负责人不能为空' }),
 });
 
-export type ProjectCreate = z.infer<typeof createSchema>;
 export type ProjectUpsert = z.infer<typeof upsertSchema>;
 export type ProjectUnitUpsert = z.infer<typeof unitUpsertSchema>;
 export type ProjectCompanyUpsert = z.infer<typeof companyUpsertSchema>;
@@ -109,10 +103,11 @@ export const tinyListSelect: Prisma.ProjectSelect = {
   data_level: true,
   proj_type: true,
   total_area: true,
+  conclusion: true,
   proj_units: { select: { id: true } },
   updated_at: true,
 };
-export const listSelect: Prisma.ProjectSelect = {
+export const detailSelect: Prisma.ProjectSelect = {
   ...tinyListSelect,
   proj_use: true,
   region: true,
@@ -120,6 +115,7 @@ export const listSelect: Prisma.ProjectSelect = {
   scale_desc: true,
   source_id: true,
   data_from: true,
+  remark: true,
   manager: { select: { id: true, name: true, id_card: true } },
   contracts: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, data_from: true, company: { select: { id: true, name: true } } } },
   proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true } },
@@ -162,6 +158,7 @@ export const listSelect: Prisma.ProjectSelect = {
       af_no: true,
       cp_no: true,
       data_from: true,
+      project: { select: { manager_id: true } },
       companies: {
         select: {
           company: {
@@ -170,13 +167,7 @@ export const listSelect: Prisma.ProjectSelect = {
               name: true,
               role_type: true,
               social_credit_code: true,
-              managers: {
-                select: {
-                  manager: {
-                    select: { id: true, id_card: true, name: true },
-                  },
-                },
-              },
+              managers: { select: { manager: { select: { id: true, id_card: true, name: true } } } },
             },
           },
         },
@@ -207,11 +198,4 @@ export const listSelect: Prisma.ProjectSelect = {
       },
     },
   },
-};
-
-export const createSelect: Prisma.ProjectSelect = {
-  ...listSelect,
-  deleted: true,
-  updated_at: true,
-  manager: false,
 };

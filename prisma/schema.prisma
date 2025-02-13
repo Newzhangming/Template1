@@ -73,6 +73,9 @@ model Manager {
   lending_no String? // 注册编号/执业印章号：鲁1332013201432126
   source_id  String? // 四库一平台的ID
 
+  proj_count     Int @default(0) // 项目经理参与项目数(个人业绩)，可以通过prisma/seed.ts来统计
+  tech_kpi_count Int @default(0) // 项目经理业绩技术指标数
+
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
@@ -81,7 +84,7 @@ model Manager {
   winning_bidders WinningBidder[]
   companies       ManagersOnCompanies[] // 项目经理与公司多对多关系
 
-  experiences          ManagerExperience[] // 项目经理经历
+  experiences          ManagerExperience[] // 项目经理经历(注册轨迹)
   construction_permits ConstructionPermit[] // 项目施工许可
   mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
 
@@ -152,6 +155,8 @@ model Project {
   proj_use   String    @default("商住楼") // 项目用途：商住楼、居住建筑配套工程、工业建筑、排水、道路、居住建筑、工业建筑
   source_id  String? // 四库一平台的ID
   data_from  String? // 数据来源：历史业绩补录、业务办理或--
+  conclusion String? // 项目结论：完美pass、待补充资料pending、不可用scrap
+  remark     String? // 备注
 
   deleted    String   @default("no")
   created_at DateTime @default(now()) @db.Timestamptz

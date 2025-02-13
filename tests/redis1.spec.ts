@@ -14,4 +14,8 @@ describe('Redis', () => {
   it('should return 1', async () => {
     expect(await redis.del('dev_test')).toBe(1);
   });
+
+  it('set key and value', async () => {
+    expect(await redis.set('dev_test2', 'value', 'EX', 60)).toBe('OK');
+  });
 });

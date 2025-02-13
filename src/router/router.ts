@@ -56,7 +56,6 @@ app.patch('/v1/task', checkAccess, task.patch);
 // 项目工程
 app.get('/v1/project', checkAccess, checkToken, project.findFirst);
 app.get('/v1/project/tiny-list', checkAccess, checkToken, project.findTinyList);
-app.post('/v1/project', checkToken, project.create);
 // RPA 使用，不能使用 auth 验证
 app.post('/v1/project/upsert', checkAccess, project.upsert);
 // RPA 使用，不能使用 auth 验证
@@ -75,6 +74,7 @@ app.post('/v1/construction-permit/upsert', checkAccess, cpController.upsert);
 
 // 项目竣工验收备案
 app.post('/v1/acceptance-filing/upsert', checkAccess, afController.upsert);
+app.post('/v2/acceptance-filing/upsert', checkAccess, afController.upsertV2);
 
 // 项目业绩技术指标
 app.post('/v1/project-tech-kpi/upsert', checkAccess, projTechKpi.upsert);

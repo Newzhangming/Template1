@@ -75,7 +75,7 @@ export class TaskController {
         select = { proj_name: true, proj_no: true, proj_af_m: true, proj_contract_m: true, proj_permit_m: true, proj_wb_m: true };
       }
 
-      const prismaArgs: Prisma.TaskFindManyArgs = { take: 4, skip: 1, select, where, orderBy };
+      const prismaArgs: Prisma.TaskFindManyArgs = { take: 4, select, where, orderBy };
       const result = await prisma.task.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
@@ -226,9 +226,9 @@ export class TaskController {
       const prismaArgs: Prisma.TaskUpdateArgs = { select: listSelect, where, data: patchData };
       promises.push(prisma.task.update(prismaArgs));
       promises.push(
-        // 重置采集超过 30 分钟的任务
+        // 重置采集超过 10 分钟的任务
         prisma.task.updateMany({
-          where: { updated_at: { lt: new Date(Date.now() - 30 * 60 * 1000) }, status: '采集中' },
+          where: { updated_at: { lt: new Date(Date.now() - 10 * 60 * 1000) }, status: '采集中' },
           data: { status: '未开始', rpa_account: null, proj_base: 0, proj_contract: 0, proj_permit: 0, proj_wb: 0, proj_af: 0, proj_af_m: 0, proj_contract_m: 0, proj_permit_m: 0, proj_wb_m: 0 },
         }),
       );

@@ -5,6 +5,7 @@ import { md5WithSalt } from '../src/utils/crypto.ts';
 
 const prisma = new PrismaClient();
 
+// 初始化用户
 async function initUser() {
   const ids = [
     '2de5bf95-f8e5-40de-86fb-b083672ad869',
@@ -28,10 +29,26 @@ async function initUser() {
   }
 }
 
+// 统计每个经理的个人业绩数量，并将结果更新到manager表中的proj_count字段中。
+async function countMgrProjects() {
+  const managers = await prisma.manager.findMany({
+    select: { id: true, projects: { select: { id: true } } },
+    where: { proj_count: 0 }, // 如果要统计全部，就注释这个where条件即可
+  });
+  const promises = [];
+  for (const manager of managers) {
+    if (manager.projects.length > 0) {
+      promises.push(prisma.manager.update({ where: { id: manager.id }, data: { proj_count: manager.projects.length } }));
+    }
+  }
+  await Promise.all(promises);
+}
+
 async function main() {
   await Promise.all([
     // 用户
     initUser(),
+    countMgrProjects(),
   ]);
 }
 

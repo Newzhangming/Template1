@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
-import { type AcceptanceFilingUpsert, upsertSchema } from '../schema/acceptance-filing.ts';
+import { type AcceptanceFilingUpsert, type AcceptanceFilingUpsertV2, upsertSchema, upsertSchemaV2 } from '../schema/acceptance-filing.ts';
 import { toNullableDate } from '../utils/date.ts';
 import { getGender } from '../utils/strings.ts';
 
@@ -110,6 +110,140 @@ export class AcceptanceFilingController {
       promises.length = 0;
 
       return c.json({ msg: 'success', data: result.length }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
+      return c.json({ msg: e }, 500);
+    }
+  }
+
+  public async upsertV2(c: Context) {
+    try {
+      const body: AcceptanceFilingUpsertV2 = await c.req.json();
+      const { success, error, data } = upsertSchemaV2.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error }, 200);
+      }
+
+      let proj_id = undefined;
+      let baseTotalArea = 0;
+      const proj_name = data.proj_name;
+      const proj_no = data.proj_no;
+      const baseInput = { proj_name, proj_no, proj_type: data.proj_type || undefined, total_area: data.total_area || undefined };
+
+      if (proj_name && proj_name.length >= 2 && proj_no && proj_no.length > 2) {
+        const result = await prisma.project.upsert({
+          select: { id: true, total_area: true },
+          where: { proj_name },
+          create: baseInput,
+          update: baseInput,
+        });
+        proj_id = result.id;
+        baseTotalArea = result.total_area || 0;
+      }
+
+      // 项目竣工验收备案的总面积
+      let totalArea = 0;
+
+      for (const record of data.records) {
+        if (record) {
+          totalArea += record.actual_area || 0;
+
+          let company_id = undefined;
+          let manager_id = undefined;
+          if (record.company_name && record.social_credit_code) {
+            const company = await prisma.company.upsert({
+              create: { name: record.company_name, social_credit_code: record.social_credit_code },
+              update: { name: record.company_name, social_credit_code: record.social_credit_code },
+              where: { name: record.company_name },
+              select: { id: true },
+            });
+            company_id = company.id;
+          }
+
+          if (record.manager_name && record.id_card) {
+            const manager = await prisma.manager.upsert({
+              create: { name: record.manager_name, id_card: record.id_card, gender: getGender(record.id_card) },
+              update: { name: record.manager_name, id_card: record.id_card, gender: getGender(record.id_card) },
+              where: { name_id_card: { name: record.manager_name, id_card: record.id_card } },
+              select: { id: true },
+            });
+            manager_id = manager.id;
+            await prisma.project.update({ where: { id: proj_id }, data: { manager_id } });
+          }
+
+          const afData = {
+            data_level: record.data_level || undefined,
+            actual_area: record.actual_area || undefined,
+            actual_cost: record.actual_cost || undefined,
+            proj_start_date: toNullableDate(record.proj_start_date),
+            af_date: toNullableDate(record.af_date),
+            af_no: record.af_no,
+            cp_no: record.cp_no || undefined,
+            data_from: record.data_from || undefined,
+            proj_id,
+          };
+          const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = { select: { id: true }, where: { af_no: record.af_no }, create: afData, update: afData };
+          const resultAf = await prisma.acceptanceFiling.upsert(prismaArgs);
+
+          const promises = [];
+
+          if (company_id && resultAf.id) {
+            promises.push(
+              prisma.aFsOnCompanies.upsert({
+                select: { assigned_at: true },
+                where: { company_id_af_id: { company_id, af_id: resultAf.id } },
+                create: { company_id, af_id: resultAf.id },
+                update: { company_id, af_id: resultAf.id },
+              }),
+            );
+          }
+
+          if (company_id && manager_id) {
+            promises.push(
+              prisma.managersOnCompanies.upsert({
+                select: { assigned_at: true },
+                where: { manager_id_company_id: { manager_id, company_id } },
+                create: { manager_id, company_id },
+                update: { manager_id, company_id },
+              }),
+            );
+            promises.push(
+              prisma.managerExperience.upsert({
+                select: { id: true },
+                where: { company_id_manager_id: { company_id, manager_id } },
+                create: { manager_id, company_id, start_date: afData.proj_start_date, end_date: afData.af_date, desc: '' },
+                update: { manager_id, company_id, start_date: afData.proj_start_date, end_date: afData.af_date, desc: '' },
+              }),
+            );
+          }
+
+          if (proj_id && company_id) {
+            promises.push(
+              prisma.projBaseOnCompanies.upsert({
+                select: { assigned_at: true },
+                where: { company_id_proj_id: { company_id, proj_id } },
+                create: { company_id, proj_id },
+                update: { company_id, proj_id },
+              }),
+            );
+          }
+
+          if (promises.length) {
+            await Promise.all(promises);
+          }
+
+          company_id = undefined;
+          manager_id = undefined;
+          promises.length = 0;
+        }
+      }
+
+      // 如果项目基本信息里的总面积为0，则更新项目基本信息里的总面积
+      if (!baseTotalArea && totalArea > 0) {
+        await prisma.project.update({ where: { id: proj_id }, data: { total_area: totalArea } });
+      }
+
+      return c.json({ msg: 'success', data: baseInput }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 500);

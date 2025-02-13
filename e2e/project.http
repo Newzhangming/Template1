@@ -39,8 +39,21 @@ Access-Token: {{Access-Token}}
   "data_level": "A"
 }
 
+### 更新项目是否可用判定结论
+POST http://localhost:3005/v1/project/upsert
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "proj_no": "4303722104300013",
+  "proj_name": "湖南商学院北津学院一期项目10#栋",
+  "proj_type": "房屋建筑工程",
+  "data_level": "C",
+  "conclusion": "scrap"
+}
+
 ### 查询项目小部分字段列表
-GET http://localhost:3005/v1/project/tiny-list
+GET http://localhost:3005/v1/project/tiny-list?pageIndex=1&pageSize=20&data_level=B
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}

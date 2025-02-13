@@ -50,7 +50,7 @@ Access-Token: {{Access-Token}}
 
 
 ### 根据项目名称查询任务信息
-GET http://localhost:3005/v1/task?proj_name=龙飞·君悦府
+GET http://localhost:3005/v1/task?proj_name="锦绣和府”2#3#7#8#栋及一期地下室建设项目
 Accept: application/json
 Access-Token: {{Access-Token}}
 

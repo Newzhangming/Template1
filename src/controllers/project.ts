@@ -3,25 +3,14 @@ import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
 import redis from '../client/redis.ts';
-import {
-  companyUpsertSchema,
-  createSchema,
-  createSelect,
-  listSelect,
-  type ProjectCompanyUpsert,
-  type ProjectCreate,
-  type ProjectUnitUpsert,
-  type ProjectUpsert,
-  tinyListSelect,
-  unitUpsertSchema,
-  upsertSchema,
-} from '../schema/project.ts';
+import { companyUpsertSchema, detailSelect, type ProjectCompanyUpsert, type ProjectUnitUpsert, type ProjectUpsert, tinyListSelect, unitUpsertSchema, upsertSchema } from '../schema/project.ts';
+import { removeScanKeys } from '../utils/cache.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class ProjectController {
   // 管理后台列表使用
   async findTinyList(c: Context) {
-    const { proj_name, proj_no, data_level, pageIndex = 1, pageSize = 10 } = c.req.query();
+    const { proj_name, proj_no, data_level, conclusion, pageIndex = 1, pageSize = 10 } = c.req.query();
     try {
       const rdsKey = `project:${proj_name}-${proj_no}-${data_level}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
@@ -33,7 +22,11 @@ export class ProjectController {
       const where: Prisma.ProjectWhereInput = {};
       if (proj_name) where.proj_name = { contains: proj_name };
       if (proj_no) where.proj_no = { equals: proj_no };
-      if (data_level) where.data_level = data_level as Prisma.EnumDataLevelFilter;
+      const levels = ['A', 'B', 'C', 'D'];
+      if (levels.includes(data_level)) {
+        where.data_level = data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(data_level) + 1) } as Prisma.EnumDataLevelFilter);
+      }
+      if (conclusion) where.conclusion = conclusion;
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),
@@ -44,7 +37,7 @@ export class ProjectController {
       };
       const [result, total] = await Promise.all([prisma.project.findMany(prismaArgs), prisma.project.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
       }
 
       return c.json({ msg: 'success', total, data: result }, 200);
@@ -57,7 +50,8 @@ export class ProjectController {
   async findFirst(c: Context) {
     try {
       const { proj_name, proj_no, id } = c.req.query();
-      const rdsKey = `project:${proj_name}-${proj_no}-${id}`;
+      // 缓存key的顺序不能变动，要与upsert方法里保持一致
+      const rdsKey = `project_detail:${proj_no}-${proj_name}-${id}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const result = JSON.parse(cacheString);
@@ -69,29 +63,11 @@ export class ProjectController {
       if (proj_no) where.proj_no = proj_no;
       if (id) where.id = id;
 
-      const prismaArgs: Prisma.ProjectFindFirstArgs = { select: listSelect, where };
+      const prismaArgs: Prisma.ProjectFindFirstArgs = { select: detailSelect, where };
       const result = await prisma.project.findFirst(prismaArgs);
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!));
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 10);
       }
-      return c.json({ msg: 'success', data: result }, 200);
-    } catch (e: unknown) {
-      console.error(`Error: ${e}`);
-      return c.json({ msg: e }, 200);
-    }
-  }
-
-  public async create(c: Context) {
-    try {
-      const body: ProjectCreate = await c.req.json();
-      const { success, error, data } = createSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error }, 200);
-      }
-
-      const prismaArgs: Prisma.ProjectCreateArgs = { select: createSelect, data };
-      const result = await prisma.project.create(prismaArgs);
-
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
@@ -129,16 +105,16 @@ export class ProjectController {
       if (data.region) {
         update.region = data.region;
       }
-      if (data.scale_desc) {
-        update.scale_desc = data.scale_desc;
-      }
       if (data.data_level) {
         update.data_level = data.data_level;
       }
-      if (data.source_id) {
-        update.source_id = data.source_id;
-      }
-      const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
+      const extra = {
+        scale_desc: data.scale_desc || undefined,
+        source_id: data.source_id || undefined,
+        data_from: data.data_from && data.data_from !== '--' ? data.data_from : undefined,
+        conclusion: data.conclusion || undefined,
+        remark: data.remark || undefined,
+      };
 
       if (data.manager_name && data.manager_name !== '--') {
         const manager = await prisma.manager.findFirst({ where: { name: data.manager_name }, select: { id: true } });
@@ -152,10 +128,10 @@ export class ProjectController {
       const prismaArgs: Prisma.ProjectUpsertArgs = {
         select: { id: true, proj_name: true, proj_no: true },
         where: { proj_no: data.proj_no },
-        create: { ...data, data_from },
-        update: { ...update, data_from },
+        create: { ...data, ...extra },
+        update: { ...update, ...extra },
       };
-      const result = await prisma.project.upsert(prismaArgs);
+      const [result] = await Promise.all([prisma.project.upsert(prismaArgs), removeScanKeys(redis, `project_detail:${data.proj_no}`)]);
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
