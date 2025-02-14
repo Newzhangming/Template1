@@ -11,14 +11,21 @@ interface ResultItem {
   desc: string;
 }
 
+function formatCompanyName(text: string): string {
+  const regex = /现聘用企业：(.+?)(，|$)/;
+  const match = text.match(regex);
+  return match ? match[1].trim() : text;
+}
+
 export default function transformJson(originalData: OriginalItem[]): ResultItem[] {
   // 按公司名称分组
   const groupedData = originalData.reduce(
     (acc, curr) => {
-      if (!acc[curr.company_name]) {
-        acc[curr.company_name] = [];
+      const name = formatCompanyName(curr.company_name);
+      if (!acc[name]) {
+        acc[name] = [];
       }
-      acc[curr.company_name].push(curr);
+      acc[name].push(curr);
       return acc;
     },
     {} as { [key: string]: OriginalItem[] },
@@ -36,11 +43,6 @@ export default function transformJson(originalData: OriginalItem[]): ResultItem[
     // 组合描述信息
     const desc = items.map((item) => item.desc).join(';');
 
-    return {
-      company_name: company,
-      start_date: startDate,
-      end_date: endDate,
-      desc: desc,
-    };
+    return { company_name: company, start_date: startDate, end_date: endDate, desc: desc };
   });
 }

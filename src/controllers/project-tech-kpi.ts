@@ -11,7 +11,7 @@ export class ProjectTechKpiController {
       const body: ProjectTechKpiUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const input = {
@@ -28,6 +28,7 @@ export class ProjectTechKpiController {
         where: proj_name_no,
         create: { ...proj_name_no, total_area: data.total_area, proj_type: data.proj_type },
         update: { ...proj_name_no, total_area: data.total_area, proj_type: data.proj_type },
+        select: { id: true },
       });
       const company = await prisma.company.upsert({
         where: { name: data.company_name },

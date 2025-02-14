@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import transformJson from '../src/utils/transform-track.ts';
 
-const originalData = [
+const originalData1 = [
   {
     company_name: '宏益坤（山东）建筑工程有限公司',
     start_date: '2024-12-22',
@@ -75,7 +75,7 @@ const originalData = [
   },
 ];
 
-const resultData = [
+const resultData1 = [
   {
     company_name: '宏益坤（山东）建筑工程有限公司',
     start_date: '2024-12-22',
@@ -126,8 +126,50 @@ const resultData = [
   },
 ];
 
+const originalData2 = [
+  {
+    company_name: '晨辉建筑工程(集团)有限公司',
+    start_date: '2024-10-17',
+    desc: '2024-10-17 - 延续注册 - 建筑工程',
+  },
+  {
+    company_name: '晨辉建筑工程(集团)有限公司',
+    start_date: '2021-11-08',
+    desc: '2021-11-08 - 延续注册 - 建筑工程',
+  },
+  {
+    company_name: '原聘用企业：湘潭湘军建设有限公司，现聘用企业：晨辉建筑工程(集团)有限公司',
+    start_date: '2018-06-11',
+    desc: '2018-06-11 - 变更注册 - 已注册专业',
+  },
+  {
+    company_name: '湘潭湘军建设有限公司',
+    start_date: '2017-06-26',
+    desc: '2017-06-26 - 初始注册 - 建筑工程',
+  },
+];
+
+const resultData2 = [
+  {
+    company_name: '晨辉建筑工程(集团)有限公司',
+    start_date: '2018-06-11',
+    end_date: '2024-10-17',
+    desc: '2018-06-11 - 变更注册 - 已注册专业;2021-11-08 - 延续注册 - 建筑工程;2024-10-17 - 延续注册 - 建筑工程',
+  },
+  {
+    company_name: '湘潭湘军建设有限公司',
+    start_date: '2017-06-26',
+    end_date: '',
+    desc: '2017-06-26 - 初始注册 - 建筑工程',
+  },
+];
+
 describe('manager lending track tests', () => {
-  test('test originalData should be resultData', () => {
-    expect(transformJson(originalData)).toEqual(resultData);
+  test('test originalData1 should be resultData1', () => {
+    expect(transformJson(originalData1)).toEqual(resultData1);
+  });
+
+  test('test originalData2 should be resultData2', () => {
+    expect(transformJson(originalData2)).toEqual(resultData2);
   });
 });

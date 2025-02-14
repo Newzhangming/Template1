@@ -11,7 +11,7 @@ export class ConstructionPermitController {
       const body: ConstructionPermitUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const update: Partial<ConstructionPermitUpsert> = {};
@@ -32,6 +32,7 @@ export class ConstructionPermitController {
 
       if (proj_name && proj_name.length >= 2 && proj_no && proj_no.length > 2) {
         const project = await prisma.project.upsert({
+          select: { id: true },
           where: { proj_name, proj_no },
           create: { proj_name, proj_no, total_area, proj_type },
           update: { proj_name, proj_no, total_area, proj_type },
@@ -76,6 +77,10 @@ export class ConstructionPermitController {
         }
         const manager_id_company_id = { manager_id: manager_id!, company_id: company_id! };
         promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
+
+        if (proj_id && manager_id) {
+          promises.push(prisma.project.update({ where: { id: proj_id }, data: { manager_id } }));
+        }
       }
       const result = await Promise.all(promises);
 

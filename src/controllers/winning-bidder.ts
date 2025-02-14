@@ -11,7 +11,7 @@ export class WinningBidderController {
       const body: WinningBidderUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const update: Partial<WinningBidderUpsert> = {};
@@ -91,8 +91,9 @@ export class WinningBidderController {
         const desc = scale_desc && scale_desc.length > 10 ? scale_desc : undefined;
         const project = await prisma.project.upsert({
           where: { proj_name, proj_no },
-          create: { proj_name, proj_no, total_area, proj_type, scale_desc },
-          update: { proj_name, proj_no, total_area, proj_type, scale_desc: desc },
+          create: { proj_name, proj_no, total_area, proj_type, scale_desc, manager_id },
+          update: { proj_name, proj_no, total_area, proj_type, scale_desc: desc, manager_id },
+          select: { id: true },
         });
         proj_id = project.id;
       } else {

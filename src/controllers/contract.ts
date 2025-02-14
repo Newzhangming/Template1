@@ -9,7 +9,7 @@ export class ContractController {
       const body: ContractUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const update: Partial<ContractUpsert> = {};
@@ -52,6 +52,7 @@ export class ContractController {
           where: { proj_name, proj_no },
           create: { proj_name, proj_no, total_area, proj_type, scale_desc },
           update: { proj_name, proj_no, total_area, proj_type, scale_desc: desc },
+          select: { id: true },
         });
         proj_id = project.id;
       } else {
@@ -99,7 +100,7 @@ export class ContractController {
       const body: ContractUpsertV2 = await c.req.json();
       const { success, error, data } = upsertSchemaV2.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       let proj_id = '';

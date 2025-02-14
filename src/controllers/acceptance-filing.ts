@@ -12,7 +12,7 @@ export class AcceptanceFilingController {
       const body: AcceptanceFilingUpsert = await c.req.json();
       const { success, error, data } = upsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const proj_start_date = toNullableDate(data.proj_start_date);
@@ -121,7 +121,7 @@ export class AcceptanceFilingController {
       const body: AcceptanceFilingUpsertV2 = await c.req.json();
       const { success, error, data } = upsertSchemaV2.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       let proj_id = undefined;

@@ -134,7 +134,7 @@ export class TaskController {
       const body = c.req.query();
       const { success, data, error } = IdSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const first = await prisma.task.findFirst({ where: { id: data.id }, select: { id: true } });
@@ -199,7 +199,7 @@ export class TaskController {
       const body: TaskPatch = await c.req.json();
       const { success, data, error } = taskPatchSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const where: Prisma.TaskWhereUniqueInput = { proj_name: data.proj_name };

@@ -6,6 +6,7 @@ import redis from '../client/redis.ts';
 import { companyUpsertSchema, detailSelect, type ProjectCompanyUpsert, type ProjectUnitUpsert, type ProjectUpsert, tinyListSelect, unitUpsertSchema, upsertSchema } from '../schema/project.ts';
 import { removeScanKeys } from '../utils/cache.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
+import { getGender } from '../utils/strings.ts';
 
 export class ProjectController {
   // 管理后台列表使用
@@ -145,7 +146,7 @@ export class ProjectController {
       const body: ProjectUnitUpsert = await c.req.json();
       const { success, error, data } = unitUpsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
       const project = await prisma.project.findFirst({ where: { proj_no: data.proj_no }, select: { id: true } });
@@ -171,18 +172,16 @@ export class ProjectController {
       const body: ProjectCompanyUpsert = await c.req.json();
       const { success, error, data } = companyUpsertSchema.safeParse(body);
       if (!success) {
-        return c.json({ msg: error }, 200);
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const project = await prisma.project.findFirst({
-        where: { proj_no: data.proj_no },
-        select: { id: true },
-      });
+      const project = await prisma.project.findFirst({ where: { proj_no: data.proj_no }, select: { id: true } });
       if (!project) {
         return c.json({ msg: `无法根据项目编号:${data.proj_no}查询到项目信息` }, 200);
       }
 
       const companyPromises = [];
+      const managerPromises = [];
       for (const item of data.companies) {
         const companyData = { name: item.name, role_type: item.role_type, social_credit_code: item.social_credit_code };
         companyPromises.push(
@@ -193,21 +192,30 @@ export class ProjectController {
             update: companyData,
           }),
         );
+
+        if (item.manager_name && item.id_card && item.manager_name !== '--') {
+          const managerData = { name: item.manager_name, id_card: item.id_card, gender: getGender(item.id_card) };
+          managerPromises.push(
+            prisma.manager.upsert({
+              select: { id: true, name: true },
+              where: { name_id_card: { name: item.manager_name, id_card: item.id_card } },
+              create: managerData,
+              update: managerData,
+            }),
+          );
+        }
       }
       const companyResult = await Promise.all(companyPromises);
+      const managerResult = await Promise.all(managerPromises);
 
       const promises = [];
       for (const company of companyResult) {
-        const company_id = company.id;
-        const proj_id = project.id;
-        promises.push(
-          prisma.projBaseOnCompanies.upsert({
-            select: { assigned_at: true },
-            where: { company_id_proj_id: { company_id, proj_id } },
-            create: { company_id, proj_id },
-            update: { company_id, proj_id },
-          }),
-        );
+        const company_id_proj_id = { company_id: company.id, proj_id: project.id };
+        promises.push(prisma.projBaseOnCompanies.upsert({ select: { assigned_at: true }, where: { company_id_proj_id }, create: company_id_proj_id, update: company_id_proj_id }));
+      }
+
+      for (const manager of managerResult) {
+        promises.push(prisma.project.update({ where: { id: project.id }, data: { manager_id: manager.id } }));
       }
 
       const result = await Promise.all(promises);

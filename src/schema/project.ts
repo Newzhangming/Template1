@@ -77,9 +77,9 @@ const companySchema = z.object({
 
   social_credit_code: z.string({ required_error: '企业社会信用代码是必填项' }).trim().length(18, 'social_credit_code cannot be empty'),
 
-  manager_name: z.string().trim().min(2, '负责人姓名最少2个字'),
+  manager_name: z.string().trim().min(2, '负责人姓名最少2个字').optional(),
 
-  id_card: z.string({ required_error: '负责人身份证号码是必填项' }).trim().min(17, '负责人身份证号码长度不正确'),
+  id_card: z.string().trim().optional(),
 });
 export const companyUpsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目

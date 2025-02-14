@@ -87,9 +87,29 @@ model Manager {
   experiences          ManagerExperience[] // 项目经理经历(注册轨迹)
   construction_permits ConstructionPermit[] // 项目施工许可
   mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
+  certs                ManagerCert[] // 项目经理证书
 
   @@unique([name, id_card])
   @@map("manager")
+}
+
+model ManagerCert {
+  id String @id @default(uuid())
+
+  manager    Manager? @relation(fields: [manager_id], references: [id])
+  manager_id String?
+
+  cert_name   String? // 证书名称：一级注册建造师
+  cert_status String? // 证书状态：注销
+  cert_level  String? // 证书等级：B级
+  valid_date  DateTime? // 证书有效期
+
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@unique([manager_id, cert_name])
+  @@map("manager_cert")
 }
 
 // 项目经理经历
