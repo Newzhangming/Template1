@@ -5,7 +5,20 @@ import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
 import { IdSchema } from '../schema/common.ts';
-import { findFirstSchema, listSelect, type Manager, managerSchema, type ManagerUpsert, upsertSchema, upsertSelect } from '../schema/manager.ts';
+import {
+  findFirstSchema,
+  firstSelect,
+  listSelect,
+  type Manager,
+  managerSchema,
+  type ManagerUpsert,
+  type ManagerV2Patch,
+  type ManagerV2Upsert,
+  patchV2Schema,
+  upsertSchema,
+  upsertSelect,
+  upsertV2Schema,
+} from '../schema/manager.ts';
 import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 import { getGender } from '../utils/strings.ts';
@@ -21,11 +34,11 @@ export class ManagerController {
       }
 
       const rdsKey = `manager:id-${data.id || ''}`;
-      const cacheString = await redis.get(rdsKey);
-      if (cacheString) {
-        const result = JSON.parse(cacheString);
-        return c.json({ msg: 'success', data: result }, 200);
-      }
+      // const cacheString = await redis.get(rdsKey);
+      // if (cacheString) {
+      //   const result = JSON.parse(cacheString);
+      //   return c.json({ msg: 'success', data: result }, 200);
+      // }
 
       const where: Prisma.ManagerWhereInput = {};
       if (data.id) {
@@ -35,7 +48,7 @@ export class ManagerController {
         where.id_card = data.id_card;
       }
 
-      const prismaArgs: Prisma.ManagerFindFirstArgs = { select: upsertSelect, where };
+      const prismaArgs: Prisma.ManagerFindFirstArgs = { select: firstSelect, where };
 
       const result = await prisma.manager.findFirst(prismaArgs);
       if (result) {
@@ -98,7 +111,7 @@ export class ManagerController {
   public async findManyDeformity(c: Context) {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
-      const where: Prisma.ManagerWhereInput = { deleted: 'no', cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
+      const where: Prisma.ManagerWhereInput = { proj_count: { gt: 0 }, name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
       const select = { id: true, name: true, id_card: true };
       const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where };
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
@@ -192,6 +205,26 @@ export class ManagerController {
     }
   }
 
+  // 给从小程序采集的RPA使用
+  public async patchV2(c: Context) {
+    try {
+      const { id } = c.req.query();
+      const { error } = IdSchema.safeParse({ id });
+      if (error) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+      const body: ManagerV2Patch = await c.req.json();
+      const { data } = patchV2Schema.safeParse(body);
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.ManagerUncheckedUpdateInput;
+      console.log('manager patch data=====', patchData);
+      const result = await prisma.manager.update({ where: { id }, data: { id, ...patchData } });
+      return c.json({ msg: 'success', data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error getting managers: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
   public async update(c: Context) {
     try {
       const query = c.req.query();
@@ -254,7 +287,7 @@ export class ManagerController {
             const company_id = company.id;
             promises.push(
               prisma.managerExperience.upsert({
-                where: { company_id_manager_id: { company_id, manager_id } },
+                where: { company_id_manager_id_cert_id: { company_id, manager_id, cert_id: '' } },
                 update: { company_id, manager_id, desc: record.desc, start_date: toNullableDate(record.start_date), end_date: toNullableDate(record.end_date) },
                 create: { company_id, manager_id, desc: record.desc, start_date: toNullableDate(record.start_date), end_date: toNullableDate(record.end_date) },
               }),
@@ -271,6 +304,69 @@ export class ManagerController {
       }
 
       return c.json({ msg: 'success', data: experience.length || result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error create manager: ${e}`);
+      return c.json({ msg: e }, 200);
+    }
+  }
+
+  public async upsertV2(c: Context) {
+    try {
+      const body: ManagerV2Upsert = await c.req.json();
+      const { success, data, error } = upsertV2Schema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const name = data.name;
+      const id_card = data.id_card;
+      const lending_to = data.lending_to;
+      const certs = data.certs || [];
+
+      const manager = await prisma.manager.upsert({
+        where: { name_id_card: { name, id_card } },
+        update: { name, id_card, lending_to },
+        create: { name, id_card, lending_to },
+        select: { id: true },
+      });
+
+      for (const cert of certs) {
+        if (cert.cert_name) {
+          const company = await prisma.company.upsert({ where: { name: cert.company_name }, update: { name: cert.company_name }, create: { name: cert.company_name }, select: { id: true } });
+
+          const managerCertData = {
+            cert_name: cert.cert_name,
+            lending_no: cert.lending_no,
+            major: cert.major,
+            valid_date: toDate(cert.valid_date),
+            major_2: cert.major_2,
+            valid_date_2: toDate(cert.valid_date_2),
+            major_3: cert.major_3,
+            valid_date_3: toDate(cert.valid_date_3),
+            manager_id: manager.id,
+            company_id: company.id,
+          };
+
+          const mgrCertWhere = { manager_id_cert_name: { manager_id: manager.id, cert_name: cert.cert_name } };
+          const managerCert = await prisma.managerCert.upsert({ create: managerCertData, update: managerCertData, where: mgrCertWhere });
+
+          const newExperiences = transformJson(cert.experiences);
+          for (const experience of newExperiences) {
+            const expData = {
+              manager_id: manager.id,
+              company_id: company.id,
+              cert_id: managerCert.id,
+              start_date: toNullableDate(experience.start_date),
+              end_date: toNullableDate(experience.end_date),
+              desc: experience.desc,
+            };
+            const mgrWhere = { company_id_manager_id_cert_id: { company_id: company.id, manager_id: manager.id, cert_id: managerCert.id } };
+            await prisma.managerExperience.upsert({ create: expData, update: expData, where: mgrWhere });
+          }
+        }
+      }
+
+      return c.json({ msg: 'success', data: manager }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 200);

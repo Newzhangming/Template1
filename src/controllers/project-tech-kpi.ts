@@ -69,7 +69,7 @@ export class ProjectTechKpiController {
             update: { manager_id, company_id },
           }),
         );
-        promises.push(prisma.project.update({ where: { id: proj_id }, data: { manager_id } }));
+        promises.push(prisma.project.update({ where: { id: proj_id }, data: { manager_id, conclusion: 'pass' } }));
       }
 
       const [result] = await Promise.all(promises);

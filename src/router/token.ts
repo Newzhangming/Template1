@@ -9,7 +9,7 @@ export const checkToken = async (c: Context, next: Next) => {
     }
     const { payload } = decode(tokenToVerify);
     if (!payload) {
-      return c.json({ msg: 'token解码失败，请重新登录' }, 401);
+      return c.json({ msg: '解码失败，请重新登录' }, 401);
     }
 
     delete payload.exp;
@@ -17,6 +17,6 @@ export const checkToken = async (c: Context, next: Next) => {
 
     return await next();
   } catch {
-    return c.json({ msg: '鉴权码缺失' }, 401);
+    return c.json({ msg: '鉴权码解析失败' }, 401);
   }
 };

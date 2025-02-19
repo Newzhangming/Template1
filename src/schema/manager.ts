@@ -11,6 +11,37 @@ const recordSchema = z.object({
   desc: z.string({ required_error: '描述是必填项' }).trim().min(2, '描述最少是2个字'),
 });
 
+const certSchema = z.object({
+  // 证书名称：一级注册建造师
+  cert_name: z.string().trim().optional(),
+
+  company_name: z.string().trim().min(2, '公司名称最少是2个字'),
+
+  // 挂证信息：鲁1332013201432126
+  lending_no: z.string().trim().optional(),
+
+  // 专业：建筑工程
+  major: z.string().trim().optional(),
+
+  // 证书有效期
+  valid_date: z.string().trim().optional(),
+
+  // 专业2：建筑工程
+  major_2: z.string().trim().optional(),
+
+  // 证书有效期2
+  valid_date_2: z.string().trim().optional(),
+
+  // 专业3：建筑工程
+  major_3: z.string().trim().optional(),
+
+  // 证书有效期3
+  valid_date_3: z.string().trim().optional(),
+
+  // 项目经理证书注册轨迹
+  experiences: z.array(recordSchema),
+});
+
 export const upsertSchema = z.object({
   name: z.string({ required_error: '项目经理姓名是必填项' }).trim().min(2, '姓名最少是2个字'),
 
@@ -49,6 +80,25 @@ export const upsertSchema = z.object({
   source_id: z.string().trim().optional(),
 });
 
+export const upsertV2Schema = z.object({
+  name: z.string({ required_error: '项目经理姓名是必填项' }).trim().min(2, '姓名最少是2个字'),
+
+  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
+
+  // 挂证信息：宏益坤（山东）建筑工程有限公司
+  lending_to: z.string().trim().min(1, { message: 'lending_to cannot be empty' }),
+
+  certs: z.array(certSchema),
+});
+
+export const patchV2Schema = z.object({
+  name: z.string().trim().optional(),
+
+  id_card: z.string().trim().toUpperCase().optional(),
+
+  phone: z.string().trim().optional(),
+});
+
 export const managerSchema = z.object({
   name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
 
@@ -75,6 +125,8 @@ export const findFirstSchema = z
 
 export type Manager = z.infer<typeof managerSchema>;
 export type ManagerUpsert = z.infer<typeof upsertSchema>;
+export type ManagerV2Upsert = z.infer<typeof upsertV2Schema>;
+export type ManagerV2Patch = z.infer<typeof patchV2Schema>;
 
 export const listSelect: Prisma.ManagerSelect = {
   id: true,
@@ -102,6 +154,33 @@ export const upsertSelect: Prisma.ManagerSelect = {
   lending_to: true,
   source_id: true,
   projects: { select: { id: true, proj_no: true, proj_name: true, region: true, acceptance_filings: { select: { proj_start_date: true, af_date: true } } } },
+  experiences: { select: { start_date: true, end_date: true, desc: true, company_id: true, company: { select: { id: true, name: true } } } },
+  valid_date: true,
+  updated_at: true,
+};
+
+export const firstSelect: Prisma.ManagerSelect = {
+  id: true,
+  name: true,
+  gender: true,
+  id_card: true,
+  cert_name: true,
+  cert_status: true,
+  lending_no: true,
+  lending_to: true,
+  source_id: true,
+  projects: {
+    select: {
+      id: true,
+      proj_no: true,
+      proj_name: true,
+      region: true,
+      acceptance_filings: { select: { proj_start_date: true, af_date: true } },
+      scale_desc: true,
+      data_level: true,
+      proj_tech_kpis: { select: { id: true } },
+    },
+  },
   experiences: { select: { start_date: true, end_date: true, desc: true, company_id: true, company: { select: { id: true, name: true } } } },
   valid_date: true,
   updated_at: true,

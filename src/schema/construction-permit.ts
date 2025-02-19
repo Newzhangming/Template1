@@ -47,6 +47,12 @@ export const upsertSchema = z.object({
   // 数据来源：历史业绩补录、业务办理或--
   data_from: z.string().trim().optional(),
 
+  // 建设规模
+  scale_desc: z.string().trim().optional(),
+
+  // 跨度（米）
+  span: z.number().min(0).optional(),
+
   // 项目相关企业、人员
   records: z.array(recordSchema),
 });

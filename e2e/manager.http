@@ -43,18 +43,6 @@ Access-Token: {{Access-Token}}
   "cert_name": "一级注册建造师"
 }
 
-### 用body请求创建一条新项目经理
-POST http://localhost:3005/v1/tasks
-Content-Type: application/json
-Access-Token: {{Access-Token}}
-Authorization: {{Authorization}}
-
-{
-  "proj_name": ["兰州市第三十五中学南校区2","兰州市第三十五中学南校区2","兰州市第三十五中学南校区3","兰州市第三十五中学南校4"]
-}
-
-
-
 ### 更新项目经理信息
 PUT http://localhost:3005/v1/manager?id=5f00b548-fe11-4632-9fc7-7d8f3ba0b7e6
 Content-Type: application/json
@@ -70,7 +58,6 @@ Access-Token: {{Access-Token}}
 PATCH http://localhost:3005/v1/manager?id=00570319-26df-48f7-880c-08f64602e17e
 Content-Type: application/json
 Access-Token: {{Access-Token}}
-
 
 ### 更新项目经理信息
 POST http://localhost:3005/v1/manager/upsert
@@ -156,6 +143,55 @@ Access-Token: {{Access-Token}}
       "company_name": "浙江祥生建设工程有限公司",
       "start_date": "2014-01-03",
       "desc": "2014-01-03 - 初始注册 - 建筑工程"
+    }
+  ]
+}
+
+### 更新项目经理信息
+POST http://localhost:3005/v2/manager/upsert
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "name": "杨芳",
+  "id_card": "350420**********83",
+  "lending_to": "福建城建建设有限公司",
+  "certs": [
+    {
+      "cert_name": "二级注册建造师",
+      "company_name": "福建城建建设有限公司",
+      "lending_no": "闽2352006200813636",
+      "major": "建筑工程",
+      "valid_date": "2027年12月21日",
+      "major_2": "",
+      "valid_date_2": "",
+      "experiences": []
+    },
+    {
+      "cert_name": "一级注册建造师",
+      "company_name": "福建城建建设有限公司",
+      "lending_no": "闽1352005200803149",
+      "major": "建筑工程",
+      "valid_date": "2027年09月02日",
+      "major_2": "市政公用工程",
+      "valid_date_2": "2027年09月02日",
+      "experiences": [
+        {
+          "desc": "2022-09-26 - 重新注册 - 建筑工程",
+          "company_name": "福建城建建设有限公司",
+          "start_date": "2024-09-03"
+        },
+        {
+          "desc": "2021-09-17 - 延续注册 - 建筑工程,市政公用工程",
+          "company_name": "福建城建建设有限公司",
+          "start_date": "2021-09-17"
+        },
+        {
+          "desc": "2008-07-15 - 初始注册 - 建筑工程,市政公用工程",
+          "company_name": "福建城建建设有限公司",
+          "start_date": "2008-07-15"
+        }
+      ]
     }
   ]
 }

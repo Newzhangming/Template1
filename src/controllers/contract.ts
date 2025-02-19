@@ -32,7 +32,7 @@ export class ContractController {
       const total_area = data.total_area;
       const company_name = data.company_name;
       const social_credit_code = data.social_credit_code;
-      const scale_desc = data.scale_desc;
+      const scale_desc = data.scale_desc && data.scale_desc !== '--' ? data.scale_desc : undefined;
       const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
 
       delete data.proj_no;
@@ -79,8 +79,8 @@ export class ContractController {
       promises.push(
         prisma.contract1.upsert({
           where: { cont_no: data.cont_no },
-          create: { ...data, ...company_id_proj_id, sign_date, data_from },
-          update: { ...update, ...company_id_proj_id, sign_date, data_from },
+          create: { ...data, ...company_id_proj_id, sign_date, data_from, scale_desc },
+          update: { ...update, ...company_id_proj_id, sign_date, data_from, scale_desc },
           select: { id: true },
         }),
       );

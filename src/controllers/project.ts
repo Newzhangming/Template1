@@ -10,10 +10,10 @@ import { getGender } from '../utils/strings.ts';
 
 export class ProjectController {
   // 管理后台列表使用
-  async findTinyList(c: Context) {
-    const { proj_name, proj_no, data_level, conclusion, pageIndex = 1, pageSize = 10 } = c.req.query();
+  async findList(c: Context) {
+    const { proj_name, proj_no, proj_use, data_level, conclusion, pageIndex = 1, pageSize = 10 } = c.req.query();
     try {
-      const rdsKey = `project:${proj_name}-${proj_no}-${data_level}-${pageIndex}-${pageSize}`;
+      const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${conclusion}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -28,6 +28,7 @@ export class ProjectController {
         where.data_level = data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(data_level) + 1) } as Prisma.EnumDataLevelFilter);
       }
       if (conclusion) where.conclusion = conclusion;
+      if (proj_use) where.proj_use = { contains: proj_use };
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),
@@ -110,7 +111,7 @@ export class ProjectController {
         update.data_level = data.data_level;
       }
       const extra = {
-        scale_desc: data.scale_desc || undefined,
+        scale_desc: data.scale_desc && data.scale_desc !== '--' ? data.scale_desc : undefined,
         source_id: data.source_id || undefined,
         data_from: data.data_from && data.data_from !== '--' ? data.data_from : undefined,
         conclusion: data.conclusion || undefined,

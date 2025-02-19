@@ -75,7 +75,7 @@ const companySchema = z.object({
 
   name: z.string({ required_error: 'name is required' }).trim().min(2, 'name cannot be empty'),
 
-  social_credit_code: z.string({ required_error: '企业社会信用代码是必填项' }).trim().length(18, 'social_credit_code cannot be empty'),
+  social_credit_code: z.string().trim().min(9).max(18).optional(),
 
   manager_name: z.string().trim().min(2, '负责人姓名最少2个字').optional(),
 
@@ -102,6 +102,7 @@ export const tinyListSelect: Prisma.ProjectSelect = {
   proj_name: true,
   data_level: true,
   proj_type: true,
+  proj_use: true,
   total_area: true,
   conclusion: true,
   proj_units: { select: { id: true } },
@@ -109,7 +110,6 @@ export const tinyListSelect: Prisma.ProjectSelect = {
 };
 export const detailSelect: Prisma.ProjectSelect = {
   ...tinyListSelect,
-  proj_use: true,
   region: true,
   address: true,
   scale_desc: true,
@@ -118,7 +118,7 @@ export const detailSelect: Prisma.ProjectSelect = {
   remark: true,
   manager: { select: { id: true, name: true, id_card: true } },
   contracts: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, data_from: true, company: { select: { id: true, name: true } } } },
-  proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true } },
+  proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true, span: true } },
   companies: { select: { company: { select: { id: true, name: true, role_type: true, social_credit_code: true } } } },
   winning_bidder: {
     select: {
@@ -130,6 +130,7 @@ export const detailSelect: Prisma.ProjectSelect = {
       wb_no: true,
       wb_amount: true,
       wb_date: true,
+      scale_desc: true,
       manager: { select: { id: true, name: true, id_card: true, companies: true } },
     },
   },
@@ -142,6 +143,8 @@ export const detailSelect: Prisma.ProjectSelect = {
       cp_amount: true,
       cp_area: true,
       data_from: true,
+      scale_desc: true,
+      span: true,
       company: { select: { id: true, name: true } },
       manager: { select: { id: true, name: true, id_card: true } },
     },
@@ -158,6 +161,9 @@ export const detailSelect: Prisma.ProjectSelect = {
       af_no: true,
       cp_no: true,
       data_from: true,
+      scale_desc: true,
+      structure: true,
+      span: true,
       project: { select: { manager_id: true } },
       companies: {
         select: {

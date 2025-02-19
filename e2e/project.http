@@ -73,21 +73,24 @@ Access-Token: {{Access-Token}}
       "unit_name": "广西亿鼎安吉商业广场A座1#楼子单位工程",
       "unit_area": 20697.34,
       "unit_cost": 1651.57,
-      "height": 96.15
+      "height": 96.15,
+      "span": 0
     },
     {
       "unit_no": "4501302012150001-001",
       "unit_name": "广西亿鼎安吉商业广场A座2#楼子单位工程",
       "unit_area": 15043.53,
       "unit_cost": 1169.22,
-      "height": 96.15
+      "height": 96.15,
+      "span": 0
     },
     {
       "unit_no": "4501302012150001-006",
       "unit_name": "广西亿鼎安吉商业广场A座3#楼子单位工程",
       "unit_area": 15080.91,
       "unit_cost": 1235.16,
-      "height": 96.15
+      "height": 96.15,
+      "span": 0
     }
   ]
 }

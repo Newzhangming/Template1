@@ -1,3 +1,4 @@
+import Bun from 'bun';
 import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
@@ -131,18 +132,24 @@ export class TaskController {
 
   public async delete(c: Context) {
     try {
-      const body = c.req.query();
-      const { success, data, error } = IdSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      const { proj_name, proj_no, id } = c.req.query();
+      const where: Prisma.TaskWhereInput = {};
+      if (id) {
+        where.id = id;
+      } else if (proj_no) {
+        where.proj_no = proj_no;
+      } else if (proj_name) {
+        where.proj_name = proj_name;
+      } else {
+        return c.json({ msg: `参数错误` }, 400);
       }
 
-      const first = await prisma.task.findFirst({ where: { id: data.id }, select: { id: true } });
+      const first = await prisma.task.findFirst({ where, select: { id: true } });
       if (!first) {
-        return c.json({ msg: `任务ID「${data.id}」不存在` }, 200);
+        return c.json({ msg: `任务不存在` }, 200);
       }
 
-      const result = await prisma.task.update({ where: { id: data.id }, data: { deleted: 'yes' }, select: { id: true } });
+      const result = await prisma.task.delete({ where: { id: first.id }, select: { id: true } });
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);
@@ -225,10 +232,11 @@ export class TaskController {
       const promises = [];
       const prismaArgs: Prisma.TaskUpdateArgs = { select: listSelect, where, data: patchData };
       promises.push(prisma.task.update(prismaArgs));
+      // 重置采集超过某个分钟数就重置采集状态
+      const taskResetTime = Number(Bun.env.TASK_RESET_TIME || '30');
       promises.push(
-        // 重置采集超过 10 分钟的任务
         prisma.task.updateMany({
-          where: { updated_at: { lt: new Date(Date.now() - 10 * 60 * 1000) }, status: '采集中' },
+          where: { updated_at: { lt: new Date(Date.now() - taskResetTime * 60 * 1000) }, status: '采集中' },
           data: { status: '未开始', rpa_account: null, proj_base: 0, proj_contract: 0, proj_permit: 0, proj_wb: 0, proj_af: 0, proj_af_m: 0, proj_contract_m: 0, proj_permit_m: 0, proj_wb_m: 0 },
         }),
       );

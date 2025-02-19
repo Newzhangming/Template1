@@ -9,6 +9,8 @@ export const createSchema = z.object({
   proj_name: z.string().trim().min(2, '项目名称至少2个汉字'),
 
   proj_no: z.string().trim().optional(),
+
+  status: z.string().trim().optional(),
 });
 
 export const taskPatchSchema = z.object({

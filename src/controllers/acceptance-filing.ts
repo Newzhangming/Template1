@@ -17,6 +17,9 @@ export class AcceptanceFilingController {
 
       const proj_start_date = toNullableDate(data.proj_start_date);
       const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
+      const scale_desc = data.scale_desc && data.data_from !== '--' ? data.scale_desc : undefined;
+      const structure = data.structure && data.structure !== '--' ? data.structure : undefined;
+      const span = data.span || 0;
 
       let proj_id = undefined;
       let company_id = undefined;
@@ -74,8 +77,8 @@ export class AcceptanceFilingController {
         const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = {
           select: { id: true },
           where: { af_no: record.af_no },
-          create: { ...record, proj_start_date, proj_id, af_date, data_from },
-          update: { ...record, proj_start_date, proj_id, af_date, data_from },
+          create: { ...record, proj_start_date, proj_id, af_date, data_from, scale_desc, structure, span },
+          update: { ...record, proj_start_date, proj_id, af_date, data_from, scale_desc, structure, span },
         };
         promises.push(prisma.acceptanceFiling.upsert(prismaArgs));
       }
@@ -179,7 +182,10 @@ export class AcceptanceFilingController {
             af_date: toNullableDate(record.af_date),
             af_no: record.af_no,
             cp_no: record.cp_no || undefined,
-            data_from: record.data_from || undefined,
+            data_from: record.data_from && record.data_from !== '--' ? record.data_from : undefined,
+            scale_desc: record.scale_desc && record.scale_desc !== '--' ? record.scale_desc : undefined,
+            structure: record.structure || undefined,
+            span: record.span || undefined,
             proj_id,
           };
           const prismaArgs: Prisma.AcceptanceFilingUpsertArgs = { select: { id: true }, where: { af_no: record.af_no }, create: afData, update: afData };
@@ -210,7 +216,8 @@ export class AcceptanceFilingController {
             promises.push(
               prisma.managerExperience.upsert({
                 select: { id: true },
-                where: { company_id_manager_id: { company_id, manager_id } },
+                // where: { company_id_manager_id: { company_id, manager_id } },
+                where: { company_id_manager_id_cert_id: { company_id, manager_id, cert_id: '' } },
                 create: { manager_id, company_id, start_date: afData.proj_start_date, end_date: afData.af_date, desc: '' },
                 update: { manager_id, company_id, start_date: afData.proj_start_date, end_date: afData.af_date, desc: '' },
               }),

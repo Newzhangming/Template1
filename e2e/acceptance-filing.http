@@ -11,6 +11,9 @@ Access-Token: {{Access-Token}}
   "manager_name": "李登飞",
   "id_card": "412723**********14",
   "proj_start_date": "2018-11-03",
+  "scale_desc": "1338.27平方米",
+  "span": 0,
+  "structure": "",
   "records": [
     {
       "data_level": "A",
@@ -18,7 +21,37 @@ Access-Token: {{Access-Token}}
       "actual_area": 70090.43,
       "af_date": "2022-06-02",
       "af_no": "4101822210160001-JX-001",
-      "cp_no": "4101822210160001-SX-001"
+      "cp_no": "4101822210160001-SX-001",
+      "scale_desc": ""
     }
   ]
 }
+
+### 项目竣工验收备案 acceptance-filing 2
+POST http://localhost:3005/v1/acceptance-filing/upsert
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "proj_name": "中国民生银行世纪金源支行及私人银行装修改造工程",
+  "proj_no": "1101082407140001",
+  "company_name": "",
+  "social_credit_code": "",
+  "manager_name": "",
+  "id_card": "",
+  "proj_start_date": "2023-03-23",
+  "scale_desc": "1338.27平方米",
+  "span": 0,
+  "structure": "",
+  "records": [
+    {
+      "data_level": "A",
+      "actual_cost": 338.26,
+      "actual_area": 1338.27,
+      "af_date": "2023-06-16",
+      "af_no": "1101082407140001-JX-001",
+      "cp_no": "1101082407140001-SX-001"
+    }
+  ]
+}
+

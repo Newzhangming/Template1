@@ -20,6 +20,15 @@ const recordSchema = z.object({
 
   // 项目施工许可证编号
   cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim().optional(),
+
+  // // 项目实际竣工验收备建设规模
+  // scale_desc: z.string().trim().optional(),
+  //
+  // // 结构体系
+  // structure: z.string().trim().optional(),
+  //
+  // // 跨度（米）
+  // span: z.number().min(0).optional(),
 });
 
 export const upsertSchema = z.object({
@@ -53,6 +62,15 @@ export const upsertSchema = z.object({
   // 数据来源：历史业绩补录、业务办理或--
   data_from: z.string().trim().optional(),
 
+  // 项目实际竣工验收备案建设规模
+  scale_desc: z.string().trim().optional(),
+
+  // 结构体系
+  structure: z.string().trim().optional(),
+
+  // 跨度（米）
+  span: z.number().min(0).optional(),
+
   // 项目验收备案信息
   records: z.array(recordSchema),
 });
@@ -73,6 +91,15 @@ const recordSchemaV2 = z.object({
 
   // 项目竣工验收备案编号
   af_no: z.string({ required_error: '项目竣工验收备案编号不能为空' }).trim(),
+
+  // 项目实际竣工验收备案建设规模
+  scale_desc: z.string().trim().optional(),
+
+  // 结构体系
+  structure: z.string().trim().optional(),
+
+  // 跨度（米）
+  span: z.number().min(0).optional(),
 
   // 项目施工许可证编号
   cp_no: z.string({ required_error: '项目施工许可证编号不能为空' }).trim().optional(),

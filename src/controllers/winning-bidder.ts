@@ -38,7 +38,7 @@ export class WinningBidderController {
       const manager_name = data.manager_name;
       const manager_id_card = data.manager_id_card;
       const role_type = data.role_type;
-      const scale_desc = data.scale_desc;
+      const scale_desc = data.scale_desc && data.scale_desc !== '--' ? data.scale_desc : undefined;
       const data_from = data.data_from && data.data_from !== '--' ? data.data_from : undefined;
       let proj_id = undefined;
       let company_id = undefined;
@@ -103,8 +103,8 @@ export class WinningBidderController {
       const prismaArgs: Prisma.WinningBidderUpsertArgs = {
         select: { id: true, updated_at: true },
         where: { wb_no: data.wb_no },
-        create: { ...data, wb_date, company_id, proj_id, manager_id, data_from },
-        update: { ...update, wb_date, company_id, proj_id, manager_id, data_from },
+        create: { ...data, wb_date, company_id, proj_id, manager_id, data_from, scale_desc },
+        update: { ...update, wb_date, company_id, proj_id, manager_id, data_from, scale_desc },
       };
       promises.push(prisma.winningBidder.upsert(prismaArgs));
 

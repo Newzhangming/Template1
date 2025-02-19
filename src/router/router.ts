@@ -46,6 +46,7 @@ app.get('/v1/tasks', checkAccess, checkToken, task.findMany);
 app.post('/v1/task', checkAccess, checkToken, task.create);
 app.post('/v1/tasks', checkAccess, checkToken, task.createMany);
 app.put('/v1/task', checkAccess, checkToken, task.update);
+app.delete('/v1/task', checkAccess, checkToken, task.delete);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/task', checkAccess, task.findFirst);
 // RPA 使用，不能使用 auth 验证
@@ -55,7 +56,7 @@ app.patch('/v1/task', checkAccess, task.patch);
 
 // 项目工程
 app.get('/v1/project', checkAccess, checkToken, project.findFirst);
-app.get('/v1/project/tiny-list', checkAccess, checkToken, project.findTinyList);
+app.get('/v1/project/tiny-list', checkAccess, checkToken, project.findList);
 // RPA 使用，不能使用 auth 验证
 app.post('/v1/project/upsert', checkAccess, project.upsert);
 // RPA 使用，不能使用 auth 验证
@@ -87,10 +88,12 @@ app.delete('/v1/manager', checkAccess, checkToken, manager.delete);
 app.put('/v1/manager', checkAccess, checkToken, manager.update);
 // RPA 使用，不能使用 auth 验证
 app.post('/v1/manager/upsert', checkAccess, manager.upsert);
+app.post('/v2/manager/upsert', checkAccess, manager.upsertV2);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/manager/deformity', checkAccess, manager.findManyDeformity);
 // RPA 使用，不能使用 auth 验证
 app.patch('/v1/manager', checkAccess, manager.patch);
+app.patch('/v2/manager', checkAccess, manager.patchV2);
 // RPA 使用，不能使用 auth 验证
 // app.get('/v1/manager/no_id_cards', checkAccess, manager.findManyNoIdCards);
 

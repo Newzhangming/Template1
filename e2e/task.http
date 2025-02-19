@@ -1,3 +1,14 @@
+### 创建任务
+POST http://localhost:3005/v1/task
+Accept: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+{
+    "proj_name": "测试任务",
+    "status":"已采完"
+}
+
 ### 根据项目名称更新任务
 PATCH http://localhost:3005/v1/task
 Accept: application/json
@@ -72,4 +83,10 @@ Access-Token: {{Access-Token}}
 {
  "action":"reset"
 }
+
+### 删除任务
+DELETE http://localhost:3005/v1/task?id=bbda1572-c1a7-4bec-901f-c54aed0f7e80&proj_name=测试任务
+Accept: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
 

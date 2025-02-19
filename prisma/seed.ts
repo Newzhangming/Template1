@@ -44,11 +44,33 @@ async function countMgrProjects() {
   await Promise.all(promises);
 }
 
+// project tech kpi
+async function initProjectTechKpi() {
+  const techKpi = await prisma.projectTechKPI.findMany({
+    select: { proj_id: true, data_level: true },
+    where: { kpi_type: '施工' },
+  });
+  const promises = [];
+  for (const kpi of techKpi) {
+    if (kpi?.proj_id) {
+      let conclusion: string | undefined = undefined;
+      if (kpi.data_level === 'A' || kpi.data_level === 'B') {
+        conclusion = 'pass';
+      } else if (kpi.data_level === 'C') {
+        conclusion = 'pending';
+      }
+      promises.push(prisma.project.update({ where: { id: kpi.proj_id }, data: { id: kpi.proj_id, conclusion } }));
+    }
+  }
+  await Promise.all(promises);
+}
+
 async function main() {
   await Promise.all([
     // 用户
-    initUser(),
+    // initUser(),
     countMgrProjects(),
+    initProjectTechKpi(),
   ]);
 }
 

@@ -74,7 +74,7 @@ export const upsertSchema = z.object({
   // 项目编号(不能为空，但这里要 optional)
   proj_no: z.string().trim().optional(),
 
-  // 项目规模
+  // 项目建设规模
   scale_desc: z.string().trim().optional(),
 
   // 数据来源：历史业绩补录、业务办理或--
