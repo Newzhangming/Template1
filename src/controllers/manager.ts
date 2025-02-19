@@ -34,11 +34,11 @@ export class ManagerController {
       }
 
       const rdsKey = `manager:id-${data.id || ''}`;
-      // const cacheString = await redis.get(rdsKey);
-      // if (cacheString) {
-      //   const result = JSON.parse(cacheString);
-      //   return c.json({ msg: 'success', data: result }, 200);
-      // }
+      const cacheString = await redis.get(rdsKey);
+      if (cacheString) {
+        const result = JSON.parse(cacheString);
+        return c.json({ msg: 'success', data: result }, 200);
+      }
 
       const where: Prisma.ManagerWhereInput = {};
       if (data.id) {
@@ -52,13 +52,13 @@ export class ManagerController {
 
       const result = await prisma.manager.findFirst(prismaArgs);
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 4);
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 5);
       }
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting manager: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -92,18 +92,20 @@ export class ManagerController {
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
-  public async nameIds(c: Context) {
+  public async noCertNames(c: Context) {
     try {
-      const prismaArgs: Prisma.ManagerFindManyArgs = { select: { id: true, name: true, id_card: true } };
+      const { pageIndex = 1, pageSize = 10 } = c.req.query();
+      const where: Prisma.ManagerWhereInput = { cert_name: { equals: null }, id_card: { not: { equals: '--' } }, cert_status: { equals: null } };
+      const prismaArgs: Prisma.ManagerFindManyArgs = { select: { id: true, name: true, id_card: true }, where, skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize) };
       const result = await prisma.manager.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -112,33 +114,14 @@ export class ManagerController {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       const where: Prisma.ManagerWhereInput = { proj_count: { gt: 0 }, name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
-      const select = { id: true, name: true, id_card: true };
-      const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where };
+      const select = { id: true, name: true, id_card: true, updated_at: true };
+      const orderBy: Prisma.ManagerOrderByWithRelationInput[] = [{ updated_at: 'asc' }];
+      const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy };
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 200);
-    }
-  }
-
-  public async findManyNoIdCards(c: Context) {
-    try {
-      const { pageIndex = 1, pageSize = 10 } = c.req.query();
-      const where: Prisma.ManagerWhereInput = { deleted: 'no', id_card: { equals: '--' } };
-      const select: Prisma.ManagerSelect = {
-        id: true,
-        name: true,
-        id_card: true,
-        winning_bidders: { select: { id: true, project: { select: { id: true, proj_no: true, proj_name: true } } } },
-        projects: { select: { proj_name: true } },
-      };
-      const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where };
-      const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
-      return c.json({ total, data: result, msg: 'success' }, 200);
-    } catch (e: unknown) {
-      console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -160,7 +143,7 @@ export class ManagerController {
       return c.json({ msg: 'success', data: result }, 201);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -172,16 +155,29 @@ export class ManagerController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
+      const project = await prisma.project.findFirst({ select: { id: true }, where: { manager_id: data.id } });
+      if (project) {
+        return c.json({ msg: '该项目经理已关联项目，无法删除' }, 400);
+      }
+
       const result = await prisma.manager.delete({ where: { id: data.id } });
       if (result) {
-        const rdsKey = `manager:id-${result.id || ''}`;
+        const rdsKey = `manager:id-${data.id || ''}`;
         await redis.del(rdsKey);
       }
+
+      await Promise.all([
+        prisma.manager.delete({ where: { id: data.id } }),
+        prisma.managersOnCompanies.deleteMany({ where: { manager_id: data.id } }),
+        prisma.managerExperience.deleteMany({ where: { manager_id: data.id } }),
+        prisma.managerTechKPI.deleteMany({ where: { manager_id: data.id } }),
+        prisma.managerCert.deleteMany({ where: { manager_id: data.id } }),
+      ]);
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -201,7 +197,7 @@ export class ManagerController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -215,13 +211,17 @@ export class ManagerController {
       }
       const body: ManagerV2Patch = await c.req.json();
       const { data } = patchV2Schema.safeParse(body);
-      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.ManagerUncheckedUpdateInput;
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.ManagerUncheckedUpdateInput;
       console.log('manager patch data=====', patchData);
-      const result = await prisma.manager.update({ where: { id }, data: { id, ...patchData } });
+      const result = await prisma.manager.update({ where: { id }, data: patchData });
+      if (result) {
+        const rdsKey = `manager:id-${id || ''}`;
+        await redis.del(rdsKey);
+      }
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -244,13 +244,13 @@ export class ManagerController {
       const result = await prisma.manager.update({ select: upsertSelect, where: { id: query.id }, data: inputData });
       if (result) {
         const rdsKey = `manager:id-${result.id || ''}`;
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+        await redis.del(rdsKey);
       }
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -300,13 +300,13 @@ export class ManagerController {
 
       if (result) {
         const rdsKey = `manager:id-${result.id || ''}`;
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
+        await redis.del(rdsKey);
       }
 
       return c.json({ msg: 'success', data: experience.length || result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -366,10 +366,15 @@ export class ManagerController {
         }
       }
 
+      if (manager) {
+        const rdsKey = `manager:id-${manager.id || ''}`;
+        await redis.del(rdsKey);
+      }
+
       return c.json({ msg: 'success', data: manager }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 }

@@ -97,6 +97,10 @@ export const patchV2Schema = z.object({
   id_card: z.string().trim().toUpperCase().optional(),
 
   phone: z.string().trim().optional(),
+
+  cert_name: z.string().trim().optional(),
+
+  lending_no: z.string().trim().optional(),
 });
 
 export const managerSchema = z.object({

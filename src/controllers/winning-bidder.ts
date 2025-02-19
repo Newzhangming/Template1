@@ -120,7 +120,7 @@ export class WinningBidderController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 }

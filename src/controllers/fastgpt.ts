@@ -40,7 +40,7 @@ export class FastGPTController {
       );
     } catch (e: unknown) {
       console.error(`fastgpt entrance: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 }

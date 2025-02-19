@@ -43,7 +43,7 @@ export class CompanyController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting company: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -76,7 +76,7 @@ export class CompanyController {
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting companies: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -85,7 +85,7 @@ export class CompanyController {
       return c.json({ msg: 'success', data: {} }, 201);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -101,7 +101,7 @@ export class CompanyController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -127,7 +127,7 @@ export class CompanyController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create company: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -181,7 +181,7 @@ export class CompanyController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 }

@@ -27,7 +27,7 @@ export class TaskController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error getting task: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -59,7 +59,7 @@ export class TaskController {
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting tasks: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -81,7 +81,7 @@ export class TaskController {
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting tasks: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -102,7 +102,7 @@ export class TaskController {
       return c.json({ msg: 'success', data: result }, 201);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -126,7 +126,7 @@ export class TaskController {
       return c.json({ msg: 'success', data: result.length }, 201);
     } catch (e: unknown) {
       console.error(`Error createMany task: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -153,7 +153,7 @@ export class TaskController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -197,7 +197,7 @@ export class TaskController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 
@@ -254,7 +254,7 @@ export class TaskController {
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
       console.error(`Error create task: ${e}`);
-      return c.json({ msg: e }, 200);
+      return c.json({ msg: e }, 500);
     }
   }
 }
