@@ -6,12 +6,12 @@ export const formatToDay = (date: Date | string, divider?: string) => dayjs(date
 export const formatToSec = (date: Date | string, divider?: string) => dayjs(date).format(`YYYY${divider ?? '-'}MM${divider ?? '-'}DD HH:mm:ss`);
 
 export const toDate = (input: string | undefined | null) => {
-  if (!input) return null;
+  if (!input || input === '--') return null;
   const dateString = input.replace('年', '-').replace('月', '-').replace('日', '');
   return dayjs(dateString).toDate();
 };
 
-export const toNullableDate = (input: string | undefined | null) => (input ? new Date(input) : null);
+export const toNullableDate = (input: string | undefined | null) => (input && input !== '--' ? new Date(input) : null);
 
 export const daysSeconds = (num: number) => num * 24 * 60 * 60;
 export const daysMilliSeconds = (num: number) => daysSeconds(num * 1000);

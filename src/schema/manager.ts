@@ -100,7 +100,11 @@ export const patchV2Schema = z.object({
 
   cert_name: z.string().trim().optional(),
 
+  cert_status: z.string().trim().optional(),
+
   lending_no: z.string().trim().optional(),
+
+  deleted: z.string().trim().optional(),
 });
 
 export const managerSchema = z.object({

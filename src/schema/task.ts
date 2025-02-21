@@ -46,6 +46,14 @@ export const taskPatchSchema = z.object({
 export const updateSchema = z.object({
   // 注意：还要在 controller 里改
   action: z.enum(['up', 'down', 'reset']).optional(),
+
+  proj_name: z.string().trim().optional(),
+
+  proj_no: z.string().trim().optional(),
+
+  sort: z.number().min(-100).max(3000).optional(),
+
+  status: z.enum(['未开始', '采集中', '已采完']).optional(),
 });
 
 export type TaskCreate = z.infer<typeof createSchema>;

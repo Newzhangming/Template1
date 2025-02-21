@@ -108,8 +108,10 @@ export class WinningBidderController {
       };
       promises.push(prisma.winningBidder.upsert(prismaArgs));
 
-      const manager_id_company_id = { manager_id: manager_id!, company_id: company_id! };
-      promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
+      if (manager_id) {
+        const manager_id_company_id = { manager_id, company_id: company_id! };
+        promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
+      }
 
       if (company_id && proj_id) {
         const company_id_proj_id = { company_id: company_id!, proj_id: proj_id! };

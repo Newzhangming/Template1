@@ -65,12 +65,56 @@ async function initProjectTechKpi() {
   await Promise.all(promises);
 }
 
+async function duplicateManager() {
+  const one = await prisma.manager.findMany({ select: { id: true, name: true }, where: { id_card: { equals: '--' } } });
+
+  const records = [];
+  for (const item of one) {
+    const count = await prisma.manager.count({ where: { name: item.name } });
+    if (count > 1) {
+      records.push({ id: item.id, name: item.name, count });
+    }
+  }
+  console.log({ total: records.length, data: records });
+}
+
+// 如何某个项目由二级建造师负责，就把该项目标记为报废
+async function setScrapProject() {
+  const projects = await prisma.project.findMany({
+    select: { id: true, manager_id: true },
+    where: { manager_id: { not: null }, conclusion: null },
+  });
+  const mgrIds = projects.map((item) => item.manager_id!);
+  console.log('mgrIds count:', mgrIds.length);
+  const uniqueManagerIds = [...new Set(mgrIds)];
+  console.log('uniqueManagerIds count:', uniqueManagerIds.length);
+  const managerIds = await prisma.manager.findMany({
+    select: { id: true },
+    where: {
+      id: { in: uniqueManagerIds },
+      cert_name: '二级注册建造师',
+    },
+  });
+  console.log('managerIds count:', managerIds.length);
+  const promises = [];
+  for (const project of projects) {
+    const manager = managerIds.find((item) => item.id === project.manager_id);
+    if (manager) {
+      promises.push(prisma.project.update({ where: { id: project.id, manager_id: manager.id }, data: { conclusion: 'scrap', remark: '项目由二级建造师负责，标记为不可用' } }));
+    }
+  }
+  console.log('project matched count:', promises.length);
+  await Promise.all(promises);
+}
+
 async function main() {
   await Promise.all([
     // 用户
-    // initUser(),
-    countMgrProjects(),
-    initProjectTechKpi(),
+    initUser(),
+    // countMgrProjects(),
+    // initProjectTechKpi(),
+    // duplicateManager(),
+    // setScrapProject(),
   ]);
 }
 

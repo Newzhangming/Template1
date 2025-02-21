@@ -100,9 +100,9 @@ export class ManagerController {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       const where: Prisma.ManagerWhereInput = { cert_name: { equals: null }, id_card: { not: { equals: '--' } }, cert_status: { equals: null } };
-      const prismaArgs: Prisma.ManagerFindManyArgs = { select: { id: true, name: true, id_card: true }, where, skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize) };
-      const result = await prisma.manager.findMany(prismaArgs);
-      return c.json({ data: result, msg: 'success' }, 200);
+      const prismaArgs: Prisma.ManagerFindManyArgs = { select: { id: true, name: true, id_card: true, cert_name: true }, where, skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize) };
+      const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
+      return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting managers: ${e}`);
       return c.json({ msg: e }, 500);
@@ -212,7 +212,7 @@ export class ManagerController {
       const body: ManagerV2Patch = await c.req.json();
       const { data } = patchV2Schema.safeParse(body);
       const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.ManagerUncheckedUpdateInput;
-      console.log('manager patch data=====', patchData);
+      // console.log('manager patch data=====', patchData);
       const result = await prisma.manager.update({ where: { id }, data: patchData });
       if (result) {
         const rdsKey = `manager:id-${id || ''}`;
