@@ -18,7 +18,7 @@ export const upsertSchema = z.object({
   // 总面积：10000
   total_area: z.number().min(0).optional(),
   // 建设规模：框剪结构，1号楼、2号楼、3号楼地上30层，4号楼地上24层，其中商业裙楼地上3层，地下室地下2层。总建筑面积143473.53平方米，其中地上建筑（不包括商业裙楼）建筑面积88559.97平方米，商业裙楼建筑面积22300.28平方米，地下室建筑面积32613.28平方米。
-  scale_desc: z.string().trim().max(274).optional(),
+  scale_desc: z.string().trim().max(574).optional(),
   // 具体地点: 荥阳市棋源路与演武路交叉口东北侧
   address: z.string({ message: '具体地点长度不能200字符' }).trim().max(200).optional(),
   // 项目经理ID: xxx

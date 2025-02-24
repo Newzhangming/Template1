@@ -15,3 +15,6 @@ helm-charts
 coverage*
 eslint*
 tsconfig.json
+*.tar
+*.sql
+*.sh

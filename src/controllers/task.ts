@@ -65,7 +65,7 @@ export class TaskController {
 
   public async findManyStatus(c: Context) {
     try {
-      const { action } = c.req.query();
+      const { action, pageIndex = 1, pageSize = 4 } = c.req.query();
       let where: Prisma.TaskWhereInput = { deleted: 'no', status: '未开始', rpa_account: null };
       let orderBy: Prisma.TaskOrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
       let select: Prisma.TaskSelect = { proj_name: true, proj_no: true, status: true };
@@ -76,7 +76,7 @@ export class TaskController {
         select = { proj_name: true, proj_no: true, proj_af_m: true, proj_contract_m: true, proj_permit_m: true, proj_wb_m: true, rpa_account: true };
       }
 
-      const prismaArgs: Prisma.TaskFindManyArgs = { take: 4, select, where, orderBy };
+      const prismaArgs: Prisma.TaskFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy };
       const result = await prisma.task.findMany(prismaArgs);
       return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {

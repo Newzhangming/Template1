@@ -5,7 +5,7 @@ import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
 import { IdSchema } from '../schema/common.ts';
-import { type CompanyUpdate, type CompanyUpsert, findFirstSchema, listSelect, updateSchema, upsertSchema, upsertSelect } from '../schema/company.ts';
+import { type CompanyUpdate, type CompanyUpsert, detailSelect, findFirstSchema, listSelect, updateSchema, upsertSchema } from '../schema/company.ts';
 import { toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
@@ -34,7 +34,7 @@ export class CompanyController {
       } else if (social_credit_code) {
         where.social_credit_code = social_credit_code;
       }
-      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: upsertSelect, where };
+      const prismaArgs: Prisma.CompanyFindFirstArgs = { select: detailSelect, where };
       const result = await prisma.company.findFirst(prismaArgs);
       if (result) {
         await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
@@ -60,19 +60,30 @@ export class CompanyController {
       const where: Prisma.CompanyWhereInput = { deleted: 'no' };
       if (name) where.name = { contains: name };
       if (social_credit_code) where.social_credit_code = social_credit_code;
-
-      const prismaArgs: Prisma.CompanyFindManyArgs = {
-        skip: getSkip(pageIndex, getTake(pageSize)),
-        take: getTake(pageSize),
-        select: listSelect,
-        where,
-        orderBy: { updated_at: 'desc' },
-      };
+      const orderBy: Prisma.CompanyOrderByWithRelationInput = { updated_at: 'desc' };
+      const prismaArgs: Prisma.CompanyFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select: listSelect, where, orderBy };
 
       const [result, total] = await Promise.all([prisma.company.findMany(prismaArgs), prisma.company.count({ where })]);
       if (result && total) {
         await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
       }
+      return c.json({ total, data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
+      console.error(`Error getting companies: ${e}`);
+      return c.json({ msg: e }, 500);
+    }
+  }
+
+  public async findManyNames(c: Context) {
+    try {
+      const { pageIndex = 1, pageSize = 10 } = c.req.query();
+      // certificates: { none: {} }  能查出 certificates 为空的记录
+      const where: Prisma.CompanyWhereInput = { deleted: 'no', role_type: { startsWith: '施工' }, certificates: { none: {} } };
+      const orderBy: Prisma.CompanyOrderByWithRelationInput = { updated_at: 'desc' };
+      const select: Prisma.CompanySelect = { id: true, name: true, social_credit_code: true };
+      const prismaArgs: Prisma.CompanyFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy };
+
+      const [result, total] = await Promise.all([prisma.company.findMany(prismaArgs), prisma.company.count({ where })]);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting companies: ${e}`);
@@ -119,7 +130,7 @@ export class CompanyController {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
 
-      const result = await prisma.company.update({ select: upsertSelect, where: { id: query.id }, data });
+      const result = await prisma.company.update({ select: { id: true }, where: { id: query.id }, data });
       if (result) {
         const rdsKey = `company:id-${result.id || ''}`;
         await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
@@ -140,20 +151,15 @@ export class CompanyController {
       }
 
       const update: Partial<CompanyUpsert> = {};
-      if (data.name) {
-        update.name = data.name;
-      }
-      if (data.social_credit_code) {
-        update.social_credit_code = data.social_credit_code;
-      }
-      if (data.role_type) {
-        update.role_type = data.role_type;
-      }
+      update.name = data.name && data.name !== '--' ? data.name : undefined;
+      update.social_credit_code = data.social_credit_code && data.social_credit_code !== '--' ? data.social_credit_code : undefined;
+      update.role_type = data.role_type && data.role_type !== '--' ? data.role_type : undefined;
+      update.source_id = data.source_id || undefined;
 
       const records = data.records;
       delete data.records;
 
-      const prismaArgs: Prisma.CompanyUpsertArgs = { select: upsertSelect, where: { name: data.name }, create: data, update };
+      const prismaArgs: Prisma.CompanyUpsertArgs = { select: { id: true }, where: { name: data.name }, create: data, update };
       const result = await prisma.company.upsert(prismaArgs);
 
       const company_id = result.id;
@@ -171,11 +177,6 @@ export class CompanyController {
           );
         }
         await Promise.all(promises);
-      }
-
-      if (result) {
-        const rdsKey = `company:id-${result.id || ''}`;
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
       }
 
       return c.json({ msg: 'success', data: result }, 200);

@@ -14,7 +14,7 @@ import { TaskController } from '../controllers/task.ts';
 import { UserController } from '../controllers/user.ts';
 import { WinningBidderController } from '../controllers/winning-bidder.ts';
 import { checkAccess } from './access.ts';
-import { payloadLogger } from './logger.ts';
+import { counterLogger, payloadLogger } from './logger.ts';
 import { checkToken } from './token.ts';
 
 const app = new Hono();
@@ -35,6 +35,7 @@ const wbController = new WinningBidderController();
 
 // 根据 .env 里的配置的 method 与 path 进行匹配，并打印请求体
 app.use('*', payloadLogger);
+app.use('*', counterLogger);
 
 // 用户登录
 app.post('/v1/user/login', checkAccess, user.login);
@@ -99,6 +100,8 @@ app.get('/v1/manager/no_cert_names', checkAccess, manager.noCertNames);
 
 // 施工单位
 app.get('/v1/companies', checkAccess, checkToken, company.findMany);
+// RPA 使用，不能使用 auth 验证
+app.get('/v1/company-names', checkAccess, company.findManyNames);
 app.get('/v1/company', checkAccess, checkToken, company.findFirst);
 app.post('/v1/company', checkAccess, checkToken, company.create);
 app.delete('/v1/company', checkAccess, checkToken, company.delete);

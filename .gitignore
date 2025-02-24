@@ -1,5 +1,8 @@
 # Based on https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore
-
+*.tar
+docker-transfer.sh
+oneKeyBackup.sh
+*.sql
 # Logs
 e2e/http-client.env.json
 logs

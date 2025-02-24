@@ -42,6 +42,9 @@ export const upsertSchema = z.object({
   // 企业角色
   role_type: z.string({ required_error: '企业角色(role_type)是必填项' }).trim().optional(),
 
+  // 四库一平台的ID：002105291254754454
+  source_id: z.string().trim().optional(),
+
   records: z.array(recordSchema).optional(),
 });
 
@@ -93,11 +96,12 @@ export const listSelect: Prisma.CompanySelect = {
   },
 };
 
-export const upsertSelect: Prisma.CompanySelect = {
+export const detailSelect: Prisma.CompanySelect = {
   id: true,
   name: true,
   role_type: true,
   social_credit_code: true,
+  source_id: true,
   cert_name: true,
   cert_type: true,
   cert_date: true,

@@ -64,8 +64,8 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const { name, id_card, proj_count, pageIndex = 1, pageSize = 10 } = c.req.query();
-      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${pageIndex}-${pageSize}`;
+      const { name, id_card, proj_count, cert_name, pageIndex = 1, pageSize = 10 } = c.req.query();
+      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${cert_name}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -76,14 +76,10 @@ export class ManagerController {
       if (name) where.name = { contains: name };
       if (id_card) where.id_card = id_card;
       if (proj_count) where.proj_count = { gte: Number(proj_count) || 1 };
+      if (cert_name) where.cert_name = { contains: cert_name };
 
-      const prismaArgs: Prisma.ManagerFindManyArgs = {
-        skip: getSkip(pageIndex, getTake(pageSize)),
-        take: getTake(pageSize),
-        select: listSelect,
-        where,
-        orderBy: { updated_at: 'desc' },
-      };
+      const orderBy: Prisma.ManagerOrderByWithRelationInput = { updated_at: 'desc' };
+      const prismaArgs: Prisma.ManagerFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select: listSelect, where, orderBy };
 
       const [result, total] = await Promise.all([prisma.manager.findMany(prismaArgs), prisma.manager.count({ where })]);
       if (result && total) {

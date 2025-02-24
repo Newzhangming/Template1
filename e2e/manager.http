@@ -8,11 +8,6 @@ GET http://localhost:3005/v1/manager/no_cert_names?pageIndex=1&pageSize=10
 Accept: application/json
 Access-Token: {{Access-Token}}
 
-### 获取没有身份证号的项目经理
-GET http://localhost:3005/v1/manager/no_id_cards
-Accept: application/json
-Access-Token: {{Access-Token}}
-
 ### GET request with a header
 GET http://localhost:3005/v1/managers
 Accept: application/json

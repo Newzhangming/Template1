@@ -75,7 +75,7 @@ async function duplicateManager() {
       records.push({ id: item.id, name: item.name, count });
     }
   }
-  console.log({ total: records.length, data: records });
+  // console.log({ total: records.length, data: records });
 }
 
 // 如何某个项目由二级建造师负责，就把该项目标记为报废
@@ -113,7 +113,6 @@ async function main() {
     initUser(),
     // countMgrProjects(),
     // initProjectTechKpi(),
-    // duplicateManager(),
     // setScrapProject(),
   ]);
 }
