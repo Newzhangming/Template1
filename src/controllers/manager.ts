@@ -221,6 +221,101 @@ export class ManagerController {
     }
   }
 
+  // 以旧经理换新经理
+  public async replace(c: Context) {
+    try {
+      const { old_id, new_id } = await c.req.json();
+      const projects = await prisma.project.findMany({ select: { id: true, manager_id: true }, where: { manager_id: old_id } });
+      const promises = [];
+      if (Array.isArray(projects)) {
+        for (const project of projects) {
+          promises.push(prisma.project.update({ where: { id: project.id }, data: { manager_id: new_id } }));
+        }
+      }
+
+      const winning_bidders = await prisma.winningBidder.findMany({ select: { id: true, manager_id: true }, where: { manager_id: old_id } });
+      if (Array.isArray(winning_bidders)) {
+        for (const item of winning_bidders) {
+          promises.push(prisma.winningBidder.update({ select: { id: true }, where: { id: item.id }, data: { manager_id: new_id } }));
+        }
+      }
+
+      const managers_on_companies = await prisma.managersOnCompanies.findMany({ select: { company_id: true, manager_id: true }, where: { manager_id: old_id } });
+      if (Array.isArray(managers_on_companies)) {
+        for (const item of managers_on_companies) {
+          promises.push(
+            prisma.managersOnCompanies.deleteMany({
+              where: { company_id: item.company_id, manager_id: old_id },
+            }),
+            prisma.managersOnCompanies.upsert({
+              create: { company_id: item.company_id, manager_id: new_id },
+              update: { company_id: item.company_id, manager_id: new_id },
+              where: { manager_id_company_id: { company_id: item.company_id, manager_id: new_id } },
+            }),
+          );
+        }
+      }
+
+      const managerExperiences = await prisma.managerExperience.findMany({ select: { id: true, cert_id: true, company_id: true, manager_id: true }, where: { manager_id: old_id } });
+      if (Array.isArray(managerExperiences)) {
+        for (const item of managerExperiences) {
+          promises.push(
+            prisma.managerExperience.update({
+              where: { id: item.id },
+              data: { manager_id: new_id },
+            }),
+          );
+        }
+      }
+
+      const constructionPermits = await prisma.constructionPermit.findMany({ select: { id: true, manager_id: true }, where: { manager_id: old_id } });
+      if (Array.isArray(constructionPermits)) {
+        for (const item of constructionPermits) {
+          promises.push(
+            prisma.constructionPermit.update({
+              where: { id: item.id },
+              data: { manager_id: new_id },
+            }),
+          );
+        }
+      }
+
+      const managerTechKPIs = await prisma.managerTechKPI.findMany({ select: { id: true, manager_id: true }, where: { manager_id: old_id } });
+      if (Array.isArray(managerTechKPIs)) {
+        for (const item of managerTechKPIs) {
+          promises.push(
+            prisma.managerTechKPI.update({
+              where: { id: item.id },
+              data: { manager_id: new_id },
+            }),
+          );
+        }
+      }
+
+      const managerCerts = await prisma.managerCert.findMany({ select: { id: true, manager_id: true }, where: { manager_id: old_id } });
+      if (Array.isArray(managerCerts)) {
+        for (const item of managerCerts) {
+          promises.push(
+            prisma.managerCert.update({
+              where: { id: item.id },
+              data: { manager_id: new_id },
+            }),
+          );
+        }
+      }
+
+      // 删除旧项目经理数据
+      // promises.push(prisma.manager.delete({ select: { id: true }, where: { id: old_id } }));
+
+      const result = await Promise.all(promises);
+
+      return c.json({ msg: 'success', data: { result } }, 200);
+    } catch (e: unknown) {
+      console.error(`Error getting managers: ${e}`);
+      return c.json({ msg: e }, 500);
+    }
+  }
+
   public async update(c: Context) {
     try {
       const query = c.req.query();

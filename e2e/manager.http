@@ -43,6 +43,17 @@ Access-Token: {{Access-Token}}
   "cert_name": "一级注册建造师"
 }
 
+### 根据原项目经理 ID 与新项目经理 ID 更新所有信息
+PUT http://localhost:3005/v1/manager/replace
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+{
+  "old_id": "d1bc4979-7fe5-4fa0-a87f-11daa287ba9b",
+  "new_id": "d81911d8-c679-40e4-8349-3c8c785c41af"
+}
+
 ### 更新项目经理信息
 PUT http://localhost:3005/v1/manager?id=5f00b548-fe11-4632-9fc7-7d8f3ba0b7e6
 Content-Type: application/json
