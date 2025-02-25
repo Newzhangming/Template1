@@ -85,7 +85,7 @@ export class ConstructionPermitController {
         }
 
         if (proj_id && manager_id) {
-          promises.push(prisma.project.update({ where: { id: proj_id }, data: { manager_id } }));
+          promises.push(prisma.project.update({ where: { id: proj_id, conclusion: { not: { equals: 'pass' } } }, data: { manager_id } }));
         }
       }
       const result = await Promise.all(promises);

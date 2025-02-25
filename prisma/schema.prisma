@@ -93,6 +93,42 @@ model Manager {
   @@map("manager")
 }
 
+model Manager1 {
+  id          String    @id @default(uuid())
+  name        String // 姓名：黄新东
+  gender      String? // 性别：男
+  id_card     String // 身份证号
+  major       String? // 注册专业：建筑工程
+  cert_name   String? // 证书名称：一级注册建造师
+  cert_status String? // 证书状态：注销
+  cert_level  String? // 证书等级：B级
+  valid_date  DateTime? // 证书有效期
+
+  phone      String? // 电话
+  lending_to String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
+  lending_no String? // 注册编号/执业印章号：鲁1332013201432126
+  source_id  String? // 四库一平台的ID
+
+  proj_count     Int @default(0) // 项目经理参与项目数(个人业绩)，可以通过prisma/seed.ts来统计
+  tech_kpi_count Int @default(0) // 项目经理业绩技术指标数
+
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  projects        ManagersOnProjects[] // 项目经理与工程项目多对多关系
+  winning_bidders WinningBidder[]
+  companies       ManagersOnCompanies[] // 项目经理与公司多对多关系
+
+  experiences          ManagerExperience[] // 项目经理经历(注册轨迹)
+  construction_permits ConstructionPermit[] // 项目施工许可
+  mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
+  certs                ManagerCert[] // 项目经理证书
+
+  @@unique([name, id_card])
+  @@map("manager1")
+}
+
 model ManagerCert {
   id String @id @default(uuid())
 
@@ -106,10 +142,12 @@ model ManagerCert {
   major_3      String? // 注册专业3：xxx
   valid_date_3 DateTime? // 证书有效期3：xxx
 
-  manager    Manager? @relation(fields: [manager_id], references: [id])
-  manager_id String?
-  company    Company? @relation(fields: [company_id], references: [id])
-  company_id String?
+  manager     Manager?  @relation(fields: [manager_id], references: [id])
+  manager_id  String?
+  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
+  manager1_id String?
+  company     Company?  @relation(fields: [company_id], references: [id])
+  company_id  String?
 
   experiences ManagerExperience[] // 项目经理经历(注册轨迹)
 
@@ -117,6 +155,7 @@ model ManagerCert {
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
   @@unique([manager_id, cert_name])
+  @@unique([manager1_id, cert_name])
   @@map("manager_cert")
 }
 
@@ -137,11 +176,14 @@ model ManagerExperience {
   end_date   DateTime? // 结束时间
   desc       String? // 经历描述
 
-  deleted    String   @default("no")
-  created_at DateTime @default(now()) @db.Timestamptz
-  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+  deleted     String    @default("no")
+  created_at  DateTime  @default(now()) @db.Timestamptz
+  updated_at  DateTime  @default(now()) @updatedAt @db.Timestamptz
+  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
+  manager1_id String?
 
   @@unique([company_id, manager_id, cert_id])
+  @@unique([company_id, manager1_id, cert_id])
   @@map("manager_experience")
 }
 
@@ -166,8 +208,10 @@ model ManagerTechKPI {
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
 
-  manager    Manager? @relation(fields: [manager_id], references: [id])
-  manager_id String?
+  manager     Manager?  @relation(fields: [manager_id], references: [id])
+  manager_id  String?
+  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
+  manager1_id String?
 
   @@map("manager_tech_kpi")
 }
@@ -205,6 +249,7 @@ model Project {
   companies            ProjBaseOnCompanies[] // 项目与公司多对多关系
   proj_tech_kpis       ProjectTechKPI[] // 项目业绩技术指标
   mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
+  managers             ManagersOnProjects[] // 项目经理与工程项目多对多关系
 
   @@map("project")
 }
@@ -246,12 +291,14 @@ model WinningBidder {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project    Project? @relation(fields: [proj_id], references: [id])
-  proj_id    String?
-  manager    Manager? @relation(fields: [manager_id], references: [id])
-  manager_id String?
-  company    Company? @relation(fields: [company_id], references: [id])
-  company_id String?
+  project     Project?  @relation(fields: [proj_id], references: [id])
+  proj_id     String?
+  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
+  manager1_id String?
+  manager     Manager?  @relation(fields: [manager_id], references: [id])
+  manager_id  String?
+  company     Company?  @relation(fields: [company_id], references: [id])
+  company_id  String?
 
   @@map("winning_bidder")
 }
@@ -326,8 +373,10 @@ model ConstructionPermit {
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
 
-  manager    Manager? @relation(fields: [manager_id], references: [id])
-  manager_id String?
+  manager     Manager?  @relation(fields: [manager_id], references: [id])
+  manager_id  String?
+  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
+  manager1_id String?
 
   @@map("construction_permit")
 }
@@ -473,8 +522,25 @@ model ManagersOnCompanies {
   company    Company @relation(fields: [company_id], references: [id])
   company_id String
 
-  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
+  assigned_at DateTime  @default(now()) @updatedAt @db.Timestamptz
+  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
+  manager1_id String?
 
   @@id([manager_id, company_id])
+  @@unique([company_id, manager1_id])
   @@map("managers_on_companies")
+}
+
+// 项目经理与工程项目多对多关系
+model ManagersOnProjects {
+  manager    Manager1 @relation(fields: [manager_id], references: [id])
+  manager_id String
+
+  project    Project @relation(fields: [project_id], references: [id])
+  project_id String
+
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@id([manager_id, project_id])
+  @@map("managers_on_projects")
 }

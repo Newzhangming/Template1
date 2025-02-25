@@ -81,8 +81,6 @@ export class WinningBidderController {
           select: { id: true },
         });
         manager_id = result.id;
-      } else {
-        return c.json({ msg: 'manager_name 和 manager_id_card 不能为空' }, 404);
       }
 
       const promises = [];
@@ -91,11 +89,12 @@ export class WinningBidderController {
         const desc = scale_desc && scale_desc.length > 10 ? scale_desc : undefined;
         const project = await prisma.project.upsert({
           where: { proj_name, proj_no },
-          create: { proj_name, proj_no, total_area, proj_type, scale_desc, manager_id },
-          update: { proj_name, proj_no, total_area, proj_type, scale_desc: desc, manager_id },
+          create: { proj_name, proj_no, total_area, proj_type, scale_desc },
+          update: { proj_name, proj_no, total_area, proj_type, scale_desc: desc },
           select: { id: true },
         });
         proj_id = project.id;
+        await prisma.project.update({ where: { id: proj_id, conclusion: { not: { equals: 'pass' } } }, data: { manager_id } });
       } else {
         return c.json({ msg: 'proj_name 和 proj_no 不能为空' }, 404);
       }

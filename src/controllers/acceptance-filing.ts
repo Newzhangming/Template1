@@ -53,19 +53,18 @@ export class AcceptanceFilingController {
           create: { company_id: company_id!, manager_id },
           update: { company_id: company_id!, manager_id },
         });
-      } else {
-        //
       }
 
       if (data.proj_name) {
         const result = await prisma.project.upsert({
           select: { id: true, total_area: true },
           where: { proj_name: data.proj_name },
-          create: { proj_name: data.proj_name, proj_no: data.proj_no, manager_id },
-          update: { proj_name: data.proj_name, proj_no: data.proj_no, manager_id },
+          create: { proj_name: data.proj_name, proj_no: data.proj_no },
+          update: { proj_name: data.proj_name, proj_no: data.proj_no },
         });
         proj_id = result.id;
         projTotalArea = result.total_area;
+        await prisma.project.update({ where: { id: proj_id, conclusion: { not: { equals: 'pass' } } }, data: { manager_id } });
       }
 
       const promises = [];
@@ -171,7 +170,7 @@ export class AcceptanceFilingController {
               select: { id: true },
             });
             manager_id = manager.id;
-            await prisma.project.update({ where: { id: proj_id }, data: { manager_id } });
+            await prisma.project.update({ where: { id: proj_id, conclusion: { not: { equals: 'pass' } } }, data: { manager_id } });
           }
 
           const afData = {
