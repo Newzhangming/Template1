@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 
 import prisma from '../client/prisma';
 import { type ContractUpsert, upsertSchema } from '../schema/contract.ts';
+import { toNullableDate } from '../utils/date.ts';
 
 export class ContractController {
   public async upsert(c: Context) {
@@ -22,7 +23,7 @@ export class ContractController {
       if (data.data_level) {
         update.data_level = data.data_level;
       }
-      const sign_date = data.sign_date ? new Date(data.sign_date) : undefined;
+      const sign_date = toNullableDate(data?.sign_date);
 
       let company_id = '';
       let proj_id = '';

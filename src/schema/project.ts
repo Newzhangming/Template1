@@ -116,7 +116,7 @@ export const detailSelect: Prisma.ProjectSelect = {
   source_id: true,
   data_from: true,
   remark: true,
-  manager: { select: { id: true, name: true, id_card: true } },
+  managers: { select: { manager: { select: { id: true, name: true, id_card: true } } } },
   contracts: { select: { sign_date: true, cont_amount: true, cont_no: true, data_level: true, data_from: true, company: { select: { id: true, name: true } } } },
   proj_units: { select: { unit_no: true, unit_name: true, unit_area: true, unit_cost: true, height: true, span: true } },
   companies: { select: { company: { select: { id: true, name: true, role_type: true, social_credit_code: true } } } },
@@ -146,7 +146,9 @@ export const detailSelect: Prisma.ProjectSelect = {
       scale_desc: true,
       span: true,
       company: { select: { id: true, name: true } },
+      // todo: 后面要删除
       manager: { select: { id: true, name: true, id_card: true } },
+      managers: { select: { manager: { select: { id: true, name: true, id_card: true } } } },
     },
   },
   // 竣工验收备案
@@ -164,7 +166,8 @@ export const detailSelect: Prisma.ProjectSelect = {
       scale_desc: true,
       structure: true,
       span: true,
-      project: { select: { manager_id: true } },
+      project: { select: { managers: { select: { manager_id: true } } } },
+      managers: { select: { manager: { select: { id: true, name: true, id_card: true } } } },
       companies: {
         select: {
           company: {
@@ -195,6 +198,7 @@ export const detailSelect: Prisma.ProjectSelect = {
   },
   mgr_tech_kpis: {
     select: {
+      proj_role: true,
       manager: {
         select: {
           id: true,

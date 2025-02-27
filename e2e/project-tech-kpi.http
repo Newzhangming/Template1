@@ -1,4 +1,40 @@
 ### 添加或更新项目技术指标
+POST http://localhost:{{port}}/v2/project-tech-kpi/upsert
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "proj_name": "金岱智慧产业园二期",
+  "proj_no": "4101042406280001",
+  "total_area": 95000,
+  "proj_type": "房屋建筑工程",
+  "kpi_no": "YJ-4101042406280001-003",
+  "company_name": "泰宏建设发展有限公司",
+  "social_credit_code": "914101007156037106",
+  "start_date": "2022-10-10",
+  "end_date": "2024-05-21",
+  "data_level": "B",
+  "kpi_type": "施工",
+  "kpi_desc": "总建筑面积146347.84m2，地上总建筑面积:122349.8200m2，地下总建筑面积:23998.02m2。",
+  "records": [
+    {
+      "manager_name": "赵正青",
+      "manager_id_card": "410521**********33",
+      "proj_role": "技术负责人",
+      "data_level": "B"
+    },
+    {
+      "manager_name": "申金星",
+      "manager_id_card": "411325**********5X",
+      "proj_role": "项目经理",
+      "data_level": "B"
+    }
+  ]
+}
+
+
+
+### 添加或更新项目技术指标
 POST http://localhost:3005/v1/project-tech-kpi/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}

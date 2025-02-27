@@ -136,7 +136,7 @@ export type ManagerUpsert = z.infer<typeof upsertSchema>;
 export type ManagerV2Upsert = z.infer<typeof upsertV2Schema>;
 export type ManagerV2Patch = z.infer<typeof patchV2Schema>;
 
-export const listSelect: Prisma.ManagerSelect = {
+export const listSelect: Prisma.Manager1Select = {
   id: true,
   name: true,
   gender: true,
@@ -145,29 +145,13 @@ export const listSelect: Prisma.ManagerSelect = {
   lending_no: true,
   lending_to: true,
   proj_count: true,
-  projects: { select: { proj_name: true } },
+  projects: { select: { project: { select: { proj_name: true } } } },
   experiences: { select: { id: true } },
   valid_date: true,
   updated_at: true,
 };
 
-export const upsertSelect: Prisma.ManagerSelect = {
-  id: true,
-  name: true,
-  gender: true,
-  id_card: true,
-  cert_name: true,
-  cert_status: true,
-  lending_no: true,
-  lending_to: true,
-  source_id: true,
-  projects: { select: { id: true, proj_no: true, proj_name: true, region: true, acceptance_filings: { select: { proj_start_date: true, af_date: true } } } },
-  experiences: { select: { start_date: true, end_date: true, desc: true, company_id: true, company: { select: { id: true, name: true } } } },
-  valid_date: true,
-  updated_at: true,
-};
-
-export const firstSelect: Prisma.ManagerSelect = {
+export const upsertSelect: Prisma.Manager1Select = {
   id: true,
   name: true,
   gender: true,
@@ -179,14 +163,46 @@ export const firstSelect: Prisma.ManagerSelect = {
   source_id: true,
   projects: {
     select: {
-      id: true,
-      proj_no: true,
-      proj_name: true,
-      region: true,
-      acceptance_filings: { select: { proj_start_date: true, af_date: true } },
-      scale_desc: true,
-      data_level: true,
-      proj_tech_kpis: { select: { id: true } },
+      project: {
+        select: {
+          id: true,
+          proj_no: true,
+          proj_name: true,
+          region: true,
+          acceptance_filings: { select: { proj_start_date: true, af_date: true } },
+        },
+      },
+    },
+  },
+  experiences: { select: { start_date: true, end_date: true, desc: true, company_id: true, company: { select: { id: true, name: true } } } },
+  valid_date: true,
+  updated_at: true,
+};
+
+export const firstSelect: Prisma.Manager1Select = {
+  id: true,
+  name: true,
+  gender: true,
+  id_card: true,
+  cert_name: true,
+  cert_status: true,
+  lending_no: true,
+  lending_to: true,
+  source_id: true,
+  projects: {
+    select: {
+      project: {
+        select: {
+          id: true,
+          proj_no: true,
+          proj_name: true,
+          region: true,
+          acceptance_filings: { select: { proj_start_date: true, af_date: true } },
+          scale_desc: true,
+          data_level: true,
+          proj_tech_kpis: { select: { id: true } },
+        },
+      },
     },
   },
   experiences: { select: { start_date: true, end_date: true, desc: true, company_id: true, company: { select: { id: true, name: true } } } },

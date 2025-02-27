@@ -5,7 +5,7 @@ import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
 import { IdSchema } from '../schema/common.ts';
-import { type CompanyUpdate, type CompanyUpsert, detailSelect, findFirstSchema, listSelect, updateSchema, upsertSchema } from '../schema/company.ts';
+import { type CompanyPatch, type CompanyUpdate, type CompanyUpsert, detailSelect, findFirstSchema, listSelect, patchSchema, updateSchema, upsertSchema } from '../schema/company.ts';
 import { toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
@@ -37,7 +37,7 @@ export class CompanyController {
       const prismaArgs: Prisma.CompanyFindFirstArgs = { select: detailSelect, where };
       const result = await prisma.company.findFirst(prismaArgs);
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 2);
+        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 3);
       }
 
       return c.json({ msg: 'success', data: result }, 200);
@@ -78,7 +78,7 @@ export class CompanyController {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       // certificates: { none: {} }  能查出 certificates 为空的记录
-      const where: Prisma.CompanyWhereInput = { deleted: 'no', role_type: { startsWith: '施工' }, certificates: { none: {} } };
+      const where: Prisma.CompanyWhereInput = { deleted: 'no', role_type: '施工企业', certificates: { none: {} } };
       const orderBy: Prisma.CompanyOrderByWithRelationInput = { updated_at: 'desc' };
       const select: Prisma.CompanySelect = { id: true, name: true, social_credit_code: true };
       const prismaArgs: Prisma.CompanyFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy };
@@ -177,6 +177,40 @@ export class CompanyController {
           );
         }
         await Promise.all(promises);
+      }
+
+      return c.json({ msg: 'success', data: result }, 200);
+    } catch (e: unknown) {
+      console.error(`Error: ${e}`);
+      return c.json({ msg: e }, 500);
+    }
+  }
+
+  public async patch(c: Context) {
+    try {
+      const { id } = c.req.query();
+      const idSchema = IdSchema.safeParse({ id });
+      if (!idSchema.success) {
+        return c.json({ msg: idSchema.error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const body: CompanyPatch = await c.req.json();
+      const { success, data, error } = patchSchema.safeParse(body);
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const check = await prisma.company.findUnique({ where: { id }, select: { id: true } });
+      if (!check) {
+        return c.json({ msg: '请检查该 ID 对应的记录是否存在' }, 404);
+      }
+
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.CompanyUncheckedUpdateInput;
+
+      const result = await prisma.company.update({ where: { id }, data: patchData });
+      if (result) {
+        const rdsKey = `manager:id-${id || ''}`;
+        await redis.del(rdsKey);
       }
 
       return c.json({ msg: 'success', data: result }, 200);

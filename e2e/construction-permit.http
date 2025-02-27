@@ -1,23 +1,24 @@
 ### 添加或更新项目施工许可信息
-POST http://localhost:3005/v1/construction-permit/upsert
+POST http://localhost:{{port}}/v1/construction-permit/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
 {
-  "proj_name": "保利中悦花园A区三期(1#楼)",
-  "cp_no": "4406062007220003-SX-001",
-  "data_level": "C",
-  "cp_amount": 9703.89,
-  "cp_area": 0,
-  "span": 0,
-  "scale_desc": "59680.20m2/34层",
-  "cp_date": "2020-07-03",
+  "data_level": "A",
+  "cp_amount": 12000,
+  "cp_area": 52755.99,
+  "cp_no": "3206811906060001-SX-001",
+  "cp_date": "2019-12-13",
+  "proj_name": "年产2Gwh高比能高安全动力锂离子电池及电源系统",
+  "proj_no": "3206811906060001",
   "records": [
     {
-      "company_name": "富利建设集团有限公司",
-      "social_credit_code": "91440101190527857P",
-      "manager_name": "潘劲松",
-      "id_card": "440106**********50"
+      "company_name": "南通云钰建设工程有限公司",
+      "social_credit_code": "MA1Y8L03-5",
+      "manager_name": "顾新振",
+      "id_card": "320623**********19"
     }
   ]
 }
+
+

@@ -48,6 +48,16 @@ export const upsertSchema = z.object({
   records: z.array(recordSchema).optional(),
 });
 
+export const patchSchema = z.object({
+  // 企业名称
+  name: z.string().trim().optional(),
+
+  // 统一社会信用代码
+  social_credit_code: z.string().trim().optional(),
+
+  deleted: z.string().trim().optional(),
+});
+
 export const findFirstSchema = z
   .object({
     id: z.string().trim().optional(),
@@ -66,6 +76,7 @@ export const findFirstSchema = z
 
 export type CompanyUpsert = z.infer<typeof upsertSchema>;
 export type CompanyUpdate = z.infer<typeof updateSchema>;
+export type CompanyPatch = z.infer<typeof patchSchema>;
 
 export const listSelect: Prisma.CompanySelect = {
   id: true,

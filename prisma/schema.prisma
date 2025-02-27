@@ -57,42 +57,6 @@ model Task {
 }
 
 // 工程项目经理表
-model Manager {
-  id          String    @id @default(uuid())
-  name        String // 姓名：黄新东
-  gender      String? // 性别：男
-  id_card     String // 身份证号
-  major       String? // 注册专业：建筑工程
-  cert_name   String? // 证书名称：一级注册建造师
-  cert_status String? // 证书状态：注销
-  cert_level  String? // 证书等级：B级
-  valid_date  DateTime? // 证书有效期
-
-  phone      String? // 电话
-  lending_to String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
-  lending_no String? // 注册编号/执业印章号：鲁1332013201432126
-  source_id  String? // 四库一平台的ID
-
-  proj_count     Int @default(0) // 项目经理参与项目数(个人业绩)，可以通过prisma/seed.ts来统计
-  tech_kpi_count Int @default(0) // 项目经理业绩技术指标数
-
-  deleted    String   @default("no")
-  created_at DateTime @default(now()) @db.Timestamptz
-  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
-
-  projects        Project[]
-  winning_bidders WinningBidder[]
-  companies       ManagersOnCompanies[] // 项目经理与公司多对多关系
-
-  experiences          ManagerExperience[] // 项目经理经历(注册轨迹)
-  construction_permits ConstructionPermit[] // 项目施工许可
-  mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
-  certs                ManagerCert[] // 项目经理证书
-
-  @@unique([name, id_card])
-  @@map("manager")
-}
-
 model Manager1 {
   id          String    @id @default(uuid())
   name        String // 姓名：黄新东
@@ -124,6 +88,8 @@ model Manager1 {
   construction_permits ConstructionPermit[] // 项目施工许可
   mgr_tech_kpis        ManagerTechKPI[] // 项目经理业绩技术指标
   certs                ManagerCert[] // 项目经理证书
+  afs                  AFsOnManagers[] // 项目经理竣工验收备案
+  construction_ps      CPsOnManagers[] // 项目经理与施工许可
 
   @@unique([name, id_card])
   @@map("manager1")
@@ -142,12 +108,11 @@ model ManagerCert {
   major_3      String? // 注册专业3：xxx
   valid_date_3 DateTime? // 证书有效期3：xxx
 
-  manager     Manager?  @relation(fields: [manager_id], references: [id])
-  manager_id  String?
-  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
-  manager1_id String?
-  company     Company?  @relation(fields: [company_id], references: [id])
-  company_id  String?
+  manager    Manager1? @relation(fields: [manager_id], references: [id])
+  manager_id String?
+
+  company    Company? @relation(fields: [company_id], references: [id])
+  company_id String?
 
   experiences ManagerExperience[] // 项目经理经历(注册轨迹)
 
@@ -155,16 +120,12 @@ model ManagerCert {
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
   @@unique([manager_id, cert_name])
-  @@unique([manager1_id, cert_name])
   @@map("manager_cert")
 }
 
 // 项目经理经历
 model ManagerExperience {
   id String @id @default(uuid())
-
-  manager    Manager? @relation(fields: [manager_id], references: [id])
-  manager_id String?
 
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
@@ -176,14 +137,13 @@ model ManagerExperience {
   end_date   DateTime? // 结束时间
   desc       String? // 经历描述
 
-  deleted     String    @default("no")
-  created_at  DateTime  @default(now()) @db.Timestamptz
-  updated_at  DateTime  @default(now()) @updatedAt @db.Timestamptz
-  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
-  manager1_id String?
+  deleted    String    @default("no")
+  created_at DateTime  @default(now()) @db.Timestamptz
+  updated_at DateTime  @default(now()) @updatedAt @db.Timestamptz
+  manager    Manager1? @relation(fields: [manager_id], references: [id])
+  manager_id String?
 
   @@unique([company_id, manager_id, cert_id])
-  @@unique([company_id, manager1_id, cert_id])
   @@map("manager_experience")
 }
 
@@ -191,15 +151,15 @@ model ManagerExperience {
 model ManagerTechKPI {
   id String @id @default(uuid())
 
-  kpi_no String @unique // 业绩记录编号:YJ-4501012307050006-001
+  kpi_no String // 业绩记录编号:YJ-4501012307050006-001
 
-  kpi_type String? // 招标类型：施工、设计、监理、其他
+  kpi_type String? // 业绩类型：施工、设计、监理、其他
 
   start_date DateTime? // 工作开始时间
   end_date   DateTime? // 工作结束时间
 
-  kpi_desc String? // 业绩记录描述
-
+  kpi_desc   String? // 业绩记录描述
+  proj_role  String? // 角色：项目经理、技术负责人
   data_level DataLevel @default(D)
 
   project Project? @relation(fields: [proj_id], references: [id])
@@ -208,11 +168,10 @@ model ManagerTechKPI {
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
 
-  manager     Manager?  @relation(fields: [manager_id], references: [id])
-  manager_id  String?
-  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
-  manager1_id String?
+  manager    Manager1 @relation(fields: [manager_id], references: [id])
+  manager_id String
 
+  @@unique([kpi_no, manager_id])
   @@map("manager_tech_kpi")
 }
 
@@ -237,12 +196,8 @@ model Project {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  manager    Manager? @relation(fields: [manager_id], references: [id])
-  manager_id String?
-
   proj_units           ProjectUnit[]
   winning_bidder       WinningBidder[]
-  contract             Contract?
   contracts            Contract1[]
   construction_permits ConstructionPermit[] // 项目施工许可
   acceptance_filings   AcceptanceFiling[] // 竣工验收备案
@@ -291,40 +246,15 @@ model WinningBidder {
   created_at DateTime @default(now()) @db.Timestamptz
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
 
-  project     Project?  @relation(fields: [proj_id], references: [id])
-  proj_id     String?
-  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
-  manager1_id String?
-  manager     Manager?  @relation(fields: [manager_id], references: [id])
-  manager_id  String?
-  company     Company?  @relation(fields: [company_id], references: [id])
-  company_id  String?
+  project Project? @relation(fields: [proj_id], references: [id])
+  proj_id String?
 
-  @@map("winning_bidder")
-}
-
-// 合同信息表
-model Contract {
-  id      String @id @default(uuid())
-  cont_no String @unique // 合同编号：4101822210160001-HZ-001
-
-  sign_date   DateTime? // 合同签订日期
-  data_level  DataLevel @default(D) // 数据等级：D级
-  cont_amount Float     @default(0) // 合同金额：9768.48
-  scale_desc  String? // 项目规模描述
-  data_from   String? // 数据来源：历史业绩补录、业务办理或--
-
-  deleted    String   @default("no")
-  created_at DateTime @default(now()) @db.Timestamptz
-  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
-
-  project Project @relation(fields: [proj_id], references: [id])
-  proj_id String  @unique
-
-  company    Company? @relation(fields: [company_id], references: [id])
+  manager    Manager1? @relation(fields: [manager_id], references: [id])
+  manager_id String?
+  company    Company?  @relation(fields: [company_id], references: [id])
   company_id String?
 
-  @@map("contract")
+  @@map("winning_bidder")
 }
 
 // 合同信息表
@@ -373,10 +303,10 @@ model ConstructionPermit {
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
 
-  manager     Manager?  @relation(fields: [manager_id], references: [id])
-  manager_id  String?
-  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
-  manager1_id String?
+  manager    Manager1? @relation(fields: [manager_id], references: [id])
+  manager_id String?
+
+  managers CPsOnManagers[] // 项目施工许可与项目经理多对多关系
 
   @@map("construction_permit")
 }
@@ -404,6 +334,7 @@ model AcceptanceFiling {
   proj_id String?
 
   companies AFsOnCompanies[]
+  managers  AFsOnManagers[]
 
   @@map("acceptance_filing")
 }
@@ -414,7 +345,7 @@ model ProjectTechKPI {
 
   kpi_no String @unique // 业绩记录编号:YJ-4501012307050006-001
 
-  kpi_type String? // 招标类型：施工、设计、监理、其他
+  kpi_type String? // 业绩类型：施工、设计、监理、其他
 
   start_date DateTime? // 工作开始时间
   end_date   DateTime? // 工作结束时间
@@ -423,8 +354,8 @@ model ProjectTechKPI {
 
   data_level DataLevel @default(D)
 
-  project Project? @relation(fields: [proj_id], references: [id])
-  proj_id String?
+  project Project @relation(fields: [proj_id], references: [id])
+  proj_id String
 
   company    Company? @relation(fields: [company_id], references: [id])
   company_id String?
@@ -456,8 +387,7 @@ model Company {
   managers             ManagersOnCompanies[] // 项目经理与公司多对多关系
   manager_experiences  ManagerExperience[] // 项目经理经历
   projects             ProjBaseOnCompanies[] // 项目与公司多对多关系
-  contracts            Contract[] // 项目合同
-  contract1s           Contract1[] // 项目合同
+  contracts            Contract1[] // 项目合同
   construction_permits ConstructionPermit[] // 项目施工许可
   certificates         CompanyCertificate[] // 企业资质
   proj_tech_kpis       ProjectTechKPI[] // 业绩技术指标表
@@ -516,19 +446,43 @@ model AFsOnCompanies {
 
 // 项目经理与公司多对多关系
 model ManagersOnCompanies {
-  manager    Manager @relation(fields: [manager_id], references: [id])
-  manager_id String
-
   company    Company @relation(fields: [company_id], references: [id])
   company_id String
 
   assigned_at DateTime  @default(now()) @updatedAt @db.Timestamptz
-  manager1    Manager1? @relation(fields: [manager1_id], references: [id])
-  manager1_id String?
+  manager     Manager1? @relation(fields: [manager_id], references: [id])
+  manager_id  String
 
   @@id([manager_id, company_id])
-  @@unique([company_id, manager1_id])
   @@map("managers_on_companies")
+}
+
+// 项目经理与项目竣工验收备案多对多关系
+model AFsOnManagers {
+  af_id      String
+  manager_id String
+
+  acceptance_filing AcceptanceFiling @relation(fields: [af_id], references: [id])
+  manager           Manager1         @relation(fields: [manager_id], references: [id])
+
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@id([af_id, manager_id])
+  @@map("afs_on_managers")
+}
+
+// 项目经理与施工许可多对多关系
+model CPsOnManagers {
+  cp_id      String
+  manager_id String
+
+  construction_permit ConstructionPermit @relation(fields: [cp_id], references: [id])
+  manager             Manager1           @relation(fields: [manager_id], references: [id])
+
+  assigned_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@id([cp_id, manager_id])
+  @@map("cps_on_managers")
 }
 
 // 项目经理与工程项目多对多关系

@@ -1,4 +1,61 @@
 ### 项目竣工验收备案 acceptance-filing
+POST http://localhost:{{port}}/v2/acceptance-filing/upsert
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "proj_name": "中央储备粮唐山直属库有限公司物流仓储项目一期工程",
+  "proj_no": "1302252301110001",
+  "proj_type": "房屋建筑工程",
+  "total_area": 0.0,
+  "records": [
+    {
+      "data_level": "B",
+      "actual_cost": 822.76,
+      "actual_area": 1296.26,
+      "af_date": "2024-01-09",
+      "af_no": "1302252301110001-JX-002",
+      "cp_no": "",
+      "proj_name": "中央储备粮唐山直属库有限公司物流仓储项目一期工程",
+      "proj_no": "1302252301110001",
+      "proj_type": "房屋建筑工程",
+      "total_area": 0,
+      "company_name": "",
+      "social_credit_code": "",
+      "manager_name": "",
+      "id_card": "",
+      "proj_start_date": "2021-03-05",
+      "data_from": "历史业绩补录",
+      "scale_desc": "建设2-1落地式浅圆仓2座，仓内直径28m，仓壁厚度280mm，采用滑膜施工工艺；檐口标高24.8m，仓顶锥顶平台标高29.7m，平堆大豆高度23.2米，单仓仓容1万吨；钢筋混凝土锥壳顶盖，采用伞状辐射钢桁架式模板支撑法施工。",
+      "span": 0.0,
+      "structure": ""
+    },
+    {
+      "data_level": "B",
+      "actual_cost": 14632.79,
+      "actual_area": 27089.44,
+      "af_date": "2024-01-09",
+      "af_no": "1302252301110001-JX-001",
+      "cp_no": "",
+      "proj_name": "中央储备粮唐山直属库有限公司物流仓储项目一期工程",
+      "proj_no": "1302252301110001",
+      "proj_type": "房屋建筑工程",
+      "total_area": 0,
+      "company_name": "",
+      "social_credit_code": "",
+      "manager_name": "",
+      "id_card": "",
+      "proj_start_date": "2021-03-05",
+      "data_from": "历史业绩补录",
+      "scale_desc": "建设1-1架空式浅圆仓10座，仓内直径28m，仓壁厚度280mm，采用滑膜施工工艺；檐口标高29.2m，仓顶锥顶平台标高34m；平堆大豆高度23米，单仓仓容1万吨；钢筋混凝土锥壳顶盖，采用伞状辐射钢桁架式模板支撑法施工。",
+      "span": 0.0,
+      "structure": ""
+    }
+  ]
+}
+
+
+### 项目竣工验收备案 acceptance-filing
 POST http://localhost:3005/v1/acceptance-filing/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
@@ -27,7 +84,7 @@ Access-Token: {{Access-Token}}
   ]
 }
 
-### 项目竣工验收备案 acceptance-filing 2
+### 项目竣工验收备案 acceptance-filing
 POST http://localhost:3005/v1/acceptance-filing/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}

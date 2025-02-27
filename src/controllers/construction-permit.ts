@@ -1,7 +1,8 @@
 import type { Context } from 'hono';
 
 import prisma, { type Prisma } from '../client/prisma';
-import { type ConstructionPermitUpsert, listSelect, upsertSchema } from '../schema/construction-permit.ts';
+import { type ConstructionPermitUpsert, upsertSchema } from '../schema/construction-permit.ts';
+import { toNullableDate } from '../utils/date.ts';
 import { getGender } from '../utils/strings.ts';
 
 // 项目施工许可
@@ -23,7 +24,7 @@ export class ConstructionPermitController {
       update.scale_desc = data.scale_desc && data.scale_desc !== '--' ? data.scale_desc : undefined;
       update.span = data.span || 0;
 
-      const cp_date = data.cp_date ? new Date(data.cp_date) : undefined;
+      const cp_date = toNullableDate(data?.cp_date);
       const proj_name = data.proj_name;
       const proj_no = data.proj_no;
       const total_area = data.total_area;
@@ -46,6 +47,14 @@ export class ConstructionPermitController {
         return c.json({ msg: 'proj_name 和 proj_no 不能为空' }, 404);
       }
 
+      const prismaArgs: Prisma.ConstructionPermitUpsertArgs = {
+        select: { id: true },
+        where: { cp_no: data.cp_no },
+        create: { cp_date, proj_id, data_level: data.data_level, cp_amount: data.cp_amount, cp_area: data.cp_area, cp_no: data.cp_no, data_from, scale_desc, span },
+        update: { ...update, cp_date, proj_id, data_from },
+      };
+      await prisma.constructionPermit.upsert(prismaArgs);
+
       const promises = [];
       for (const record of data.records) {
         const company = await prisma.company.upsert({
@@ -58,36 +67,40 @@ export class ConstructionPermitController {
         let manager_id = undefined;
 
         if (record.manager_name && record.manager_name !== '--' && record.id_card) {
-          const manager = await prisma.manager.upsert({
+          const manager = await prisma.manager1.upsert({
             create: { name: record.manager_name, id_card: record.id_card, gender: getGender(record.id_card) },
             update: { name: record.manager_name, id_card: record.id_card, gender: getGender(record.id_card) },
             where: { name_id_card: { name: record.manager_name, id_card: record.id_card } },
             select: { id: true },
           });
           manager_id = manager.id;
-        }
 
-        const prismaArgs: Prisma.ConstructionPermitUpsertArgs = {
-          select: listSelect,
-          where: { cp_no: data.cp_no },
-          create: { cp_date, proj_id, company_id, manager_id, data_level: data.data_level, cp_amount: data.cp_amount, cp_area: data.cp_area, cp_no: data.cp_no, data_from, scale_desc, span },
-          update: { ...update, cp_date, proj_id, company_id, manager_id, data_from },
-        };
-        promises.push(prisma.constructionPermit.upsert(prismaArgs));
+          const manager_id_project_id = { manager_id, project_id: proj_id! };
+          await prisma.managersOnProjects.upsert({
+            select: { assigned_at: true },
+            where: { manager_id_project_id },
+            create: manager_id_project_id,
+            update: manager_id_project_id,
+          });
+        }
 
         if (company_id && proj_id) {
           const company_id_proj_id = { company_id, proj_id };
           promises.push(prisma.projBaseOnCompanies.upsert({ select: { assigned_at: true }, where: { company_id_proj_id }, create: company_id_proj_id, update: company_id_proj_id }));
         }
-        if (manager_id) {
-          const manager_id_company_id = { manager_id: manager_id!, company_id: company_id! };
-          promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
-        }
+        if (manager_id && company_id) {
+          const cpData = { company_id, manager_id, cp_no: data.cp_no };
+          const prismaArgs: Prisma.ConstructionPermitUpsertArgs = { select: { id: true }, where: { cp_no: data.cp_no }, create: cpData, update: cpData };
+          const constructionPermit = await prisma.constructionPermit.upsert(prismaArgs);
 
-        if (proj_id && manager_id) {
-          promises.push(prisma.project.update({ where: { id: proj_id, conclusion: { not: { equals: 'pass' } } }, data: { manager_id } }));
+          const manager_id_company_id = { company_id, manager_id };
+          promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
+
+          const cp_id_manager_id = { cp_id: constructionPermit.id, manager_id };
+          promises.push(prisma.cPsOnManagers.upsert({ select: { assigned_at: true }, where: { cp_id_manager_id }, create: cp_id_manager_id, update: cp_id_manager_id }));
         }
       }
+
       const result = await Promise.all(promises);
 
       return c.json({ msg: 'success', data: result.length }, 200);

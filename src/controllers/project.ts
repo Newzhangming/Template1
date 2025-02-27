@@ -119,7 +119,7 @@ export class ProjectController {
       };
 
       if (data.manager_name && data.manager_name !== '--') {
-        const manager = await prisma.manager.findFirst({ where: { name: data.manager_name }, select: { id: true } });
+        const manager = await prisma.manager1.findFirst({ where: { name: data.manager_name }, select: { id: true } });
         if (manager) {
           update.manager_id = manager.id;
           data.manager_id = manager.id;
@@ -197,7 +197,7 @@ export class ProjectController {
         if (item.manager_name && item.id_card && item.manager_name !== '--') {
           const managerData = { name: item.manager_name, id_card: item.id_card, gender: getGender(item.id_card) };
           managerPromises.push(
-            prisma.manager.upsert({
+            prisma.manager1.upsert({
               select: { id: true, name: true },
               where: { name_id_card: { name: item.manager_name, id_card: item.id_card } },
               create: managerData,
@@ -216,7 +216,14 @@ export class ProjectController {
       }
 
       for (const manager of managerResult) {
-        promises.push(prisma.project.update({ where: { id: project.id }, data: { manager_id: manager.id } }));
+        // promises.push(prisma.project.update({ where: { id: project.id }, data: { manager_id: manager.id } }));
+        const manager_id_project_id = { manager_id: manager.id, project_id: project.id };
+        await prisma.managersOnProjects.upsert({
+          select: { assigned_at: true },
+          where: { manager_id_project_id },
+          create: manager_id_project_id,
+          update: manager_id_project_id,
+        });
       }
 
       const result = await Promise.all(promises);

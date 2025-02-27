@@ -80,6 +80,7 @@ app.post('/v2/acceptance-filing/upsert', checkAccess, afController.upsertV2);
 
 // 项目业绩技术指标
 app.post('/v1/project-tech-kpi/upsert', checkAccess, projTechKpi.upsert);
+app.post('/v2/project-tech-kpi/upsert', checkAccess, projTechKpi.upsertV2);
 
 // 项目经理
 app.get('/v1/managers', checkAccess, checkToken, manager.findMany);
@@ -109,6 +110,8 @@ app.delete('/v1/company', checkAccess, checkToken, company.delete);
 app.put('/v1/company', checkAccess, checkToken, company.update);
 // RPA 使用，不能使用 auth 验证
 app.post('/v1/company/upsert', checkAccess, company.upsert);
+// RPA 使用，不能使用 auth 验证
+app.patch('/v1/company', checkAccess, company.patch);
 
 // 调用智能体
 app.post('/v1/fastgpt', checkAccess, fastGPT.entrance);

@@ -1,3 +1,14 @@
+### 修改施工公司 company
+PATCH http://localhost:{{port}}/v1/company?id=a1f6b27b-c944-4faa-aaeb-d958b7ed2bea
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "name": "湖南省第五工程有限公司",
+  "social_credit_code": "914302001842802889",
+  "deleted": "no"
+}
+
 ### 施工公司 company
 POST http://localhost:3005/v1/company/upsert
 Content-Type: application/json
@@ -18,8 +29,15 @@ Access-Token: {{Access-Token}}
   ]
 }
 
+### 没有资质的施工单位
+GET http://localhost:3005/v1/company-names
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
 ### 根据 ID 获取施工单位信息
 GET http://localhost:3005/v1/company?id=b7d4ebce-d688-4d6c-96db-e3807befe5ca
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
+
+
