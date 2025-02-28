@@ -128,7 +128,7 @@ export class ProjectTechKpiController {
         });
         manager_id = manager.id;
 
-        const manager_id_project_id = { manager_id: manager_id!, project_id: proj_id! };
+        const manager_id_project_id = { manager_id, project_id: proj_id! };
         await prisma.managersOnProjects.upsert({ select: { assigned_at: true }, where: { manager_id_project_id }, create: manager_id_project_id, update: manager_id_project_id });
       }
 

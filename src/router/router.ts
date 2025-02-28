@@ -75,12 +75,13 @@ app.post('/v1/contract/upsert', checkAccess, contract.upsert);
 app.post('/v1/construction-permit/upsert', checkAccess, cpController.upsert);
 
 // 项目竣工验收备案
-app.post('/v1/acceptance-filing/upsert', checkAccess, afController.upsert);
+app.post('/v3/acceptance-filing/upsert', checkAccess, afController.upsertV3);
 app.post('/v2/acceptance-filing/upsert', checkAccess, afController.upsertV2);
+app.post('/v1/acceptance-filing/upsert', checkAccess, afController.upsert);
 
 // 项目业绩技术指标
-app.post('/v1/project-tech-kpi/upsert', checkAccess, projTechKpi.upsert);
 app.post('/v2/project-tech-kpi/upsert', checkAccess, projTechKpi.upsertV2);
+app.post('/v1/project-tech-kpi/upsert', checkAccess, projTechKpi.upsert);
 
 // 项目经理
 app.get('/v1/managers', checkAccess, checkToken, manager.findMany);

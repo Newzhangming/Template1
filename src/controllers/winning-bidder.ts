@@ -94,14 +94,6 @@ export class WinningBidderController {
           select: { id: true },
         });
         proj_id = project.id;
-        // await prisma.project.update({ where: { id: proj_id, conclusion: { not: { equals: 'pass' } } }, data: { manager_id } });
-        const manager_id_project_id = { manager_id: manager_id!, project_id: proj_id! };
-        await prisma.managersOnProjects.upsert({
-          select: { assigned_at: true },
-          where: { manager_id_project_id },
-          create: manager_id_project_id,
-          update: manager_id_project_id,
-        });
       } else {
         return c.json({ msg: 'proj_name 和 proj_no 不能为空' }, 404);
       }
@@ -117,6 +109,9 @@ export class WinningBidderController {
       if (manager_id) {
         const manager_id_company_id = { manager_id, company_id: company_id! };
         promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
+
+        const manager_id_project_id = { manager_id, project_id: proj_id! };
+        promises.push(prisma.managersOnProjects.upsert({ select: { assigned_at: true }, where: { manager_id_project_id }, create: manager_id_project_id, update: manager_id_project_id }));
       }
 
       if (company_id && proj_id) {

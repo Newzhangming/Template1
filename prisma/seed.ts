@@ -33,7 +33,7 @@ async function initUser() {
 async function countMgrProjects() {
   const managers = await prisma.manager1.findMany({
     select: { id: true, projects: { select: { project: { select: { id: true } } } } },
-    where: { proj_count: 0 }, // 如果要统计全部，就注释这个where条件即可
+    where: { proj_count: { equals: 0 } }, // 如果要统计全部，就注释这个where条件即可
   });
   const promises = [];
   for (const manager of managers) {
@@ -138,6 +138,21 @@ async function syncProject() {
   await Promise.all(promises);
 }
 
+// 更新证书状态
+async function updateCertStatus() {
+  await prisma.manager1.updateMany({
+    where: {
+      cert_name: { equals: '二级注册建造师' },
+      id_card: { not: { equals: '--' } },
+      cert_status: null,
+      lending_no: { not: null },
+      lending_to: { not: null },
+      valid_date: { not: null },
+    },
+    data: { cert_status: '有效' },
+  });
+}
+
 async function main() {
   await Promise.all([
     // 用户
@@ -147,6 +162,7 @@ async function main() {
     // countMgrProjects(),
     // initProjectTechKpi(),
     // setScrapProject(),
+    updateCertStatus(),
   ]);
 }
 

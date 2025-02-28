@@ -1,4 +1,50 @@
 ### 项目竣工验收备案 acceptance-filing
+POST http://localhost:{{port}}/v3/acceptance-filing/upsert
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "proj_name": "锦绣康泰城B区",
+  "proj_no": "3407062106290033",
+  "proj_type": "房屋建筑工程",
+  "total_area": 185000,
+  "records": [
+    {
+      "data_level": "B",
+      "actual_cost": 0,
+      "actual_area": 5537.05,
+      "af_date": "2023-12-21",
+      "af_no": "3407062106290033-JX-020",
+      "cp_no": "",
+      "proj_name": "锦绣康泰城B区",
+      "proj_no": "3407062106290033",
+      "proj_type": "房屋建筑工程",
+      "total_area": 185000,
+      "proj_start_date": "2021-10-10",
+      "data_from": "业务办理",
+      "scale_desc": "185000.0000",
+      "span": 0.0,
+      "structure": "框架－剪力墙结构",
+      "managers": [
+        {
+          "company_name": "安徽国泰建筑有限公司",
+          "social_credit_code": "913407006849761775",
+          "manager_name": "姜伟",
+          "id_card": "340702**********37"
+        },
+        {
+          "company_name": "安徽国泰建筑有限公司",
+          "social_credit_code": "913407006849761775",
+          "manager_name": "管若迅",
+          "id_card": "340702**********13"
+        }
+      ]
+    }
+  ]
+}
+
+
+### 项目竣工验收备案 acceptance-filing
 POST http://localhost:{{port}}/v2/acceptance-filing/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
