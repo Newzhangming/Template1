@@ -79,7 +79,7 @@ const companySchema = z.object({
 
   manager_name: z.string().trim().min(2, '负责人姓名最少2个字').optional(),
 
-  id_card: z.string().trim().optional(),
+  id_card: z.string().trim().toUpperCase().optional(),
 });
 export const companyUpsertSchema = z.object({
   // 项目名称：隆盛水木清华一期A地块建设项目

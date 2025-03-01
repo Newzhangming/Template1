@@ -5,7 +5,7 @@ const recordSchema = z.object({
   manager_name: z.string().trim(),
 
   // 项目经理身份证号码
-  manager_id_card: z.string().trim().optional(),
+  manager_id_card: z.string().trim().toUpperCase().optional(),
 
   // 本人在工程中所起作用
   proj_role: z.string().trim().optional(),
@@ -80,7 +80,7 @@ export const upsertSchema = z.object({
   manager_name: z.string().trim().optional(),
 
   // 项目经理身份证号码
-  manager_id_card: z.string().trim().optional(),
+  manager_id_card: z.string().trim().toUpperCase().optional(),
 
   // 业绩类型：施工、设计、监理、其他
   kpi_type: z.string().trim().optional(),

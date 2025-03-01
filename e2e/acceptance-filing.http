@@ -1,5 +1,5 @@
 ### 项目竣工验收备案 acceptance-filing
-POST http://localhost:{{port}}/v3/acceptance-filing/upsert
+POST http://localhost:{{port}}/v2/acceptance-filing/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -43,118 +43,106 @@ Access-Token: {{Access-Token}}
   ]
 }
 
-
 ### 项目竣工验收备案 acceptance-filing
 POST http://localhost:{{port}}/v2/acceptance-filing/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
 {
-  "proj_name": "中央储备粮唐山直属库有限公司物流仓储项目一期工程",
-  "proj_no": "1302252301110001",
+  "proj_name": "金钟·定王台8-9＃、16＃楼、20-21＃、24-27＃楼及地下室",
+  "proj_no": "4304031804120101",
   "proj_type": "房屋建筑工程",
-  "total_area": 0.0,
+  "total_area": 173398.51,
   "records": [
     {
       "data_level": "B",
-      "actual_cost": 822.76,
-      "actual_area": 1296.26,
-      "af_date": "2024-01-09",
-      "af_no": "1302252301110001-JX-002",
-      "cp_no": "",
-      "proj_name": "中央储备粮唐山直属库有限公司物流仓储项目一期工程",
-      "proj_no": "1302252301110001",
-      "proj_type": "房屋建筑工程",
-      "total_area": 0,
-      "company_name": "",
-      "social_credit_code": "",
-      "manager_name": "",
-      "id_card": "",
-      "proj_start_date": "2021-03-05",
-      "data_from": "历史业绩补录",
-      "scale_desc": "建设2-1落地式浅圆仓2座，仓内直径28m，仓壁厚度280mm，采用滑膜施工工艺；檐口标高24.8m，仓顶锥顶平台标高29.7m，平堆大豆高度23.2米，单仓仓容1万吨；钢筋混凝土锥壳顶盖，采用伞状辐射钢桁架式模板支撑法施工。",
-      "span": 0.0,
-      "structure": ""
+      "actual_cost": 4611.33,
+      "actual_area": 36821.09,
+      "af_date": "2020-11-10",
+      "proj_start_date": "2018-04-24",
+      "af_no": "4304031804120101-JX-004",
+      "cp_no": "4304031804120101-SX-003",
+      "scale_desc": "建筑面积36821.09㎡",
+      "span": 0,
+      "structure": "框架－剪力墙结构",
+      "data_from": "信息登记",
+      "managers": [
+        {
+          "company_name": "湖南中盛工程有限公司",
+          "social_credit_code": "9143000068951529XE",
+          "manager_name": "杨欣",
+          "id_card": "430602**********95"
+        }
+      ]
     },
     {
       "data_level": "B",
-      "actual_cost": 14632.79,
-      "actual_area": 27089.44,
-      "af_date": "2024-01-09",
-      "af_no": "1302252301110001-JX-001",
-      "cp_no": "",
-      "proj_name": "中央储备粮唐山直属库有限公司物流仓储项目一期工程",
-      "proj_no": "1302252301110001",
-      "proj_type": "房屋建筑工程",
-      "total_area": 0,
-      "company_name": "",
-      "social_credit_code": "",
-      "manager_name": "",
-      "id_card": "",
-      "proj_start_date": "2021-03-05",
-      "data_from": "历史业绩补录",
-      "scale_desc": "建设1-1架空式浅圆仓10座，仓内直径28m，仓壁厚度280mm，采用滑膜施工工艺；檐口标高29.2m，仓顶锥顶平台标高34m；平堆大豆高度23米，单仓仓容1万吨；钢筋混凝土锥壳顶盖，采用伞状辐射钢桁架式模板支撑法施工。",
-      "span": 0.0,
-      "structure": ""
-    }
-  ]
-}
-
-
-### 项目竣工验收备案 acceptance-filing
-POST http://localhost:3005/v1/acceptance-filing/upsert
-Content-Type: application/json
-Access-Token: {{Access-Token}}
-
-{
-  "proj_name": "金钟·定王台8-9＃、16＃楼、20-21＃、24-27＃楼及地下室",
-  "proj_no": "4304031804120101",
-  "company_name": "河南东顺建设工程有限公司",
-  "social_credit_code": "91410581396069396W",
-  "manager_name": "李登飞",
-  "id_card": "412723**********14",
-  "proj_start_date": "2018-11-03",
-  "scale_desc": "1338.27平方米",
-  "span": 0,
-  "structure": "",
-  "records": [
+      "actual_cost": 683.35,
+      "actual_area": 5545.18,
+      "af_date": "2019-12-05",
+      "af_no": "4304031804120101-JX-003",
+      "cp_no": "4304031804120101-SX-005",
+      "span": 0,
+      "scale_desc": "金钟·定王台8、9、16#楼主楼建筑面积5545.18㎡，建筑层数为3层，建筑高度10.1米，框架结构",
+      "proj_start_date": "2018-04-05",
+      "structure": "框架结构",
+      "data_from": "信息登记",
+      "managers": [
+        {
+          "company_name": "湖南中盛工程有限公司",
+          "social_credit_code": "9143000068951529XE",
+          "manager_name": "杨欣",
+          "id_card": "430602**********95"
+        }
+      ]
+    },
     {
-      "data_level": "A",
-      "actual_cost": 9768.48,
-      "actual_area": 70090.43,
-      "af_date": "2022-06-02",
-      "af_no": "4101822210160001-JX-001",
-      "cp_no": "4101822210160001-SX-001",
-      "scale_desc": ""
-    }
-  ]
-}
-
-### 项目竣工验收备案 acceptance-filing
-POST http://localhost:3005/v1/acceptance-filing/upsert
-Content-Type: application/json
-Access-Token: {{Access-Token}}
-
-{
-  "proj_name": "中国民生银行世纪金源支行及私人银行装修改造工程",
-  "proj_no": "1101082407140001",
-  "company_name": "",
-  "social_credit_code": "",
-  "manager_name": "",
-  "id_card": "",
-  "proj_start_date": "2023-03-23",
-  "scale_desc": "1338.27平方米",
-  "span": 0,
-  "structure": "",
-  "records": [
+      "data_level": "B",
+      "actual_cost": 1348.53,
+      "actual_area": 10942.45,
+      "af_date": "2019-12-05",
+      "af_no": "4304031804120101-JX-002",
+      "cp_no": "4304031804120101-SX-005",
+      "span": 0,
+      "scale_desc": "建筑面积10942.45㎡",
+      "proj_start_date": "2018-04-05",
+      "structure": "框架结构",
+      "data_from": "信息登记",
+      "managers": [
+        {
+          "company_name": "湖南中盛工程有限公司",
+          "social_credit_code": "9143000068951529XE",
+          "manager_name": "杨欣",
+          "id_card": "430602**********95"
+        }
+      ]
+    },
     {
-      "data_level": "A",
-      "actual_cost": 338.26,
-      "actual_area": 1338.27,
-      "af_date": "2023-06-16",
-      "af_no": "1101082407140001-JX-001",
-      "cp_no": "1101082407140001-SX-001"
+      "data_level": "B",
+      "actual_cost": 0,
+      "actual_area": 0,
+      "af_date": "",
+      "af_no": "4304031804120101-JX-001",
+      "cp_no": "4304031804120101-SX-005",
+      "span": 0,
+      "scale_desc": "",
+      "proj_start_date": "",
+      "structure": "",
+      "data_from": "",
+      "managers": [
+        {
+          "company_name": "湖南中盛工程有限公司",
+          "social_credit_code": "9143000068951529XE",
+          "manager_name": "杨欣",
+          "id_card": "430602**********95"
+        },
+        {
+          "company_name": "湖南中盛工程有限公司",
+          "social_credit_code": "9143000068951529XE",
+          "manager_name": "杨欣",
+          "id_card": "430602**********95"
+        }
+      ]
     }
   ]
 }
-

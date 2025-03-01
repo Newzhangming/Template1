@@ -107,6 +107,22 @@ async function setScrapProject() {
   // await Promise.all(promises);
 }
 
+async function setScrapProject2() {
+  const projects = await prisma.project.findMany({
+    select: { id: true, proj_name: true, proj_no: true },
+    // where: { conclusion: null, winning_bidder: { some: { data_level: { equals: 'C' } } } },
+    where: { conclusion: null, data_level: 'C' },
+  });
+  console.log('project:', projects);
+  console.log('project matched count:', projects.length);
+  const projIds = projects.map((item) => item.id);
+  const promises = [];
+  for (const id of projIds) {
+    promises.push(prisma.project.update({ where: { id }, data: { conclusion: 'scrap', remark: '项目数据等级不达标，标记为不可用' } }));
+  }
+  await Promise.all(promises);
+}
+
 async function syncProject() {
   const managerIds = await prisma.project.findMany({
     select: { id: true, proj_name: true, acceptance_filings: { select: { id: true, project: { select: { managers: { select: { manager: { select: { id: true } } } } } } } } },
@@ -153,6 +169,193 @@ async function updateCertStatus() {
   });
 }
 
+async function changeManagerIdCard() {
+  const managers = await prisma.manager1.findMany({
+    select: { id: true, name: true, id_card: true },
+    where: { id_card: { endsWith: 'x' } },
+  });
+
+  console.log('manages===', managers);
+
+  for (const manager of managers) {
+    const promises = [];
+    const oldId = manager.id;
+    const newMgr = await prisma.manager1.findFirst({
+      select: { id: true },
+      where: { id_card: manager.id_card.replace(/x$/, 'X') },
+    });
+    if (newMgr?.id) {
+      // 项目经理与工程项目多对多关系
+      const [oldMgrProj, newMgrProj] = await Promise.all([
+        prisma.managersOnProjects.findMany({ select: { project_id: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.managersOnProjects.findMany({ select: { project_id: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理与工程项目多对多关系====', manager.name, oldMgrProj.length, newMgrProj.length);
+      if (oldMgrProj.length > 0 && newMgrProj.length === 0) {
+        promises.push(prisma.managersOnProjects.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldItem of oldMgrProj) {
+          for (const newItem of newMgrProj) {
+            if (oldItem.project_id === newItem.project_id) {
+              promises.push(prisma.managersOnProjects.delete({ where: { manager_id_project_id: { manager_id: oldId, project_id: oldItem.project_id } } }));
+            } else {
+              promises.push(
+                prisma.managersOnProjects.update({
+                  where: { manager_id_project_id: { manager_id: oldId, project_id: newItem.project_id } },
+                  data: { manager_id: newMgr.id, project_id: newItem.project_id },
+                }),
+              );
+            }
+          }
+        }
+      }
+
+      // 项目经理与施工许可
+      const [oldCPsMgr, newCPsMgr] = await Promise.all([
+        prisma.cPsOnManagers.findMany({ select: { cp_id: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.cPsOnManagers.findMany({ select: { cp_id: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理与施工许可====', manager.name, oldCPsMgr.length, newCPsMgr.length);
+      if (oldCPsMgr.length > 0 && newCPsMgr.length === 0) {
+        promises.push(prisma.cPsOnManagers.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldItem of oldCPsMgr) {
+          for (const newItem of newCPsMgr) {
+            if (oldItem.cp_id === newItem.cp_id) {
+              promises.push(prisma.cPsOnManagers.delete({ where: { cp_id_manager_id: { manager_id: oldId, cp_id: oldItem.cp_id } } }));
+            } else {
+              promises.push(
+                prisma.cPsOnManagers.update({
+                  where: { cp_id_manager_id: { manager_id: oldId, cp_id: newItem.cp_id } },
+                  data: { manager_id: newMgr.id, cp_id: newItem.cp_id },
+                }),
+              );
+            }
+          }
+        }
+      }
+
+      // 项目经理竣工验收备案
+      const [oldAfsMgr, newAfsMgr] = await Promise.all([
+        prisma.aFsOnManagers.findMany({ select: { af_id: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.aFsOnManagers.findMany({ select: { af_id: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理竣工验收备案====', manager.name, oldAfsMgr.length, newAfsMgr.length);
+      if (oldAfsMgr.length > 0 && newAfsMgr.length === 0) {
+        promises.push(prisma.aFsOnManagers.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldItem of oldAfsMgr) {
+          for (const newItem of newAfsMgr) {
+            if (oldItem.af_id === newItem.af_id) {
+              promises.push(prisma.aFsOnManagers.delete({ where: { af_id_manager_id: { manager_id: oldId, af_id: oldItem.af_id } } }));
+            } else {
+              promises.push(
+                prisma.aFsOnManagers.update({
+                  where: { af_id_manager_id: { manager_id: oldId, af_id: newItem.af_id } },
+                  data: { manager_id: newMgr.id, af_id: newItem.af_id },
+                }),
+              );
+            }
+          }
+        }
+      }
+
+      // 项目经理与公司多对多关系
+      const [oldMgrCom, newMgrCom] = await Promise.all([
+        prisma.managersOnCompanies.findMany({ select: { company_id: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.managersOnCompanies.findMany({ select: { company_id: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理与公司多对多关系====', manager.name, oldMgrCom.length, newMgrCom.length);
+      if (oldMgrCom.length > 0 && newMgrCom.length === 0) {
+        promises.push(prisma.managersOnCompanies.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldItem of oldMgrCom) {
+          for (const newItem of newMgrCom) {
+            if (oldItem.company_id === newItem.company_id) {
+              promises.push(prisma.managersOnCompanies.delete({ where: { manager_id_company_id: { manager_id: oldId, company_id: oldItem.company_id } } }));
+            } else {
+              promises.push(
+                prisma.managersOnCompanies.update({
+                  where: { manager_id_company_id: { manager_id: oldId, company_id: newItem.company_id } },
+                  data: { manager_id: newMgr.id, company_id: newItem.company_id },
+                }),
+              );
+            }
+          }
+        }
+      }
+
+      // 项目招投标信息表;
+      promises.push(prisma.winningBidder.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+
+      // 项目经理业绩技术指标表
+      const [oldMgrKPI, newMgrKPI] = await Promise.all([
+        prisma.managerTechKPI.findMany({ select: { id: true, kpi_no: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.managerTechKPI.findMany({ select: { id: true, kpi_no: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理业绩技术指标表====', manager.name, oldMgrKPI.length, newMgrKPI.length);
+      if (oldMgrKPI.length > 0 && newMgrKPI.length === 0) {
+        promises.push(prisma.managerTechKPI.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldItem of oldMgrKPI) {
+          for (const newItem of newMgrKPI) {
+            if (oldItem.kpi_no === newItem.kpi_no) {
+              promises.push(prisma.managerTechKPI.delete({ where: { id: oldItem.id } }));
+            } else {
+              promises.push(prisma.managerTechKPI.update({ where: { id: oldItem.id }, data: { manager_id: newMgr.id } }));
+            }
+          }
+        }
+      }
+
+      // 项目经理经历
+      const [oldMgrExp, newMgrExp] = await Promise.all([
+        prisma.managerExperience.findMany({ select: { id: true, company_id: true, cert_id: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.managerExperience.findMany({ select: { id: true, company_id: true, cert_id: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理经历====', manager.name, oldMgrExp.length, newMgrExp.length);
+      if (oldMgrExp.length > 0 && newMgrExp.length === 0) {
+        promises.push(prisma.managerExperience.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldExp of oldMgrExp) {
+          for (const newExp of newMgrExp) {
+            if (oldExp.company_id === newExp.company_id && oldExp.cert_id === newExp.cert_id) {
+              promises.push(prisma.managerExperience.delete({ where: { id: oldExp.id } }));
+            } else {
+              promises.push(prisma.managerExperience.update({ where: { id: oldExp.id }, data: { manager_id: newMgr.id } }));
+            }
+          }
+        }
+      }
+
+      // 施工许可
+      promises.push(prisma.constructionPermit.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      // 项目经理证书
+      const [oldMgrCert, newMgrCert] = await Promise.all([
+        prisma.managerCert.findMany({ select: { id: true, cert_name: true, manager_id: true }, where: { manager_id: oldId } }),
+        prisma.managerCert.findMany({ select: { id: true, cert_name: true, manager_id: true }, where: { manager_id: newMgr.id } }),
+      ]);
+      console.log('项目经理证书====', manager.name, oldMgrCert.length, newMgrCert.length);
+      if (oldMgrCert.length > 0 && newMgrCert.length === 0) {
+        promises.push(prisma.managerCert.updateMany({ where: { manager_id: oldId }, data: { manager_id: newMgr.id } }));
+      } else {
+        for (const oldCert of oldMgrCert) {
+          for (const newCert of newMgrCert) {
+            if (oldCert.cert_name === newCert.cert_name) {
+              promises.push(prisma.managerCert.delete({ where: { id: oldCert.id } }));
+            } else {
+              promises.push(prisma.managerCert.update({ where: { id: oldCert.id }, data: { manager_id: newMgr.id } }));
+            }
+          }
+        }
+      }
+    }
+
+    await Promise.all(promises);
+    await prisma.manager1.delete({ where: { id: oldId } });
+  }
+}
+
 async function main() {
   await Promise.all([
     // 用户
@@ -160,9 +363,11 @@ async function main() {
     // syncProject(),
     // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行
     // countMgrProjects(),
+    // setScrapProject2(),
     // initProjectTechKpi(),
     // setScrapProject(),
-    updateCertStatus(),
+    // updateCertStatus(),
+    changeManagerIdCard(),
   ]);
 }
 

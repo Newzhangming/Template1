@@ -92,11 +92,34 @@ export class ManagerController {
     }
   }
 
+  public async noLendingTo(c: Context) {
+    try {
+      const { pageIndex = 1, pageSize = 10 } = c.req.query();
+      const where: Prisma.Manager1WhereInput = { deleted: 'no', lending_no: { not: { equals: null } }, lending_to: { equals: null } };
+      const prismaArgs: Prisma.Manager1FindManyArgs = {
+        select: { id: true, name: true, lending_no: true },
+        where,
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+      };
+      const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
+      return c.json({ total, data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
+      console.error(`Error getting managers: ${e}`);
+      return c.json({ msg: e }, 500);
+    }
+  }
+
   public async noCertNames(c: Context) {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       const where: Prisma.Manager1WhereInput = { cert_name: { equals: null }, id_card: { not: { equals: '--' } }, cert_status: { equals: null } };
-      const prismaArgs: Prisma.Manager1FindManyArgs = { select: { id: true, name: true, id_card: true, cert_name: true }, where, skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize) };
+      const prismaArgs: Prisma.Manager1FindManyArgs = {
+        select: { id: true, name: true, id_card: true, cert_name: true, lending_no: true },
+        where,
+        skip: getSkip(pageIndex, getTake(pageSize)),
+        take: getTake(pageSize),
+      };
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {

@@ -45,7 +45,7 @@ const certSchema = z.object({
 export const upsertSchema = z.object({
   name: z.string({ required_error: '项目经理姓名是必填项' }).trim().min(2, '姓名最少是2个字'),
 
-  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
+  id_card: z.string({ required_error: '身份证号是必填项' }).toUpperCase().trim().min(18, '身份证号长度为18位').toUpperCase(),
 
   gender: z.string().trim().optional(),
 
@@ -83,7 +83,7 @@ export const upsertSchema = z.object({
 export const upsertV2Schema = z.object({
   name: z.string({ required_error: '项目经理姓名是必填项' }).trim().min(2, '姓名最少是2个字'),
 
-  id_card: z.string({ required_error: '身份证号是必填项' }).trim().min(18, '身份证号长度为18位').toUpperCase(),
+  id_card: z.string({ required_error: '身份证号是必填项' }).trim().toUpperCase().min(18, '身份证号长度为18位').toUpperCase(),
 
   // 挂证信息：宏益坤（山东）建筑工程有限公司
   lending_to: z.string().trim().min(1, { message: 'lending_to cannot be empty' }),
@@ -104,6 +104,9 @@ export const patchV2Schema = z.object({
 
   lending_no: z.string().trim().optional(),
 
+  // 挂证信息：宏益坤（山东）建筑工程有限公司
+  lending_to: z.string().trim().optional(),
+
   deleted: z.string().trim().optional(),
 });
 
@@ -119,7 +122,7 @@ export const findFirstSchema = z
   .object({
     id: z.string().trim().optional(),
     name: z.string().trim().optional(),
-    id_card: z.string().trim().optional(),
+    id_card: z.string().trim().toUpperCase().optional(),
   })
   .refine(
     (data) => {

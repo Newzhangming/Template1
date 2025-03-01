@@ -13,7 +13,7 @@ const recordSchema = z.object({
   manager_name: z.string({ required_error: '项目经理姓名不能为空' }).trim().optional(),
 
   // 项目经理身份证号码
-  id_card: z.string({ required_error: '项目经理身份证号码不能为空' }).trim().optional(),
+  id_card: z.string({ required_error: '项目经理身份证号码不能为空' }).toUpperCase().trim().optional(),
 });
 
 export const upsertSchema = z.object({

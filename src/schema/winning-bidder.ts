@@ -30,7 +30,7 @@ export const upsertSchema = z.object({
   manager_name: z.string().trim().optional(),
 
   // 项目经理身份证
-  manager_id_card: z.string().trim().optional(),
+  manager_id_card: z.string().trim().toUpperCase().optional(),
 
   // 施工公司名称
   company_name: z.string().trim().optional(),

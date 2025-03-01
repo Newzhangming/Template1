@@ -75,9 +75,7 @@ app.post('/v1/contract/upsert', checkAccess, contract.upsert);
 app.post('/v1/construction-permit/upsert', checkAccess, cpController.upsert);
 
 // 项目竣工验收备案
-app.post('/v3/acceptance-filing/upsert', checkAccess, afController.upsertV3);
-app.post('/v2/acceptance-filing/upsert', checkAccess, afController.upsertV2);
-app.post('/v1/acceptance-filing/upsert', checkAccess, afController.upsert);
+app.post('/v2/acceptance-filing/upsert', checkAccess, afController.upsert);
 
 // 项目业绩技术指标
 app.post('/v2/project-tech-kpi/upsert', checkAccess, projTechKpi.upsertV2);
@@ -100,6 +98,8 @@ app.patch('/v1/manager', checkAccess, manager.patch);
 app.patch('/v2/manager', checkAccess, manager.patchV2);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/manager/no_cert_names', checkAccess, manager.noCertNames);
+// RPA 使用，不能使用 auth 验证
+app.get('/v1/manager/no-lending-to', checkAccess, manager.noLendingTo);
 
 // 施工单位
 app.get('/v1/companies', checkAccess, checkToken, company.findMany);
