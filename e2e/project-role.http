@@ -1,0 +1,12 @@
+### 获取单条业绩类别信息
+GET http://localhost:{{port}}/v1/project-role?id=860a5249-7b8f-449c-9de7-c8ca3ee6e855
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+
+### 获取多条业绩类别信息
+GET http://localhost:{{port}}/v1/project-roles?area_id=11d1474e-34ec-45f9-b98e-e52308a6b2b5&pageIndex=1&pageSize=10
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}

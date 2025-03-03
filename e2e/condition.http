@@ -1,0 +1,12 @@
+### 获取单条业绩类别信息
+GET http://localhost:{{port}}/v1/condition?id=fab6440f-15b4-4f86-9859-339d208f5c44
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+
+### 获取多条业绩类别信息
+GET http://localhost:{{port}}/v1/conditions?area_id=11d1474e-34ec-45f9-b98e-e52308a6b2b5&role_id=a3e31678-b828-4978-969c-8b95948bb0e3&pageIndex=1&pageSize=10
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}

@@ -1,0 +1,12 @@
+### 获取单条地区信息
+GET http://localhost:{{port}}/v1/area?id=274e5fc3-3668-48ec-a3e2-90ad76f99ce1
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+
+### 获取多条地区信息
+GET http://localhost:{{port}}/v1/areas?pageIndex=1&pageSize=10
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}

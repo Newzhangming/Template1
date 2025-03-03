@@ -15,6 +15,60 @@ enum DataLevel {
   D
 }
 
+// 用人条件
+model Condition {
+  id      String  @id @default(uuid())
+  content String
+  desc    String?
+  role_id String?
+  area_id String?
+
+  sort       Int      @default(0)
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  area Area?        @relation(fields: [area_id], references: [id])
+  role ProjectRole? @relation(fields: [role_id], references: [id])
+
+  @@map("condition")
+}
+
+// 项目角色
+model ProjectRole {
+  id       String @id @default(uuid())
+  name     String // 钢结构技术负责人，单B级房建技术负责人等
+  area_id  String
+  duration Int    @default(0) // 4个月
+  amount   Int    @default(0) // 5万+
+
+  sort       Int      @default(0)
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  area       Area?       @relation(fields: [area_id], references: [id])
+  conditions Condition[] // 用人条件：江西可以用的双B业绩，带业绩期间社保
+
+  @@map("project_role")
+}
+
+// 用人地区：江西、湖南、浙江等
+model Area {
+  id   String @id @default(uuid())
+  name String @unique
+
+  roles      ProjectRole[] // 需要的项目角色：单B级房建技术负责人，市政B级技术负责人等
+  conditions Condition[] // 用人条件：江西可以用的双B业绩，带业绩期间社保
+
+  sort       Int      @default(0)
+  deleted    String   @default("no")
+  created_at DateTime @default(now()) @db.Timestamptz
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@map("area")
+}
+
 model User {
   id         String   @id @default(uuid())
   name       String   @unique()

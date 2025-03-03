@@ -3,12 +3,15 @@ import { poweredBy } from 'hono/powered-by';
 import { secureHeaders } from 'hono/secure-headers';
 
 import { AcceptanceFilingController } from '../controllers/acceptance-filing.ts';
+import { AreaController } from '../controllers/area.ts';
 import { CompanyController } from '../controllers/company.ts';
+import { ConditionController } from '../controllers/condition.ts';
 import { ConstructionPermitController } from '../controllers/construction-permit.ts';
 import { ContractController } from '../controllers/contract.ts';
 import { FastGPTController } from '../controllers/fastgpt.ts';
 import { ManagerController } from '../controllers/manager.ts';
 import { ProjectController } from '../controllers/project.ts';
+import { ProjectRoleController } from '../controllers/project-role.ts';
 import { ProjectTechKpiController } from '../controllers/project-tech-kpi.ts';
 import { TaskController } from '../controllers/task.ts';
 import { UserController } from '../controllers/user.ts';
@@ -22,12 +25,15 @@ app.use(secureHeaders());
 app.use(poweredBy());
 
 const afController = new AcceptanceFilingController();
+const area = new AreaController();
 const company = new CompanyController();
+const condition = new ConditionController();
 const cpController = new ConstructionPermitController();
 const contract = new ContractController();
 const fastGPT = new FastGPTController();
 const manager = new ManagerController();
 const project = new ProjectController();
+const projRole = new ProjectRoleController();
 const projTechKpi = new ProjectTechKpiController();
 const task = new TaskController();
 const user = new UserController();
@@ -36,6 +42,18 @@ const wbController = new WinningBidderController();
 // 根据 .env 里的配置的 method 与 path 进行匹配，并打印请求体
 app.use('*', payloadLogger);
 app.use('*', counterLogger);
+
+// 用人地区
+app.get('/v1/area', checkAccess, checkToken, area.findFirst);
+app.get('/v1/areas', checkAccess, checkToken, area.findMany);
+
+// 用人单位需要的业绩类别（项目经理在项目中担任的角色）
+app.get('/v1/project-role', checkAccess, checkToken, projRole.findFirst);
+app.get('/v1/project-roles', checkAccess, checkToken, projRole.findMany);
+
+// 用人条件
+app.get('/v1/condition', checkAccess, checkToken, condition.findFirst);
+app.get('/v1/conditions', checkAccess, checkToken, condition.findMany);
 
 // 用户登录
 app.post('/v1/user/login', checkAccess, user.login);

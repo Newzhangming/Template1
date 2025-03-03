@@ -29,6 +29,40 @@ async function initUser() {
   }
 }
 
+async function initArea() {
+  const areas = [
+    { id: '11d1474e-34ec-45f9-b98e-e52308a6b2b5', name: '江西' },
+    { id: '15f27e4b-4d0d-4838-a180-52dd99fbedd1', name: '湖南' },
+    { id: '451b37e4-5d0d-44ab-8ded-f79a2902cfda', name: '浙江' },
+    { id: 'e6d89c1a-0125-4808-aae5-9f76162c6ea3', name: '山东' },
+    { id: '274e5fc3-3668-48ec-a3e2-90ad76f99ce1', name: '北京' },
+  ];
+  const promises = [];
+  for (const item of areas) {
+    promises.push(prisma.area.upsert({ where: item, update: item, create: item }));
+  }
+  await Promise.all(promises);
+}
+
+async function initProjectRole() {
+  const roles = [
+    { id: 'bc864c20-f7b0-4023-97cc-f45acd1a8ccb', area_id: '11d1474e-34ec-45f9-b98e-e52308a6b2b5', name: '钢结构技术负责人', duration: 4, amount: 8 }, // 江西
+    { id: '860a5249-7b8f-449c-9de7-c8ca3ee6e855', area_id: '11d1474e-34ec-45f9-b98e-e52308a6b2b5', name: '双B房建带业绩挂项目(一年)', duration: 12, amount: 7 }, // 江西
+    { id: 'a3e31678-b828-4978-969c-8b95948bb0e3', area_id: '11d1474e-34ec-45f9-b98e-e52308a6b2b5', name: '市政B级技术负责人', duration: 4, amount: 15 }, // 江西
+    { id: '78416955-9bbc-4791-9973-f5a09f14d037', area_id: '15f27e4b-4d0d-4838-a180-52dd99fbedd1', name: '单B级房建技术负责人', duration: 4, amount: 7 }, // 湖南
+    { id: '4f405260-0744-41dd-b4f1-ba20f3ccd1c8', area_id: '15f27e4b-4d0d-4838-a180-52dd99fbedd1', name: '市政C级技术负责人', duration: 4, amount: 12 }, // 湖南
+    { id: '9a3295dd-b93b-4c4c-9975-7d5dfaaddac5', area_id: '451b37e4-5d0d-44ab-8ded-f79a2902cfda', name: '双B房建技术负责人', duration: 3, amount: 12 }, // 浙江
+    { id: '61c1f57a-98f6-4995-9391-3f65510e1605', area_id: 'e6d89c1a-0125-4808-aae5-9f76162c6ea3', name: '市政+房建B级技术负责人', duration: 1, amount: 5 }, // 山东
+    { id: '009c47bf-3c8d-4e68-8d57-9e2ceb5d6c12', area_id: '274e5fc3-3668-48ec-a3e2-90ad76f99ce1', name: '市政+房建B级技术负责人', duration: 3, amount: 10 }, // 北京
+  ];
+
+  const promises = [];
+  for (const item of roles) {
+    promises.push(prisma.projectRole.upsert({ where: { id: item.id }, update: item, create: item }));
+  }
+  await Promise.all(promises);
+}
+
 // 统计每个经理的个人业绩数量，并将结果更新到manager表中的proj_count字段中。
 async function countMgrProjects() {
   const managers = await prisma.manager1.findMany({
@@ -360,6 +394,8 @@ async function main() {
   await Promise.all([
     // 用户
     // initUser(),
+    initArea(),
+    initProjectRole(),
     // syncProject(),
     // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行
     // countMgrProjects(),
@@ -367,7 +403,7 @@ async function main() {
     // initProjectTechKpi(),
     // setScrapProject(),
     // updateCertStatus(),
-    changeManagerIdCard(),
+    // changeManagerIdCard(),
   ]);
 }
 
