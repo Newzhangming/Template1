@@ -52,7 +52,7 @@ export class ConditionController {
 
       const [result, total] = await Promise.all([prisma.condition.findMany(prismaArgs), prisma.condition.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 10);
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {

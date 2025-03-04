@@ -97,17 +97,6 @@ export class AcceptanceFilingController {
                 // 添加项目经理与竣工公司关联
                 const manager_id_company_id = { manager_id, company_id };
                 promises.push(prisma.managersOnCompanies.upsert({ select: { assigned_at: true }, where: { manager_id_company_id }, create: manager_id_company_id, update: manager_id_company_id }));
-
-                // 添加项目经理与自己做过的工程项目经验关联
-                const mgrExpData = { company_id, manager_id, start_date: afData.proj_start_date, end_date: afData.af_date, desc: afData.scale_desc };
-                const experiences = await prisma.managerExperience.findMany({ select: { id: true }, where: { company_id, manager_id } });
-                if (experiences.length) {
-                  for (const { id } of experiences) {
-                    promises.push(prisma.managerExperience.update({ select: { id: true }, where: { id }, data: mgrExpData }));
-                  }
-                } else {
-                  promises.push(prisma.managerExperience.create({ data: mgrExpData }));
-                }
               }
 
               if (proj_id && company_id) {

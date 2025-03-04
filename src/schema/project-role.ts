@@ -5,7 +5,7 @@ export const listSelect: Prisma.ProjectRoleSelect = {
   name: true,
   duration: true,
   amount: true,
-  area: { select: { name: true } },
+  area: { select: { id: true, name: true } },
 };
 
 export const firstSelect: Prisma.ProjectRoleSelect = {

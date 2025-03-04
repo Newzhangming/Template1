@@ -39,7 +39,7 @@ const certSchema = z.object({
   valid_date_3: z.string().trim().optional(),
 
   // 项目经理证书注册轨迹
-  experiences: z.array(recordSchema),
+  experiences: z.array(recordSchema).optional(),
 });
 
 export const upsertSchema = z.object({
@@ -87,6 +87,9 @@ export const upsertV2Schema = z.object({
 
   // 挂证信息：宏益坤（山东）建筑工程有限公司
   lending_to: z.string().trim().min(1, { message: 'lending_to cannot be empty' }),
+
+  // 四库一平台的ID：002303160119970520
+  source_id: z.string().trim().optional(),
 
   certs: z.array(certSchema),
 });

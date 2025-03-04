@@ -52,7 +52,7 @@ export class AreaController {
 
       const [result, total] = await Promise.all([prisma.area.findMany(prismaArgs), prisma.area.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 10);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 100);
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {

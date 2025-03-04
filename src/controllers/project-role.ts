@@ -33,7 +33,7 @@ export class ProjectRoleController {
   public async findMany(c: Context) {
     try {
       const { area_id, name, pageIndex = 1, pageSize = 10 } = c.req.query();
-      const rdsKey = `projectRole:${name}-${pageIndex}-${pageSize}`;
+      const rdsKey = `project_role:${area_id}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -54,7 +54,7 @@ export class ProjectRoleController {
 
       const [result, total] = await Promise.all([prisma.projectRole.findMany(prismaArgs), prisma.projectRole.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Bun.env.REDIS_CACHE_EXPIRE!);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 10);
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {

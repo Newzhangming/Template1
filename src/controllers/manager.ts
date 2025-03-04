@@ -432,28 +432,30 @@ export class ManagerController {
 
       const name = data.name;
       const id_card = data.id_card;
-      const lending_to = data.lending_to;
+      const lending_to = data.lending_to || undefined;
+      const source_id = data.source_id || undefined;
       const certs = data.certs || [];
+      // 注意：这一行 lending_no 是为了补充到老数据表(manager1)里，新的lending_no写在managerCert表里了
+      const lending_no = certs?.[0]?.lending_no || undefined;
 
-      const manager = await prisma.manager1.upsert({
-        where: { name_id_card: { name, id_card } },
-        update: { name, id_card, lending_to },
-        create: { name, id_card, lending_to },
-        select: { id: true },
-      });
+      const name_id_card = { name, id_card };
+      const cert_status = source_id || lending_to || certs.length ? '有效' : undefined;
+      const deleted = source_id || lending_to || certs.length ? 'no' : undefined;
+      const mgrData = { ...name_id_card, lending_to, lending_no, source_id, gender: getGender(id_card), cert_status, deleted };
+      const manager = await prisma.manager1.upsert({ where: { name_id_card }, update: mgrData, create: mgrData, select: { id: true } });
 
       for (const cert of certs) {
         if (cert.cert_name) {
           const company = await prisma.company.upsert({ where: { name: cert.company_name }, update: { name: cert.company_name }, create: { name: cert.company_name }, select: { id: true } });
 
           const managerCertData = {
-            cert_name: cert.cert_name,
-            lending_no: cert.lending_no,
-            major: cert.major,
+            cert_name: cert.cert_name || undefined,
+            lending_no: cert.lending_no || undefined,
+            major: cert.major || undefined,
             valid_date: toDate(cert.valid_date),
-            major_2: cert.major_2,
+            major_2: cert.major_2 || undefined,
             valid_date_2: toDate(cert.valid_date_2),
-            major_3: cert.major_3,
+            major_3: cert.major_3 || undefined,
             valid_date_3: toDate(cert.valid_date_3),
             manager_id: manager.id,
             company_id: company.id,
@@ -462,18 +464,20 @@ export class ManagerController {
           const mgrCertWhere = { manager_id_cert_name: { manager_id: manager.id, cert_name: cert.cert_name } };
           const managerCert = await prisma.managerCert.upsert({ create: managerCertData, update: managerCertData, where: mgrCertWhere });
 
-          const newExperiences = transformJson(cert.experiences);
-          for (const experience of newExperiences) {
-            const expData = {
-              manager_id: manager.id,
-              company_id: company.id,
-              cert_id: managerCert.id,
-              start_date: toNullableDate(experience.start_date),
-              end_date: toNullableDate(experience.end_date),
-              desc: experience.desc,
-            };
-            const mgrWhere = { company_id_manager_id_cert_id: { company_id: company.id, manager_id: manager.id, cert_id: managerCert.id } };
-            await prisma.managerExperience.upsert({ create: expData, update: expData, where: mgrWhere });
+          if (Array.isArray(cert.experiences) && cert.experiences.length) {
+            const newExperiences = transformJson(cert.experiences);
+            for (const experience of newExperiences) {
+              const expData = {
+                manager_id: manager.id,
+                company_id: company.id,
+                cert_id: managerCert.id,
+                start_date: toNullableDate(experience.start_date),
+                end_date: toNullableDate(experience.end_date),
+                desc: experience.desc,
+              };
+              const mgrWhere = { company_id_manager_id_cert_id: { company_id: company.id, manager_id: manager.id, cert_id: managerCert.id } };
+              await prisma.managerExperience.upsert({ create: expData, update: expData, where: mgrWhere });
+            }
           }
         }
       }
