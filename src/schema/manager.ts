@@ -194,8 +194,31 @@ export const firstSelect: Prisma.Manager1Select = {
   cert_name: true,
   cert_status: true,
   lending_no: true,
-  lending_to: true,
   source_id: true,
+  certs: {
+    select: {
+      id: true,
+      cert_name: true,
+      lending_no: true,
+      major: true,
+      valid_date: true,
+      company: { select: { id: true, name: true } },
+      experiences: {
+        select: {
+          id: true,
+          start_date: true,
+          end_date: true,
+          desc: true,
+          company_id: true,
+          company: { select: { id: true, name: true } },
+        },
+      },
+      major_2: true,
+      valid_date_2: true,
+      major_3: true,
+      valid_date_3: true,
+    },
+  },
   projects: {
     select: {
       project: {

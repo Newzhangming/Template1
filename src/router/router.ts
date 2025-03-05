@@ -54,6 +54,7 @@ app.get('/v1/project-roles', checkAccess, checkToken, projRole.findMany);
 // 用人条件
 app.get('/v1/condition', checkAccess, checkToken, condition.findFirst);
 app.get('/v1/conditions', checkAccess, checkToken, condition.findMany);
+app.delete('/v1/condition', checkAccess, checkToken, condition.delete);
 
 // 用户登录
 app.post('/v1/user/login', checkAccess, user.login);

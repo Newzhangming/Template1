@@ -1,4 +1,10 @@
 ### 获取单条业绩类别信息
+DELETE http://localhost:{{port}}/v1/condition?id=80c3239b-7756-4147-8035-d2da49d31e19
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+Authorization: {{Authorization}}
+
+### 获取单条业绩类别信息
 GET http://localhost:{{port}}/v1/condition?id=fab6440f-15b4-4f86-9859-339d208f5c44
 Content-Type: application/json
 Access-Token: {{Access-Token}}

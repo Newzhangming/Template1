@@ -185,7 +185,7 @@ model ManagerExperience {
   company_id String?
 
   cert    ManagerCert? @relation(fields: [cert_id], references: [id])
-  cert_id String?
+  cert_id String?      @default("")
 
   start_date DateTime? // 开始时间
   end_date   DateTime? // 结束时间
@@ -197,7 +197,7 @@ model ManagerExperience {
   manager    Manager1? @relation(fields: [manager_id], references: [id])
   manager_id String?
 
-  @@unique([company_id, manager_id, cert_id])
+  @@unique([manager_id, cert_id, start_date])
   @@map("manager_experience")
 }
 

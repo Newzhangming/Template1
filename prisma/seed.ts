@@ -390,12 +390,62 @@ async function changeManagerIdCard() {
   }
 }
 
+// 湖南省的用人要求是：项目数据等级为A或B就行
+async function queryForHunan() {
+  const managers = await prisma.manager1.findMany({
+    select: { id: true, name: true, id_card: true, lending_no: true },
+    where: {
+      major: { equals: '工程监理' },
+      projects: {
+        some: {
+          project: {
+            total_area: { gt: 60000 },
+            data_level: { in: ['A', 'B'] },
+          },
+        },
+      },
+    },
+  });
+  console.log(managers.length);
+}
+
+// 查询前 100 条没有 source_id 的项目
+async function querySourceIdIsNull() {
+  const projects = await prisma.project.findMany({
+    select: { proj_name: true },
+    where: { source_id: null },
+    skip: 0,
+    take: 100,
+  });
+  const promises = [];
+  for (const project of projects) {
+    promises.push(
+      prisma.task.update({
+        where: { proj_name: project.proj_name.trim() },
+        data: {
+          proj_base: 0,
+          proj_wb: 0,
+          proj_contract: 0,
+          proj_permit: 0,
+          proj_af: 0,
+          rpa_account: null,
+          status: '未开始',
+          sort: 25,
+        },
+      }),
+    );
+  }
+  await Promise.all(promises);
+}
+
 async function main() {
   await Promise.all([
     // 用户
     // initUser(),
-    initArea(),
-    initProjectRole(),
+    // queryForHunan(),
+    // querySourceIdIsNull(),
+    // initArea(),
+    // initProjectRole(),
     // syncProject(),
     // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行
     // countMgrProjects(),

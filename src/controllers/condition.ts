@@ -4,7 +4,9 @@ import type { Context } from 'hono';
 import prisma from '../client/prisma';
 import type { Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
+import { IdSchema } from '../schema/common.ts';
 import { firstSelect, listSelect } from '../schema/condition.ts';
+import { removeScanKeys } from '../utils/cache.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 
 export class ConditionController {
@@ -55,6 +57,23 @@ export class ConditionController {
         await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 10);
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
+    } catch (e: unknown) {
+      console.error(`Error getting companies: ${e}`);
+      return c.json({ msg: e }, 500);
+    }
+  }
+
+  public async delete(c: Context) {
+    try {
+      const { id } = c.req.query();
+      const { success, error } = IdSchema.safeParse({ id });
+      if (!success) {
+        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
+      }
+
+      const [result] = await Promise.all([prisma.condition.update({ where: { id }, select: { id: true }, data: { deleted: 'yes' } }), removeScanKeys(redis, 'condition:')]);
+
+      return c.json({ data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
       console.error(`Error getting companies: ${e}`);
       return c.json({ msg: e }, 500);
