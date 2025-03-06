@@ -205,7 +205,7 @@ export class CompanyController {
         return c.json({ msg: '请检查该 ID 对应的记录是否存在' }, 404);
       }
 
-      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.CompanyUncheckedUpdateInput;
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => value && value !== '--')) as Prisma.CompanyUncheckedUpdateInput;
 
       const result = await prisma.company.update({ where: { id }, data: patchData });
       if (result) {

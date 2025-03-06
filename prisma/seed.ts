@@ -438,10 +438,23 @@ async function querySourceIdIsNull() {
   await Promise.all(promises);
 }
 
+async function queryManager() {
+  const managers = await prisma.manager1.findMany({
+    select: { name: true, id_card: true },
+    where: {
+      name: { not: { contains: '/' } },
+      id_card: { not: { equals: '--' } },
+      certs: { none: {} },
+    },
+  });
+  console.log('managers.length===', managers.length);
+}
+
 async function main() {
   await Promise.all([
     // 用户
     // initUser(),
+    queryManager(),
     // queryForHunan(),
     // querySourceIdIsNull(),
     // initArea(),

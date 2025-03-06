@@ -154,6 +154,7 @@ export const listSelect: Prisma.Manager1Select = {
   cert_status: true,
   projects: { select: { project: { select: { proj_name: true } } } },
   experiences: { select: { id: true } },
+  certs: { select: { cert_name: true } },
   valid_date: true,
   updated_at: true,
 };

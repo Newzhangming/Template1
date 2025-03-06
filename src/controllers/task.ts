@@ -193,7 +193,7 @@ export class TaskController {
       }
       delete data.action;
 
-      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.TaskUpdateInput;
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => value && value !== '--')) as Prisma.TaskUpdateInput;
 
       const result = await prisma.task.update({ where: { id }, data: { ...updateData, ...patchData }, select: listSelect });
       return c.json({ msg: 'success', data: result }, 200);
@@ -220,7 +220,7 @@ export class TaskController {
         return c.json({ msg: `无法根据任务名「${data.proj_name}」查询到记录` }, 200);
       }
 
-      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.TaskUncheckedUpdateInput & { proj_name_real?: string };
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => value && value !== '--')) as Prisma.TaskUncheckedUpdateInput & { proj_name_real?: string };
       patchData.status = '采集中';
       if (first.proj_base && first.proj_contract && first.proj_permit && first.proj_wb && (first.proj_af || data.proj_af)) {
         patchData.status = '已采完';

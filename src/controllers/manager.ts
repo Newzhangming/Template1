@@ -132,7 +132,9 @@ export class ManagerController {
   public async findManyDeformity(c: Context) {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
-      const where: Prisma.Manager1WhereInput = { proj_count: { gt: 0 }, name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
+      // 原来的查询条件
+      // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
+      const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
       const select = { id: true, name: true, id_card: true, updated_at: true };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { updated_at: 'asc' } };
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
@@ -229,7 +231,7 @@ export class ManagerController {
       }
       const body: ManagerV2Patch = await c.req.json();
       const { data } = patchV2Schema.safeParse(body);
-      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => value && value !== '--')) as Prisma.Manager1UncheckedUpdateInput;
+      const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => value && value !== '--')) as Prisma.Manager1UncheckedUpdateInput;
       const result = await prisma.manager1.update({ where: { id }, data: patchData });
       if (result) {
         const rdsKey = `manager:id-${id || ''}`;
@@ -377,7 +379,7 @@ export class ManagerController {
       delete data.records;
       data.gender = getGender(data.id_card);
 
-      const update = Object.fromEntries(Object.entries({ ...data }).filter(([_, value]) => !!value)) as Prisma.Manager1UncheckedUpdateInput;
+      const update = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => !!value)) as Prisma.Manager1UncheckedUpdateInput;
       const valid_date = toDate(data.valid_date);
 
       const prismaArgs: Prisma.Manager1UpsertArgs = {
