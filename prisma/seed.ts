@@ -78,6 +78,23 @@ async function countMgrProjects() {
   await Promise.all(promises);
 }
 
+// 项目经理个人业绩技术指标
+async function countMgrTechKPI() {
+  const managers = await prisma.manager1.findMany({
+    select: { id: true, mgr_tech_kpis: { select: { id: true } } },
+    where: { proj_count: { gt: 0 } }, // 如果要统计全部，就注释这个where条件即可
+  });
+  console.log('managers.length===', managers.length);
+  const promises = [];
+  for (const manager of managers) {
+    if (manager.mgr_tech_kpis.length > 0) {
+      promises.push(prisma.manager1.update({ where: { id: manager.id }, data: { tech_kpi_count: manager.mgr_tech_kpis.length } }));
+    }
+  }
+  console.log('promises.length----', promises.length);
+  await Promise.all(promises);
+}
+
 // project tech kpi
 async function initProjectTechKpi() {
   const techKpi = await prisma.projectTechKPI.findMany({
@@ -414,14 +431,17 @@ async function querySourceIdIsNull() {
   const projects = await prisma.project.findMany({
     select: { proj_name: true },
     where: { source_id: null },
-    skip: 0,
-    take: 100,
+    skip: 2,
+    take: 200,
   });
   const promises = [];
   for (const project of projects) {
+    const proj_name = project.proj_name.trim();
+    const check = await prisma.task.findFirst({ where: { proj_name } });
+    if (!check) continue;
     promises.push(
       prisma.task.update({
-        where: { proj_name: project.proj_name.trim() },
+        where: { proj_name },
         data: {
           proj_base: 0,
           proj_wb: 0,
@@ -438,6 +458,7 @@ async function querySourceIdIsNull() {
   await Promise.all(promises);
 }
 
+// 查询没有证书的项目经理(certs为空)
 async function queryManager() {
   const managers = await prisma.manager1.findMany({
     select: { name: true, id_card: true },
@@ -454,14 +475,15 @@ async function main() {
   await Promise.all([
     // 用户
     // initUser(),
-    queryManager(),
+    // queryManager(),
     // queryForHunan(),
     // querySourceIdIsNull(),
     // initArea(),
     // initProjectRole(),
     // syncProject(),
-    // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行
     // countMgrProjects(),
+    // countMgrTechKPI(),
+    // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行
     // setScrapProject2(),
     // initProjectTechKpi(),
     // setScrapProject(),

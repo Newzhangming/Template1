@@ -64,8 +64,8 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const { name, id_card, proj_count, cert_name, pageIndex = 1, pageSize = 10 } = c.req.query();
-      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${cert_name}-${pageIndex}-${pageSize}`;
+      const { name, id_card, proj_count, cert_name, cert_status, tech_kpi_count, pageIndex = 1, pageSize = 10 } = c.req.query();
+      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -73,10 +73,15 @@ export class ManagerController {
       }
 
       const where: Prisma.Manager1WhereInput = {};
-      if (name) where.name = { contains: name };
-      if (id_card) where.id_card = id_card;
+      if (name) where.name = { contains: name.trim() };
+      if (id_card) where.id_card = id_card.trim();
       if (proj_count) where.proj_count = { gte: Number(proj_count) || 1 };
-      if (cert_name) where.cert_name = { contains: cert_name };
+      if (cert_name) where.cert_name = { contains: cert_name.trim() };
+      if (cert_status) {
+        where.cert_status = { equals: cert_status.trim() };
+        if (cert_status === '待查') where.cert_status = { equals: null };
+      }
+      if (tech_kpi_count) where.tech_kpi_count = { gte: Number(tech_kpi_count.trim()) || 1 };
 
       const orderBy: Prisma.Manager1OrderByWithRelationInput = { updated_at: 'desc' };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select: listSelect, where, orderBy };
