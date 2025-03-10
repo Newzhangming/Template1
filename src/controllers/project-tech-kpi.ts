@@ -57,8 +57,8 @@ export class ProjectTechKpiController {
         for (const item of data.records) {
           if (item.manager_name && item.manager_id_card && item.manager_id_card !== '--') {
             const name_id_card = { name: item.manager_name, id_card: item.manager_id_card };
-            const gender = getGender(item.manager_id_card);
-            const manager = await prisma.manager1.upsert({ select: { id: true }, where: { name_id_card }, create: { ...name_id_card, gender }, update: { ...name_id_card, gender } });
+            const mgrData = { ...name_id_card, gender: getGender(item.manager_id_card), tech_kpi_count: data.records.length };
+            const manager = await prisma.manager1.upsert({ select: { id: true }, where: { name_id_card }, create: mgrData, update: mgrData });
 
             const manager_id_project_id = { manager_id: manager.id, project_id: proj_id };
             promises.push(prisma.managersOnProjects.upsert({ select: { assigned_at: true }, where: { manager_id_project_id }, create: manager_id_project_id, update: manager_id_project_id }));

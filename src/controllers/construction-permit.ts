@@ -24,7 +24,7 @@ export class ConstructionPermitController {
       update.scale_desc = data.scale_desc && data.scale_desc !== '--' ? data.scale_desc : undefined;
       update.span = data.span || 0;
 
-      const cp_date = toNullableDate(data?.cp_date);
+      const cp_date = toNullableDate(data?.cp_date) || undefined;
       const proj_name = data.proj_name;
       const proj_no = data.proj_no;
       const total_area = data.total_area;

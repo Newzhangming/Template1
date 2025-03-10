@@ -161,6 +161,10 @@ model ManagerCert {
   valid_date_2 DateTime? // 证书有效期2：2027年09月02日
   major_3      String? // 注册专业3：xxx
   valid_date_3 DateTime? // 证书有效期3：xxx
+  major_4      String? // 注册专业4：xxx
+  valid_date_4 DateTime? // 证书有效期4：xxx
+  major_5      String? // 注册专业5：xxx
+  valid_date_5 DateTime? // 证书有效期5：xxx
 
   manager    Manager1? @relation(fields: [manager_id], references: [id])
   manager_id String?
@@ -244,6 +248,7 @@ model Project {
   source_id  String? // 四库一平台的ID
   data_from  String? // 数据来源：历史业绩补录、业务办理或--
   conclusion String? // 项目结论：完美pass、待补充资料pending、不可用scrap
+  date_logic Int       @default(0) // 工程进展日期逻辑: -1 表示不正常，0 表示默认， 1 表示正常
   remark     String? // 备注
 
   deleted    String   @default("no")

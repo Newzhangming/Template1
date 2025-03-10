@@ -38,6 +38,18 @@ const certSchema = z.object({
   // 证书有效期3
   valid_date_3: z.string().trim().optional(),
 
+  // 专业4：建筑工程
+  major_4: z.string().trim().optional(),
+
+  // 证书有效期4
+  valid_date_4: z.string().trim().optional(),
+
+  // 专业5：建筑工程
+  major_5: z.string().trim().optional(),
+
+  // 证书有效期5
+  valid_date_5: z.string().trim().optional(),
+
   // 项目经理证书注册轨迹
   experiences: z.array(recordSchema).optional(),
 });
@@ -198,6 +210,8 @@ export const firstSelect: Prisma.Manager1Select = {
   cert_status: true,
   lending_no: true,
   source_id: true,
+  proj_count: true,
+  tech_kpi_count: true,
   certs: {
     select: {
       id: true,
@@ -220,6 +234,10 @@ export const firstSelect: Prisma.Manager1Select = {
       valid_date_2: true,
       major_3: true,
       valid_date_3: true,
+      major_4: true,
+      valid_date_4: true,
+      major_5: true,
+      valid_date_5: true,
     },
   },
   projects: {

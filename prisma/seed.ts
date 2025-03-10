@@ -426,38 +426,6 @@ async function queryForHunan() {
   console.log(managers.length);
 }
 
-// 查询前 100 条没有 source_id 的项目
-async function querySourceIdIsNull() {
-  const projects = await prisma.project.findMany({
-    select: { proj_name: true },
-    where: { source_id: null },
-    skip: 2,
-    take: 200,
-  });
-  const promises = [];
-  for (const project of projects) {
-    const proj_name = project.proj_name.trim();
-    const check = await prisma.task.findFirst({ where: { proj_name } });
-    if (!check) continue;
-    promises.push(
-      prisma.task.update({
-        where: { proj_name },
-        data: {
-          proj_base: 0,
-          proj_wb: 0,
-          proj_contract: 0,
-          proj_permit: 0,
-          proj_af: 0,
-          rpa_account: null,
-          status: '未开始',
-          sort: 25,
-        },
-      }),
-    );
-  }
-  await Promise.all(promises);
-}
-
 // 查询没有证书的项目经理(certs为空)
 async function queryManager() {
   const managers = await prisma.manager1.findMany({
@@ -477,7 +445,6 @@ async function main() {
     // initUser(),
     // queryManager(),
     // queryForHunan(),
-    // querySourceIdIsNull(),
     // initArea(),
     // initProjectRole(),
     // syncProject(),

@@ -105,6 +105,7 @@ export const tinyListSelect: Prisma.ProjectSelect = {
   proj_use: true,
   total_area: true,
   conclusion: true,
+  date_logic: true,
   proj_units: { select: { id: true } },
   updated_at: true,
 };
@@ -147,7 +148,7 @@ export const detailSelect: Prisma.ProjectSelect = {
       span: true,
       company: { select: { id: true, name: true } },
       // todo: 后面要删除
-      manager: { select: { id: true, name: true, id_card: true } },
+      // manager: { select: { id: true, name: true, id_card: true } },
       managers: { select: { manager: { select: { id: true, name: true, id_card: true } } } },
     },
   },

@@ -19,6 +19,7 @@ import {
   upsertSelect,
   upsertV2Schema,
 } from '../schema/manager.ts';
+import { removeScanKeys } from '../utils/cache.ts';
 import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 import { getGender } from '../utils/strings.ts';
@@ -52,7 +53,19 @@ export class ManagerController {
 
       const result = await prisma.manager1.findFirst(prismaArgs);
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 5);
+        const promises = [];
+        const [projCount, kpiCount] = await Promise.all([prisma.managersOnProjects.count({ where: { manager_id: result.id } }), prisma.managerTechKPI.count({ where: { manager_id: result.id } })]);
+
+        const mgrData: Prisma.Manager1UncheckedUpdateInput = { proj_count: undefined, tech_kpi_count: undefined };
+        if (projCount && result.proj_count !== projCount) mgrData.proj_count = projCount;
+        if (kpiCount && result.tech_kpi_count !== kpiCount) mgrData.tech_kpi_count = kpiCount;
+        if (projCount || kpiCount) {
+          promises.push(prisma.manager1.update({ where: { id: result.id }, data: mgrData }));
+          promises.push(removeScanKeys(redis, `manager:`));
+        }
+
+        promises.push(redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 5));
+        await Promise.all(promises);
       }
 
       return c.json({ msg: 'success', data: result }, 200);
@@ -464,6 +477,10 @@ export class ManagerController {
             valid_date_2: toDate(cert.valid_date_2),
             major_3: cert.major_3 || undefined,
             valid_date_3: toDate(cert.valid_date_3),
+            major_4: cert.major_4 || undefined,
+            valid_date_4: toDate(cert.valid_date_4),
+            major_5: cert.major_5 || undefined,
+            valid_date_5: toDate(cert.valid_date_5),
             manager_id: manager.id,
             company_id: company.id,
           };

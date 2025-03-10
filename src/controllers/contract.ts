@@ -23,7 +23,7 @@ export class ContractController {
       if (data.data_level) {
         update.data_level = data.data_level;
       }
-      const sign_date = toNullableDate(data?.sign_date);
+      const sign_date = toNullableDate(data?.sign_date) || undefined;
 
       let company_id = '';
       let proj_id = '';

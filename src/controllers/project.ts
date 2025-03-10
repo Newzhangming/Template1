@@ -1,10 +1,11 @@
 import Bun from 'bun';
 import type { Context } from 'hono';
 
-import prisma, { type Prisma } from '../client/prisma';
+import prisma, { type Prisma, type Project } from '../client/prisma';
 import redis from '../client/redis.ts';
 import { companyUpsertSchema, detailSelect, type ProjectCompanyUpsert, type ProjectUnitUpsert, type ProjectUpsert, tinyListSelect, unitUpsertSchema, upsertSchema } from '../schema/project.ts';
 import { removeScanKeys } from '../utils/cache.ts';
+import { toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
 import { getGender } from '../utils/strings.ts';
 
@@ -66,11 +67,36 @@ export class ProjectController {
       if (id) where.id = id;
 
       const prismaArgs: Prisma.ProjectFindFirstArgs = { select: detailSelect, where };
-      const result = await prisma.project.findFirst(prismaArgs);
+
+      type extraTypes = {
+        winning_bidder: { wb_date: string };
+        contracts: [{ sign_date: string }];
+        construction_permits: [{ cp_date: string }];
+        acceptance_filings: [{ proj_start_date: string; af_date: string }];
+      };
+      const result: Partial<(Project & extraTypes) | null> = await prisma.project.findFirst(prismaArgs);
+      let finalResult = result;
       if (result) {
-        await redis.set(rdsKey, JSON.stringify(result), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 10);
+        // 招投标日期
+        const wbDate = toNullableDate(result?.winning_bidder?.wb_date);
+        // 合同登记日期
+        const contDate = toNullableDate(result?.contracts?.[0]?.sign_date);
+        // 施工许可日期
+        const cpDate = toNullableDate(result?.construction_permits?.[0]?.cp_date);
+        // 实际开工日期
+        const actualDate = toNullableDate(result?.acceptance_filings?.[0]?.proj_start_date);
+        // 竣工验收日期
+        const afDate = toNullableDate(result?.acceptance_filings?.[0]?.af_date);
+        // 判断条件： 招投标日期要小于等于合同登记日期，合同登记日期要小于等于施工许可日期，施工许可日期要小于等于实际开工日期，实际开工日期要小于竣工验收日期，那date_logic就等于 1，否则就等于 -1
+        const date_logic = wbDate && contDate && cpDate && actualDate && afDate ? (wbDate <= contDate && contDate <= cpDate && cpDate <= actualDate && actualDate < afDate ? 1 : -1) : -1;
+        finalResult = { ...result, date_logic };
+        await Promise.all([
+          redis.set(rdsKey, JSON.stringify(finalResult), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 20), // 设置缓存
+          result.date_logic !== 1 && prisma.project.update({ where: { id: result.id }, data: { date_logic } }),
+        ]);
       }
-      return c.json({ msg: 'success', data: result }, 200);
+
+      return c.json({ msg: 'success', data: finalResult }, 200);
     } catch (e: unknown) {
       console.error(`Error: ${e}`);
       return c.json({ msg: e }, 500);
@@ -216,14 +242,15 @@ export class ProjectController {
       }
 
       for (const manager of managerResult) {
-        // promises.push(prisma.project.update({ where: { id: project.id }, data: { manager_id: manager.id } }));
         const manager_id_project_id = { manager_id: manager.id, project_id: project.id };
-        await prisma.managersOnProjects.upsert({
-          select: { assigned_at: true },
-          where: { manager_id_project_id },
-          create: manager_id_project_id,
-          update: manager_id_project_id,
-        });
+        await prisma.managersOnProjects.upsert({ select: { assigned_at: true }, where: { manager_id_project_id }, create: manager_id_project_id, update: manager_id_project_id });
+
+        if (manager.id) {
+          const managersOnProjectCount = await prisma.managersOnProjects.count({ where: { manager_id: manager.id } });
+          if (managersOnProjectCount) {
+            promises.push(prisma.manager1.update({ where: { id: manager.id }, data: { proj_count: managersOnProjectCount } }));
+          }
+        }
       }
 
       const result = await Promise.all(promises);

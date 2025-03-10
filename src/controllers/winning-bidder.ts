@@ -27,7 +27,7 @@ export class WinningBidderController {
       if (data.wb_no) {
         update.wb_no = data.wb_no;
       }
-      const wb_date = toNullableDate(data.wb_date);
+      const wb_date = toNullableDate(data.wb_date) || undefined;
 
       const proj_name = data.proj_name;
       const proj_no = data.proj_no;
@@ -119,6 +119,13 @@ export class WinningBidderController {
         promises.push(prisma.projBaseOnCompanies.upsert({ select: { assigned_at: true }, where: { company_id_proj_id }, create: company_id_proj_id, update: company_id_proj_id }));
       }
       const [result] = await Promise.all(promises);
+
+      if (manager_id) {
+        const managersOnProjectCount = await prisma.managersOnProjects.count({ where: { manager_id } });
+        if (managersOnProjectCount) {
+          await prisma.manager1.update({ where: { id: manager_id }, data: { proj_count: managersOnProjectCount } });
+        }
+      }
 
       return c.json({ msg: 'success', data: result }, 200);
     } catch (e: unknown) {
