@@ -22,19 +22,19 @@ jobs:
   Deployment:
     runs-on: ubuntu-latest
     steps:
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+      #- name: Set up QEMU
+      #  uses: docker/setup-qemu-action@v3
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      #- name: Set up Docker Buildx
+      #  uses: docker/setup-buildx-action@v3
 
       - name: Checkout the latest code
         uses: actions/checkout@v4
 
-      - name: Download the environment file
+      - name: Generate .env file
         shell: bash
         run: |
-          curl ${{vars.ENV_URL}} >> .env
+          echo ${{secrets.ENV_CONTENT}} | tee .env
 
       - name: get-npm-version
         id: package-version
@@ -53,7 +53,8 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
+          #platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
             "${{ secrets.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}:latest"
