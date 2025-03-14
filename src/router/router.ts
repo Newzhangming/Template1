@@ -8,7 +8,6 @@ import { CompanyController } from '../controllers/company.ts';
 import { ConditionController } from '../controllers/condition.ts';
 import { ConstructionPermitController } from '../controllers/construction-permit.ts';
 import { ContractController } from '../controllers/contract.ts';
-import { FastGPTController } from '../controllers/fastgpt.ts';
 import { ManagerController } from '../controllers/manager.ts';
 import { ProjectController } from '../controllers/project.ts';
 import { ProjectRoleController } from '../controllers/project-role.ts';
@@ -30,7 +29,6 @@ const company = new CompanyController();
 const condition = new ConditionController();
 const cpController = new ConstructionPermitController();
 const contract = new ContractController();
-const fastGPT = new FastGPTController();
 const manager = new ManagerController();
 const project = new ProjectController();
 const projRole = new ProjectRoleController();
@@ -132,8 +130,5 @@ app.put('/v1/company', checkAccess, checkToken, company.update);
 app.post('/v1/company/upsert', checkAccess, company.upsert);
 // RPA 使用，不能使用 auth 验证
 app.patch('/v1/company', checkAccess, company.patch);
-
-// 调用智能体
-app.post('/v1/fastgpt', checkAccess, fastGPT.entrance);
 
 export default app;

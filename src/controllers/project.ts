@@ -22,14 +22,14 @@ export class ProjectController {
       }
 
       const where: Prisma.ProjectWhereInput = {};
-      if (proj_name) where.proj_name = { contains: proj_name };
-      if (proj_no) where.proj_no = { equals: proj_no };
+      if (proj_name) where.proj_name = { contains: proj_name.trim() };
+      if (proj_no) where.proj_no = { equals: proj_no.trim() };
       const levels = ['A', 'B', 'C', 'D'];
       if (levels.includes(data_level)) {
         where.data_level = data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(data_level) + 1) } as Prisma.EnumDataLevelFilter);
       }
-      if (conclusion) where.conclusion = conclusion;
-      if (proj_use) where.proj_use = { contains: proj_use };
+      if (conclusion) where.conclusion = conclusion.trim();
+      if (proj_use) where.proj_use = { contains: proj_use.trim() };
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),

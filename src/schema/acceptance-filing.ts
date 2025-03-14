@@ -21,10 +21,10 @@ const recordSchema = z.object({
   data_level: z.enum(['A', 'B', 'C', 'D']),
 
   // 项目实际造价
-  actual_cost: z.number({ message: '项目实际造价金额不能为空' }).min(0),
+  actual_cost: z.number({ message: '项目实际造价金额必须为数字' }).min(0),
 
   // 项目实际面积
-  actual_area: z.number({ message: '项目实际面积不能为空' }).min(0),
+  actual_area: z.number({ message: '项目实际面积必须为数字' }).min(0),
 
   // 项目实际竣工验收备案日期
   af_date: z.string().trim().optional(),
