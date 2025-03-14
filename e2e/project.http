@@ -1,17 +1,17 @@
 ### GET request with proj_no
-GET http://localhost:3005/v1/project?proj_no=4404021907310001
+GET http://localhost:{{port}}/v1/project?proj_no=6205022209250002
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
 
 ### GET request with proj_name
-GET http://localhost:3005/v1/project?proj_name=广西亿鼎安吉商业广场
+GET http://localhost:{{port}}/v1/project?proj_name=广西亿鼎安吉商业广场
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
 
 ### Send POST request with json body
-POST http://localhost:3005/v1/project
+POST http://localhost:{{port}}/v1/project
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -22,7 +22,7 @@ Access-Token: {{Access-Token}}
 }
 
 ### 添加或更新项目信息
-POST http://localhost:3005/v1/project/upsert
+POST http://localhost:{{port}}/v1/project/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -40,7 +40,7 @@ Access-Token: {{Access-Token}}
 }
 
 ### 更新项目是否可用判定结论
-POST http://localhost:3005/v1/project/upsert
+POST http://localhost:{{port}}/v1/project/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -53,14 +53,14 @@ Access-Token: {{Access-Token}}
 }
 
 ### 查询项目小部分字段列表
-GET http://localhost:3005/v1/project/tiny-list?pageIndex=1&pageSize=20&data_level=B
+GET http://localhost:{{port}}/v1/project/tiny-list?pageIndex=1&pageSize=20&data_level=B
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
 
 
 ### 添加或更新项目单体信息
-POST http://localhost:3005/v1/project/unit/upsert
+POST http://localhost:{{port}}/v1/project/unit/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -97,7 +97,7 @@ Access-Token: {{Access-Token}}
 
 
 ### 添加或更新项目参与单位及相关负责人
-POST http://localhost:3005/v1/project/company/upsert
+POST http://localhost:{{port}}/v1/project/company/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 

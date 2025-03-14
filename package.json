@@ -1,7 +1,7 @@
 {
   "name": "cpm-api",
   "description": "API for the Construction Project Manager",
-  "version": "0.1.97",
+  "version": "0.1.99",
   "module": "index.ts",
   "type": "module",
   "scripts": {

@@ -69,7 +69,7 @@ export class ProjectController {
       const prismaArgs: Prisma.ProjectFindFirstArgs = { select: detailSelect, where };
 
       type extraTypes = {
-        winning_bidder: { wb_date: string };
+        winning_bidder: [{ wb_date: string }];
         contracts: [{ sign_date: string }];
         construction_permits: [{ cp_date: string }];
         acceptance_filings: [{ proj_start_date: string; af_date: string }];
@@ -78,7 +78,7 @@ export class ProjectController {
       let finalResult = result;
       if (result) {
         // 招投标日期
-        const wbDate = toNullableDate(result?.winning_bidder?.wb_date);
+        const wbDate = toNullableDate(result?.winning_bidder?.[0]?.wb_date);
         // 合同登记日期
         const contDate = toNullableDate(result?.contracts?.[0]?.sign_date);
         // 施工许可日期
