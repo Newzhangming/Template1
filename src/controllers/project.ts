@@ -12,9 +12,24 @@ import { getGender } from '../utils/strings.ts';
 export class ProjectController {
   // 管理后台列表使用
   async findList(c: Context) {
-    const { proj_name, proj_no, proj_use, data_level, conclusion, proj_type, date_logic, pageIndex = 1, pageSize = 10 } = c.req.query();
+    const {
+      proj_name,
+      proj_no,
+      proj_use,
+      data_level,
+      wb_data_level,
+      contract_data_level,
+      cp_data_level,
+      af_data_level,
+      tech_data_level,
+      conclusion,
+      proj_type,
+      date_logic,
+      pageIndex = 1,
+      pageSize = 10,
+    } = c.req.query();
     try {
-      const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${conclusion}-${proj_type}-${date_logic}-${pageIndex}-${pageSize}`;
+      const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${conclusion}-${proj_type}-${date_logic}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -32,6 +47,27 @@ export class ProjectController {
       if (proj_use) where.proj_use = { contains: proj_use.trim() };
       if (proj_type) where.proj_type = { equals: proj_type };
       if (date_logic) where.date_logic = Number(date_logic);
+
+      // 招投标
+      if (levels.includes(wb_data_level)) {
+        where.winning_bidder = { some: { data_level: wb_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(wb_data_level) + 1) } as Prisma.EnumDataLevelFilter) } };
+      }
+      // 合同
+      if (levels.includes(contract_data_level)) {
+        where.contracts = { some: { data_level: contract_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(contract_data_level) + 1) } as Prisma.EnumDataLevelFilter) } };
+      }
+      // 施工许可
+      if (levels.includes(cp_data_level)) {
+        where.construction_permits = { some: { data_level: cp_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(cp_data_level) + 1) } as Prisma.EnumDataLevelFilter) } };
+      }
+      // 竣工验收
+      if (levels.includes(af_data_level)) {
+        where.acceptance_filings = { some: { data_level: af_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(af_data_level) + 1) } as Prisma.EnumDataLevelFilter) } };
+      }
+      // 技术指标
+      if (levels.includes(tech_data_level)) {
+        where.proj_tech_kpis = { some: { data_level: tech_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(tech_data_level) + 1) } as Prisma.EnumDataLevelFilter) } };
+      }
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),
