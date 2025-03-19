@@ -12,9 +12,9 @@ import { getGender } from '../utils/strings.ts';
 export class ProjectController {
   // 管理后台列表使用
   async findList(c: Context) {
-    const { proj_name, proj_no, proj_use, data_level, conclusion, pageIndex = 1, pageSize = 10 } = c.req.query();
+    const { proj_name, proj_no, proj_use, data_level, conclusion, proj_type, pageIndex = 1, pageSize = 10 } = c.req.query();
     try {
-      const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${conclusion}-${pageIndex}-${pageSize}`;
+      const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${conclusion}-${proj_type}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -30,6 +30,7 @@ export class ProjectController {
       }
       if (conclusion) where.conclusion = conclusion.trim();
       if (proj_use) where.proj_use = { contains: proj_use.trim() };
+      if (proj_type) where.proj_type = { equals: proj_type };
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
         skip: getSkip(pageIndex, getTake(pageSize)),
