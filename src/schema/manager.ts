@@ -166,8 +166,7 @@ export const listSelect: Prisma.Manager1Select = {
   exp_count: true,
   cert_status: true,
   projects: { select: { project_id: true } },
-  // experiences: { select: { id: true } },
-  certs: { select: { cert_name: true, major: true, major_2: true, major_3: true, major_4: true, major_5: true } },
+  certs: { select: { experiences: { select: { id: true } }, cert_name: true, major: true, major_2: true, major_3: true, major_4: true, major_5: true } },
   tech_kpi_count: true,
   mgr_tech_kpis: { select: { id: true } },
   valid_date: true,
@@ -259,5 +258,6 @@ export const firstSelect: Prisma.Manager1Select = {
   },
   experiences: { select: { id: true, start_date: true, end_date: true, desc: true, company_id: true, company: { select: { id: true, name: true } } } },
   valid_date: true,
+  created_at: true,
   updated_at: true,
 };
