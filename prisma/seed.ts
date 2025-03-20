@@ -78,6 +78,26 @@ async function countMgrProjects() {
   await Promise.all(promises);
 }
 
+async function countMgrExperiences() {
+  const managers = await prisma.manager1.findMany({
+    select: { id: true, experiences: { select: { company: { select: { id: true, name: true } } } } },
+    where: { exp_count: { equals: 0 } }, // 如果要统计全部，就注释这个where条件即可
+  });
+  const promises = [];
+  for (const manager of managers) {
+    const companyNames = new Set();
+    for (const exp of manager.experiences) {
+      if (exp?.company?.name) {
+        companyNames.add(exp.company.name);
+      }
+    }
+    if (companyNames.size > 0) {
+      promises.push(prisma.manager1.update({ where: { id: manager.id }, data: { exp_count: companyNames.size } }));
+    }
+  }
+  await Promise.all(promises);
+}
+
 // 项目经理个人业绩技术指标
 async function countMgrTechKPI() {
   const managers = await prisma.manager1.findMany({
@@ -448,6 +468,7 @@ async function main() {
     // initArea(),
     // initProjectRole(),
     // syncProject(),
+    // countMgrExperiences(),
     // countMgrProjects(),
     // countMgrTechKPI(),
     // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行

@@ -14,13 +14,13 @@ Accept: application/json
 Access-Token: {{Access-Token}}
 
 ### GET request with a header
-GET http://localhost:{{port}}/v1/managers
+GET http://localhost:{{port}}/v1/managers?name=杨立
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
 
 ### GET request with id
-GET http://localhost:{{port}}/v1/manager?id=3734c047-6fe5-4958-abaf-6397fce63b96
+GET http://localhost:{{port}}/v1/manager?id=100634a2-c755-4f20-a4ac-c6bed9ad4397
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}

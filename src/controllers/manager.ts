@@ -77,8 +77,8 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const { name, id_card, proj_count, cert_name, cert_status, tech_kpi_count, proj_type, major, pageIndex = 1, pageSize = 10 } = c.req.query();
-      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${pageIndex}-${pageSize}`;
+      const { name, id_card, proj_count, exp_count, cert_name, cert_status, tech_kpi_count, proj_type, major, pageIndex = 1, pageSize = 10 } = c.req.query();
+      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -89,6 +89,7 @@ export class ManagerController {
       if (name) where.name = { contains: name.trim() };
       if (id_card) where.id_card = id_card.trim();
       if (proj_count) where.proj_count = { gte: Number(proj_count) || 1 };
+      if (exp_count) where.exp_count = { gte: Number(exp_count) || 1 };
       if (cert_name) where.cert_name = { contains: cert_name.trim() };
       if (cert_status) {
         where.cert_status = { equals: cert_status.trim() };
