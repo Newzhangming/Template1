@@ -369,14 +369,19 @@ export class ManagerController {
       const lending_to = data.lending_to || undefined;
       const source_id = data.source_id || undefined;
       const certs = data.certs || [];
-      // 注意：这一行 lending_no 是为了补充到老数据表(manager1)里，新的lending_no写在managerCert表里了
-      const lending_no = certs?.[0]?.lending_no || undefined;
-      const lending_province = getProvinceName(lending_no) || undefined;
+      let lending_no = undefined;
+      let lending_province = undefined;
+      for (const cert of certs) {
+        if (!lending_province) {
+          lending_no = cert.lending_no;
+          lending_province = getProvinceName(cert.lending_no);
+        }
+      }
 
       const name_id_card = { name, id_card };
       const cert_status = source_id || lending_to || certs.length ? '有效' : undefined;
       const deleted = source_id || lending_to || certs.length ? 'no' : undefined;
-      const mgrData = { ...name_id_card, lending_to, lending_no, source_id, gender: getGender(id_card), cert_status, deleted };
+      const mgrData = { ...name_id_card, lending_to, lending_no, lending_province, source_id, gender: getGender(id_card), cert_status, deleted };
       const manager = await prisma.manager1.upsert({ where: { name_id_card }, update: mgrData, create: mgrData, select: { id: true } });
 
       for (const cert of certs) {
@@ -386,7 +391,6 @@ export class ManagerController {
           const managerCertData = {
             cert_name: cert.cert_name || undefined,
             lending_no: cert.lending_no || undefined,
-            lending_province,
             major: cert.major || undefined,
             valid_date: toDate(cert.valid_date),
             major_2: cert.major_2 || undefined,
