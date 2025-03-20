@@ -2,6 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { exit } from 'node:process';
 
 import { md5WithSalt } from '../src/utils/crypto.ts';
+import { getProvinceName } from '../src/utils/strings.ts';
 
 const prisma = new PrismaClient();
 
@@ -240,6 +241,28 @@ async function updateCertStatus() {
   });
 }
 
+// 更新证书状态
+async function updateMgrLendingProvince() {
+  const managers = await prisma.manager1.findMany({
+    select: { id: true, lending_no: true },
+    where: { lending_province: null },
+  });
+
+  console.log('managers.length', managers.length);
+
+  const promises = [];
+
+  for (const manager of managers) {
+    if (manager.lending_no) {
+      const isChineseChar = /^[\u4e00-\u9fa5]/.test(manager.lending_no);
+      if (!isChineseChar) continue;
+      promises.push(prisma.manager1.update({ where: { id: manager.id }, data: { lending_province: getProvinceName(manager.lending_no) } }));
+    }
+  }
+
+  await Promise.all(promises);
+}
+
 async function changeManagerIdCard() {
   const managers = await prisma.manager1.findMany({
     select: { id: true, name: true, id_card: true },
@@ -469,6 +492,7 @@ async function main() {
     // initProjectRole(),
     // syncProject(),
     // countMgrExperiences(),
+    // updateMgrLendingProvince(),
     // countMgrProjects(),
     // countMgrTechKPI(),
     // 因为迁移过 manager 到 manager1，下面的数据没有测试过，先不要执行

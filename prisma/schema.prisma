@@ -122,10 +122,11 @@ model Manager1 {
   cert_level  String? // 证书等级：B级
   valid_date  DateTime? // 证书有效期
 
-  phone      String? // 电话
-  lending_to String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
-  lending_no String? // 注册编号/执业印章号：鲁1332013201432126
-  source_id  String? // 四库一平台的ID
+  phone            String? // 电话
+  lending_to       String? // 注册证书所在单位名称：中铁二十二局集团台州建设有限公司
+  lending_no       String? // 注册编号/执业印章号：鲁1332013201432126
+  lending_province String? // 注册证书所在省份：山东省
+  source_id        String? // 四库一平台的ID
 
   proj_count     Int @default(0) // 项目经理参与项目数(个人业绩)，可以通过prisma/seed.ts来统计
   tech_kpi_count Int @default(0) // 项目经理业绩技术指标数

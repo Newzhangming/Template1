@@ -22,7 +22,7 @@ import {
 import { removeScanKeys } from '../utils/cache.ts';
 import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
-import { getGender } from '../utils/strings.ts';
+import { getGender, getProvinceName } from '../utils/strings.ts';
 import transformJson from '../utils/transform-track.ts';
 
 export class ManagerController {
@@ -82,8 +82,8 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const { name, id_card, proj_count, exp_count, cert_name, cert_status, tech_kpi_count, proj_type, major, pageIndex = 1, pageSize = 10 } = c.req.query();
-      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${pageIndex}-${pageSize}`;
+      const { name, id_card, proj_count, exp_count, cert_name, cert_status, tech_kpi_count, proj_type, major, lending_province, pageIndex = 1, pageSize = 10 } = c.req.query();
+      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -103,6 +103,7 @@ export class ManagerController {
       if (tech_kpi_count) where.tech_kpi_count = { gte: Number(tech_kpi_count.trim()) || 1 };
       if (proj_type) where.projects = { some: { project: { proj_type } } };
       if (major) where.certs = { some: { OR: [{ major }, { major_2: major }, { major_3: major }, { major_4: major }, { major_5: major }] } };
+      if (lending_province) where.lending_province = lending_province;
 
       const orderBy: Prisma.Manager1OrderByWithRelationInput = { updated_at: 'desc' };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select: listSelect, where, orderBy };
@@ -370,6 +371,7 @@ export class ManagerController {
       const certs = data.certs || [];
       // 注意：这一行 lending_no 是为了补充到老数据表(manager1)里，新的lending_no写在managerCert表里了
       const lending_no = certs?.[0]?.lending_no || undefined;
+      const lending_province = getProvinceName(lending_no) || undefined;
 
       const name_id_card = { name, id_card };
       const cert_status = source_id || lending_to || certs.length ? '有效' : undefined;
@@ -384,6 +386,7 @@ export class ManagerController {
           const managerCertData = {
             cert_name: cert.cert_name || undefined,
             lending_no: cert.lending_no || undefined,
+            lending_province,
             major: cert.major || undefined,
             valid_date: toDate(cert.valid_date),
             major_2: cert.major_2 || undefined,
@@ -418,10 +421,13 @@ export class ManagerController {
                 desc: experience.desc,
               };
               const mgrWhere = { manager_id_cert_id_start_date: { manager_id: manager.id, cert_id: managerCert.id, start_date: new Date(experience.start_date) } };
-              await prisma.managerExperience.upsert({ create: expData, update: expData, where: mgrWhere });
               const manager_id_company_id = { manager_id: manager.id, company_id: expCompany.id };
-              await prisma.managersOnCompanies.upsert({ create: manager_id_company_id, update: manager_id_company_id, where: { manager_id_company_id } });
+              await Promise.all([
+                prisma.managerExperience.upsert({ create: expData, update: expData, where: mgrWhere }),
+                prisma.managersOnCompanies.upsert({ create: manager_id_company_id, update: manager_id_company_id, where: { manager_id_company_id } }),
+              ]);
             }
+            await prisma.manager1.update({ where: { id: manager.id }, data: { exp_count: cert.experiences.length } });
           }
         }
       }
