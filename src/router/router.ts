@@ -101,11 +101,9 @@ app.post('/v1/project-tech-kpi/upsert', checkAccess, projTechKpi.upsert);
 // 项目经理
 app.get('/v1/managers', checkAccess, checkToken, manager.findMany);
 app.get('/v1/manager', checkAccess, checkToken, manager.findFirst);
-app.post('/v1/manager', checkAccess, checkToken, manager.create);
 app.delete('/v1/manager', checkAccess, checkToken, manager.delete);
 app.put('/v1/manager', checkAccess, checkToken, manager.update);
 // RPA 使用，不能使用 auth 验证
-app.post('/v1/manager/upsert', checkAccess, manager.upsert);
 app.post('/v2/manager/upsert', checkAccess, manager.upsertV2);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/manager/deformity', checkAccess, manager.findManyDeformity);

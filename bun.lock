@@ -6,7 +6,7 @@
       "dependencies": {
         "@prisma/client": "^6.5.0",
         "dayjs": "^1.11.13",
-        "hono": "^4.7.4",
+        "hono": "^4.7.5",
         "ioredis": "^5.6.0",
         "zod": "^3.24.2",
       },
@@ -20,7 +20,7 @@
         "eslint-plugin-unused-imports": "^4.1.4",
         "globals": "^16.0.0",
         "prisma": "^6.5.0",
-        "typescript-eslint": "^8.26.1",
+        "typescript-eslint": "^8.27.0",
       },
       "peerDependencies": {
         "typescript": "^5.7.3",
@@ -256,7 +256,7 @@
 
     "has-flag": ["has-flag@4.0.0", "", {}, "sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ=="],
 
-    "hono": ["hono@4.7.4", "https://registry.npmmirror.com/hono/-/hono-4.7.4.tgz", {}, "sha512-Pst8FuGqz3L7tFF+u9Pu70eI0xa5S3LPUmrNd5Jm8nTHze9FxLTK9Kaj5g/k4UcwuJSXTP65SyHOPLrffpcAJg=="],
+    "hono": ["hono@4.7.5", "", {}, "sha512-fDOK5W2C1vZACsgLONigdZTRZxuBqFtcKh7bUQ5cVSbwI2RWjloJDcgFOVzbQrlI6pCmhlTsVYZ7zpLj4m4qMQ=="],
 
     "ignore": ["ignore@5.3.2", "", {}, "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g=="],
 

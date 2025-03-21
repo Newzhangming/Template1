@@ -9,8 +9,6 @@ import {
   findFirstSchema,
   firstSelect,
   listSelect,
-  type Manager,
-  managerSchema,
   type ManagerUpsert,
   type ManagerV2Patch,
   type ManagerV2Upsert,
@@ -82,8 +80,27 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const { name, id_card, proj_count, exp_count, cert_name, cert_status, tech_kpi_count, proj_type, major, lending_province, pageIndex = 1, pageSize = 10 } = c.req.query();
-      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${pageIndex}-${pageSize}`;
+      const {
+        name,
+        id_card,
+        proj_count,
+        exp_count,
+        cert_name,
+        cert_status,
+        tech_kpi_count,
+        proj_type,
+        major,
+        lending_province,
+        data_level,
+        wb_data_level,
+        contract_data_level,
+        cp_data_level,
+        af_data_level,
+        tech_data_level,
+        pageIndex = 1,
+        pageSize = 10,
+      } = c.req.query();
+      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${pageIndex}-${pageSize}`;
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -105,12 +122,55 @@ export class ManagerController {
       if (major) where.certs = { some: { OR: [{ major }, { major_2: major }, { major_3: major }, { major_4: major }, { major_5: major }] } };
       if (lending_province) where.lending_province = lending_province;
 
+      const levels = ['A', 'B', 'C', 'D'];
+      if (levels.includes(data_level)) {
+        where.projects = { some: { project: { data_level: data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(data_level) + 1) } as Prisma.EnumDataLevelFilter) } } };
+      }
+      // 招投标
+      if (levels.includes(wb_data_level)) {
+        where.projects = {
+          some: { project: { winning_bidder: { some: { data_level: wb_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(wb_data_level) + 1) } as Prisma.EnumDataLevelFilter) } } } },
+        };
+      }
+      // 合同
+      if (levels.includes(contract_data_level)) {
+        where.projects = {
+          some: {
+            project: { contracts: { some: { data_level: contract_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(contract_data_level) + 1) } as Prisma.EnumDataLevelFilter) } } },
+          },
+        };
+      }
+      // 施工许可
+      if (levels.includes(cp_data_level)) {
+        where.projects = {
+          some: {
+            project: { construction_permits: { some: { data_level: cp_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(cp_data_level) + 1) } as Prisma.EnumDataLevelFilter) } } },
+          },
+        };
+      }
+      // 竣工验收
+      if (levels.includes(af_data_level)) {
+        where.projects = {
+          some: {
+            project: { acceptance_filings: { some: { data_level: af_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(af_data_level) + 1) } as Prisma.EnumDataLevelFilter) } } },
+          },
+        };
+      }
+      // 技术指标
+      if (levels.includes(tech_data_level)) {
+        where.projects = {
+          some: {
+            project: { proj_tech_kpis: { some: { data_level: tech_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(tech_data_level) + 1) } as Prisma.EnumDataLevelFilter) } } },
+          },
+        };
+      }
+
       const orderBy: Prisma.Manager1OrderByWithRelationInput = { updated_at: 'desc' };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select: listSelect, where, orderBy };
 
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
       if (result && total) {
-        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 4);
+        await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!) * 5);
       }
       return c.json({ total, data: result, msg: 'success' }, 200);
     } catch (e: unknown) {
@@ -172,28 +232,6 @@ export class ManagerController {
     }
   }
 
-  public async create(c: Context) {
-    try {
-      const body: Manager = await c.req.json();
-      const { success, data, error } = managerSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
-      }
-
-      const one = await prisma.manager1.findFirst({ select: { id: true }, where: { id_card: data.id_card, name: data.name } });
-      if (one) {
-        return c.json({ msg: '该项目经理已存在' }, 200);
-      }
-
-      const inputData = { ...data, gender: getGender(data.id_card) };
-      const result = await prisma.manager1.create({ data: inputData, select: { id: true } });
-      return c.json({ msg: 'success', data: result }, 201);
-    } catch (e: unknown) {
-      console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 500);
-    }
-  }
-
   public async delete(c: Context) {
     try {
       const body = c.req.query();
@@ -201,11 +239,6 @@ export class ManagerController {
       if (!success) {
         return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
       }
-
-      // const project = await prisma.project.findFirst({ select: { id: true }, where: { manager_id: data.id } });
-      // if (project) {
-      //   return c.json({ msg: '该项目经理已关联项目，无法删除' }, 400);
-      // }
 
       const result = await prisma.manager1.delete({ where: { id: data.id } });
       if (result) {
@@ -294,62 +327,6 @@ export class ManagerController {
       }
 
       return c.json({ msg: 'success', data: result }, 200);
-    } catch (e: unknown) {
-      console.error(`Error create manager: ${e}`);
-      return c.json({ msg: e }, 500);
-    }
-  }
-
-  public async upsert(c: Context) {
-    try {
-      const body: ManagerUpsert = await c.req.json();
-      const { success, data, error } = upsertSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
-      }
-      const records = data?.records;
-      delete data.records;
-      data.gender = getGender(data.id_card);
-
-      const update = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => !!value)) as Prisma.Manager1UncheckedUpdateInput;
-      const valid_date = toDate(data.valid_date);
-
-      const prismaArgs: Prisma.Manager1UpsertArgs = {
-        where: { name_id_card: { name: data.name, id_card: data.id_card } },
-        update: { ...update, valid_date },
-        create: { ...data, valid_date },
-        select: upsertSelect,
-      };
-
-      const result = await prisma.manager1.upsert(prismaArgs);
-      const manager_id = result.id;
-      const promises = [];
-
-      if (records) {
-        const newRecords = transformJson(records);
-        for (const record of newRecords) {
-          if (record.company_name) {
-            const company = await prisma.company.upsert({ create: { name: record.company_name }, update: { name: record.company_name }, where: { name: record.company_name }, select: { id: true } });
-            const company_id = company.id;
-            promises.push(
-              prisma.managerExperience.upsert({
-                where: { manager_id_cert_id_start_date: { manager_id, cert_id: '', start_date: new Date(record.start_date) } },
-                update: { company_id, manager_id, desc: record.desc, start_date: toNullableDate(record.start_date), end_date: toNullableDate(record.end_date) },
-                create: { company_id, manager_id, desc: record.desc, start_date: toNullableDate(record.start_date), end_date: toNullableDate(record.end_date) },
-              }),
-            );
-          }
-        }
-      }
-
-      const experience = await Promise.all(promises);
-
-      if (result) {
-        const rdsKey = `manager:id-${result.id || ''}`;
-        await redis.del(rdsKey);
-      }
-
-      return c.json({ msg: 'success', data: experience.length || result }, 200);
     } catch (e: unknown) {
       console.error(`Error create manager: ${e}`);
       return c.json({ msg: e }, 500);
