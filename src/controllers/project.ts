@@ -25,6 +25,7 @@ export class ProjectController {
       conclusion,
       proj_type,
       date_logic,
+      single_condition,
       pageIndex = 1,
       pageSize = 10,
     } = c.req.query();
@@ -67,6 +68,13 @@ export class ProjectController {
       // 技术指标
       if (levels.includes(tech_data_level)) {
         where.proj_tech_kpis = { some: { data_level: tech_data_level === 'A' ? 'A' : ({ in: levels.slice(0, levels.indexOf(tech_data_level) + 1) } as Prisma.EnumDataLevelFilter) } };
+      }
+      if (single_condition) {
+        where.data_level = { in: ['A', 'B'] } as Prisma.EnumDataLevelFilter;
+        where.acceptance_filings = { some: { data_level: { in: ['A', 'B'] } as Prisma.EnumDataLevelFilter } };
+        // where.proj_tech_kpis = { some: { data_level: { in: ['A', 'B'] } as Prisma.EnumDataLevelFilter } };
+        where.total_area = { gte: 60000 };
+        where.acceptance_filings = { some: { proj_start_date: { gte: '2023-01-01' }, af_date: { gte: '2026-01-01' } } };
       }
 
       const prismaArgs: Prisma.ProjectFindManyArgs = {
