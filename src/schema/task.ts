@@ -1,5 +1,6 @@
-import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
+
+import type { Prisma } from '../client/prisma.ts';
 
 export const createManySchema = z.object({
   proj_name: z.string().array().min(1, '至少选择一个项目'),

@@ -1,6 +1,6 @@
-import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import type { Prisma } from '../client/prisma';
 import { uuidRegex } from './common.ts';
 
 const recordSchema = z.object({

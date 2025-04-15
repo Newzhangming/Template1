@@ -84,4 +84,4 @@ export const upsertSchema = z.object({
 // export type ContractUpsertV2 = z.infer<typeof upsertSchemaV2>;
 export type ContractUpsert = z.infer<typeof upsertSchema>;
 
-export const listSelect: Prisma.ContractSelect = { id: true, updated_at: true };
+export const listSelect: Prisma.Contract1Select = { id: true, updated_at: true };

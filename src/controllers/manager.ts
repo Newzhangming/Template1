@@ -1,8 +1,7 @@
 import Bun from 'bun';
 import type { Context } from 'hono';
 
-import prisma from '../client/prisma';
-import type { Prisma } from '../client/prisma.ts';
+import prisma, { type Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
 import { IdSchema } from '../schema/common.ts';
 import {
@@ -100,7 +99,12 @@ export class ManagerController {
         pageIndex = 1,
         pageSize = 10,
       } = c.req.query();
-      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${pageIndex}-${pageSize}`;
+      // const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${pageIndex}-${pageSize}`;
+
+      const rdsKey = `manager:${Object.values(c.req.query())
+        .map((value) => `${value}`)
+        .join('-')}`;
+
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
         const { total, result } = JSON.parse(cacheString);
@@ -216,13 +220,14 @@ export class ManagerController {
   }
 
   // 获取信息残缺的项目经理信息
+  // 没有证书的项目经理
   public async findManyDeformity(c: Context) {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       // 原来的查询条件
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
       const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
-      const select = { id: true, name: true, id_card: true, updated_at: true };
+      const select = { name: true, id_card: true };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { updated_at: 'asc' } };
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
       return c.json({ total, data: result, msg: 'success' }, 200);

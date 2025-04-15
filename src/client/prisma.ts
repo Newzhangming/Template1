@@ -1,5 +1,6 @@
-import { Prisma, PrismaClient, type Project } from '@prisma/client';
 import Bun from 'bun';
+
+import { type Prisma, PrismaClient, type Project } from '../generated/prisma';
 
 const log: Prisma.LogLevel[] = Bun.env.NODE_ENV === 'local' ? ['query', 'info', 'warn', 'error'] : ['error'];
 

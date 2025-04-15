@@ -1,5 +1,6 @@
-import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
+
+import type { Prisma } from '../client/prisma';
 
 export const loginSchema = z.object({
   name: z.string({ required_error: '用户名长度4~20' }).trim().min(4).max(20),

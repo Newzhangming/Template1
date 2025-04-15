@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../client/prisma';
 
 export const listSelect: Prisma.ProjectRoleSelect = {
   id: true,
