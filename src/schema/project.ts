@@ -103,6 +103,7 @@ export const tinyListSelect: Prisma.ProjectSelect = {
   data_level: true,
   proj_type: true,
   proj_use: true,
+  region: true,
   total_area: true,
   conclusion: true,
   date_logic: true,
@@ -111,7 +112,6 @@ export const tinyListSelect: Prisma.ProjectSelect = {
 };
 export const detailSelect: Prisma.ProjectSelect = {
   ...tinyListSelect,
-  region: true,
   address: true,
   scale_desc: true,
   source_id: true,

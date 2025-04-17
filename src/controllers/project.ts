@@ -16,6 +16,7 @@ export class ProjectController {
       proj_name,
       proj_no,
       proj_use,
+      region,
       data_level,
       wb_data_level,
       contract_data_level,
@@ -52,6 +53,7 @@ export class ProjectController {
       if (proj_use) where.proj_use = { contains: proj_use.trim() };
       if (proj_type) where.proj_type = { equals: proj_type };
       if (date_logic) where.date_logic = Number(date_logic);
+      if (region) where.region = { contains: region };
 
       // 招投标
       if (levels.includes(wb_data_level)) {
