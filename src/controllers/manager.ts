@@ -99,11 +99,7 @@ export class ManagerController {
         pageIndex = 1,
         pageSize = 10,
       } = c.req.query();
-      // const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${pageIndex}-${pageSize}`;
-
-      const rdsKey = `manager:${Object.values(c.req.query())
-        .map((value) => `${value}`)
-        .join('-')}`;
+      const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${pageIndex}-${pageSize}`;
 
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
@@ -226,7 +222,8 @@ export class ManagerController {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       // 原来的查询条件
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
-      const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
+      // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
+      const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, lending_province: null, certs: { none: { cert_name: { contains: '二级' } } } };
       const select = { name: true, id_card: true };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { updated_at: 'asc' } };
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);

@@ -31,10 +31,7 @@ export class ProjectController {
       pageSize = 10,
     } = c.req.query();
     try {
-      // const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${conclusion}-${proj_type}-${date_logic}-${pageIndex}-${pageSize}`;
-      const rdsKey = `project:${Object.values(c.req.query())
-        .map((value) => `${value}`)
-        .join('-')}`;
+      const rdsKey = `project:${proj_name}-${proj_no}-${proj_use}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${conclusion}-${proj_type}-${date_logic}-${pageIndex}-${pageSize}`;
 
       const cacheString = await redis.get(rdsKey);
       if (cacheString) {
