@@ -224,11 +224,15 @@ export class ManagerController {
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
       const where: Prisma.Manager1WhereInput = {
+        // name: { not: { contains: '/' } },
+        // id_card: { not: { equals: '--' } },
+        // cert_status: { not: { equals: '注销' } },
+        // lending_province: null,
+        // certs: { none: { cert_name: { contains: '二级' } } },
         name: { not: { contains: '/' } },
         id_card: { not: { equals: '--' } },
-        cert_status: { not: { equals: '注销' } },
-        lending_province: null,
-        certs: { none: { cert_name: { contains: '二级' } } },
+        source_id: null,
+        cert_status: null,
       };
       const select = { id: true, name: true, id_card: true };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { updated_at: 'asc' } };
