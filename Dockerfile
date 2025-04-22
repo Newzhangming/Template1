@@ -1,4 +1,6 @@
 FROM oven/bun:1.2.10-slim AS base
+RUN apt-get update -y && apt-get install -y openssl
+
 WORKDIR /app
 
 # copy the source code
