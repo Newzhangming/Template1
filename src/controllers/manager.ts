@@ -223,7 +223,13 @@ export class ManagerController {
       // 原来的查询条件
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
-      const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, cert_status: {not: {equals:'注销'}}, lending_province: null, certs: { none: { cert_name: { contains: '二级' } } } };
+      const where: Prisma.Manager1WhereInput = {
+        name: { not: { contains: '/' } },
+        id_card: { not: { equals: '--' } },
+        cert_status: { not: { equals: '注销' } },
+        lending_province: null,
+        certs: { none: { cert_name: { contains: '二级' } } },
+      };
       const select = { id: true, name: true, id_card: true };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { updated_at: 'asc' } };
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
