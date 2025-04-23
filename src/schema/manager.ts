@@ -149,7 +149,6 @@ export const findFirstSchema = z
     { message: '要么传有效的ID，要么传有效的姓名和身份证' },
   );
 
-export type Manager = z.infer<typeof managerSchema>;
 export type ManagerUpsert = z.infer<typeof upsertSchema>;
 export type ManagerV2Upsert = z.infer<typeof upsertV2Schema>;
 export type ManagerV2Patch = z.infer<typeof patchV2Schema>;

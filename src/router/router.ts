@@ -108,7 +108,7 @@ app.post('/v2/manager/upsert', checkAccess, manager.upsertV2);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/manager/deformity', checkAccess, manager.findManyDeformity);
 // RPA 使用，不能使用 auth 验证
-app.patch('/v1/manager', checkAccess, manager.patch);
+// app.patch('/v1/manager', checkAccess, manager.patch);
 app.patch('/v2/manager', checkAccess, manager.patchV2);
 // RPA 使用，不能使用 auth 验证
 app.get('/v1/manager/no_cert_names', checkAccess, manager.noCertNames);

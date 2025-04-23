@@ -4,18 +4,8 @@ import type { Context } from 'hono';
 import prisma, { type Prisma } from '../client/prisma.ts';
 import redis from '../client/redis.ts';
 import { IdSchema } from '../schema/common.ts';
-import {
-  findFirstSchema,
-  firstSelect,
-  listSelect,
-  type ManagerUpsert,
-  type ManagerV2Patch,
-  type ManagerV2Upsert,
-  patchV2Schema,
-  upsertSchema,
-  upsertSelect,
-  upsertV2Schema,
-} from '../schema/manager.ts';
+import { findFirstSchema, firstSelect, listSelect, type ManagerUpsert, type ManagerV2Patch, type ManagerV2Upsert } from '../schema/manager.ts';
+import { patchV2Schema, upsertSchema, upsertSelect, upsertV2Schema } from '../schema/manager.ts';
 import { removeScanKeys } from '../utils/cache.ts';
 import { toDate, toNullableDate } from '../utils/date.ts';
 import { getSkip, getTake } from '../utils/digital.ts';
@@ -79,26 +69,8 @@ export class ManagerController {
 
   public async findMany(c: Context) {
     try {
-      const {
-        name,
-        id_card,
-        proj_count,
-        exp_count,
-        cert_name,
-        cert_status,
-        tech_kpi_count,
-        proj_type,
-        major,
-        lending_province,
-        data_level,
-        wb_data_level,
-        contract_data_level,
-        cp_data_level,
-        af_data_level,
-        tech_data_level,
-        pageIndex = 1,
-        pageSize = 10,
-      } = c.req.query();
+      const { name, id_card, proj_count, exp_count, cert_name, cert_status, tech_kpi_count, proj_type, major, lending_province } = c.req.query();
+      const { data_level, wb_data_level, contract_data_level, cp_data_level, af_data_level, tech_data_level, pageIndex = 1, pageSize = 10 } = c.req.query();
       const rdsKey = `manager:${name}-${id_card}-${proj_count}-${exp_count}-${cert_name}-${cert_status}-${tech_kpi_count}-${proj_type}-${major}-${lending_province}-${data_level}-${wb_data_level}-${contract_data_level}-${cp_data_level}-${af_data_level}-${tech_data_level}-${pageIndex}-${pageSize}`;
 
       const cacheString = await redis.get(rdsKey);
@@ -215,25 +187,14 @@ export class ManagerController {
     }
   }
 
-  // 获取信息残缺的项目经理信息
-  // 没有证书的项目经理
+  // 获取信息残缺的项目经理信息，没有证书的项目经理
   public async findManyDeformity(c: Context) {
     try {
       const { pageIndex = 1, pageSize = 10 } = c.req.query();
       // 原来的查询条件
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, cert_name: { equals: null }, id_card: { not: { equals: '--' } } };
       // const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, certs: { none: {} } };
-      const where: Prisma.Manager1WhereInput = {
-        // name: { not: { contains: '/' } },
-        // id_card: { not: { equals: '--' } },
-        // cert_status: { not: { equals: '注销' } },
-        // lending_province: null,
-        // certs: { none: { cert_name: { contains: '二级' } } },
-        name: { not: { contains: '/' } },
-        id_card: { not: { equals: '--' } },
-        source_id: null,
-        cert_status: null,
-      };
+      const where: Prisma.Manager1WhereInput = { name: { not: { contains: '/' } }, id_card: { not: { equals: '--' } }, source_id: null, cert_status: null };
       const select = { id: true, name: true, id_card: true };
       const prismaArgs: Prisma.Manager1FindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { updated_at: 'asc' } };
       const [result, total] = await Promise.all([prisma.manager1.findMany(prismaArgs), prisma.manager1.count({ where })]);
@@ -273,26 +234,6 @@ export class ManagerController {
     }
   }
 
-  // 软删除项目经理(在四库一平台搜索不到，就在我们库里删除)
-  public async patch(c: Context) {
-    try {
-      const body = c.req.query();
-      const { success, data, error } = IdSchema.safeParse(body);
-      if (!success) {
-        return c.json({ msg: error?.issues?.[0]?.message || '参数错误' }, 200);
-      }
-      const result = await prisma.manager1.update({ where: { id: data.id }, data: { deleted: 'yes' } });
-      if (result) {
-        const rdsKey = `manager:id-${result.id || ''}`;
-        await redis.del(rdsKey);
-      }
-      return c.json({ msg: 'success', data: result }, 200);
-    } catch (e: unknown) {
-      console.error(`Error getting managers: ${e}`);
-      return c.json({ msg: e }, 500);
-    }
-  }
-
   // 给从小程序采集的RPA使用
   public async patchV2(c: Context) {
     try {
@@ -304,7 +245,7 @@ export class ManagerController {
       const body: ManagerV2Patch = await c.req.json();
       const { data } = patchV2Schema.safeParse(body);
       const patchData = Object.fromEntries(Object.entries({ ...data }).filter(([, value]) => value && value !== '--')) as Prisma.Manager1UncheckedUpdateInput;
-      const result = await prisma.manager1.update({ where: { id }, data: patchData });
+      const result = await prisma.manager1.update({ where: { id }, data: patchData, select: { name: true } });
       if (result) {
         const rdsKey = `manager:id-${id || ''}`;
         await redis.del(rdsKey);

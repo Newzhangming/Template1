@@ -235,3 +235,13 @@ Access-Token: {{Access-Token}}
   ]
 }
 
+### 更新项目经理信息
+PATCH http://localhost:{{port}}/v2/manager?id=8a0b26e1-808b-4ff7-ac32-789af7e76826
+Content-Type: application/json
+Access-Token: {{Access-Token}}
+
+{
+  "name": "刘杰",
+  "cert_status": "注销"
+}
+
