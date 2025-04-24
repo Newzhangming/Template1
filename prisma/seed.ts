@@ -1,7 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient, type Project } from '@prisma/client';
 import { exit } from 'node:process';
 
 import { md5WithSalt } from '../src/utils/crypto.ts';
+import { toNullableDate } from '../src/utils/date.ts';
 import { getProvinceName } from '../src/utils/strings.ts';
 
 const prisma = new PrismaClient();
@@ -482,6 +483,66 @@ async function queryManager() {
   console.log('managers.length===', managers.length);
 }
 
+async function updateProjectDateLogic() {
+  const where: Prisma.ProjectWhereInput = {
+    deleted: 'no',
+    date_logic: 0,
+    // winning_bidder: { every: { wb_date: null } },
+    // contracts: { every: { sign_date: null } },
+    // acceptance_filings: { every: { proj_start_date: null, af_date: null } },
+    // construction_permits: { every: { cp_date: null } },
+  };
+  const select: Prisma.ProjectSelect = {
+    id: true,
+    winning_bidder: { select: { wb_date: true } },
+    contracts: { select: { sign_date: true } },
+    acceptance_filings: { select: { proj_start_date: true, af_date: true } },
+    construction_permits: { select: { cp_date: true } },
+  };
+  const prismaArgs: Prisma.ProjectFindFirstArgs = { select, where, take: 2000 };
+  type extraTypes = {
+    winning_bidder: [{ wb_date: string }];
+    contracts: [{ sign_date: string }];
+    construction_permits: [{ cp_date: string }];
+    acceptance_filings: [{ proj_start_date: string; af_date: string }];
+  };
+  const results: Partial<(Project & extraTypes) | null>[] = await prisma.project.findMany(prismaArgs);
+  const promises = [];
+  for (const result of results) {
+    if (result) {
+      const wbDate = toNullableDate(result?.winning_bidder?.[0]?.wb_date);
+      // 合同登记日期
+      const contDate = toNullableDate(result?.contracts?.[0]?.sign_date);
+      // 施工许可日期
+      const cpDate = toNullableDate(result?.construction_permits?.[0]?.cp_date);
+      // 实际开工日期
+      const actualDate = toNullableDate(result?.acceptance_filings?.[0]?.proj_start_date);
+      // 竣工验收日期
+      const afDate = toNullableDate(result?.acceptance_filings?.[0]?.af_date);
+      // 判断条件： 招投标日期要小于等于合同登记日期，合同登记日期要小于等于施工许可日期，施工许可日期要小于等于实际开工日期，实际开工日期要小于竣工验收日期，那date_logic就等于 1，否则就等于 -1
+      const date_logic = wbDate && contDate && cpDate && actualDate && afDate ? (wbDate <= contDate && contDate <= cpDate && cpDate <= actualDate && actualDate < afDate ? 1 : -1) : -1;
+      console.log('date_logic====', date_logic);
+      promises.push(prisma.project.update({ where: { id: result.id }, data: { date_logic } }));
+    }
+  }
+
+  await Promise.all(promises);
+
+  console.log('results.length====', results.length);
+
+  // const updateResult = await prisma.project.updateMany({
+  //   where: {
+  //     date_logic: 0,
+  //     winning_bidder: { every: { wb_date: null } },
+  //     contracts: { every: { sign_date: null } },
+  //     acceptance_filings: { every: { proj_start_date: null, af_date: null } },
+  //     construction_permits: { every: { cp_date: null } },
+  //   },
+  //   data: { date_logic: -1 },
+  // });
+  // console.log('updateResult.count===', updateResult.count);
+}
+
 async function main() {
   await Promise.all([
     // 用户
@@ -501,6 +562,7 @@ async function main() {
     // setScrapProject(),
     // updateCertStatus(),
     // changeManagerIdCard(),
+    // updateProjectDateLogic(),
   ]);
 }
 

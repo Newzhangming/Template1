@@ -147,8 +147,6 @@ export const detailSelect: Prisma.ProjectSelect = {
       scale_desc: true,
       span: true,
       company: { select: { id: true, name: true } },
-      // todo: 后面要删除
-      // manager: { select: { id: true, name: true, id_card: true } },
       managers: { select: { manager: { select: { id: true, name: true, id_card: true } } } },
     },
   },
