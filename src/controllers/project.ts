@@ -309,4 +309,57 @@ export class ProjectController {
       return c.json({ msg: e }, 500);
     }
   }
+
+  public async performance(c: Context) {
+    const { keyword, pageIndex = 1, pageSize = 10 } = c.req.query();
+    const rdsKey = `project-performance:${keyword}-${pageIndex}-${pageSize}`;
+    const cacheString = await redis.get(rdsKey);
+    if (cacheString) {
+      const { total, result } = JSON.parse(cacheString);
+      return c.json({ msg: 'success', total, data: result }, 200);
+    }
+
+    const where: Prisma.ProjectWhereInput = {};
+    const select: Prisma.ProjectSelect = { id: true };
+
+    if (keyword === 'single_condition') {
+      select.proj_name = true;
+      select.proj_no = true;
+      select.total_area = true;
+      select.data_level = true;
+      select.construction_permits = { select: { cp_date: true } };
+      select.managers = { select: { manager: { select: { name: true, certs: { select: { company: { select: { name: true } }, experiences: { select: { start_date: true, end_date: true } } } } } } } };
+      select.acceptance_filings = {
+        select: {
+          actual_area: true,
+          data_level: true,
+          managers: { select: { manager: { select: { name: true } } } },
+          companies: { select: { company: { select: { name: true } } } },
+          proj_start_date: true,
+          af_date: true,
+        },
+      };
+
+      const data_level = { in: ['A', 'B'] } as Prisma.EnumDataLevelFilter;
+      where.data_level = data_level;
+      where.total_area = { gte: 60000 };
+      where.acceptance_filings = {
+        some: {
+          data_level,
+          proj_start_date: { not: null },
+          af_date: { not: null },
+          managers: { some: { manager: { certs: { some: { experiences: { some: { start_date: { not: null }, end_date: { not: null } } } } } } } },
+        },
+      };
+    }
+
+    const prismaArgs: Prisma.ProjectFindManyArgs = { skip: getSkip(pageIndex, getTake(pageSize)), take: getTake(pageSize), select, where, orderBy: { created_at: 'desc' } };
+    const [result, total] = await Promise.all([prisma.project.findMany(prismaArgs), prisma.project.count({ where })]);
+
+    if (result && total) {
+      await redis.set(rdsKey, JSON.stringify({ total, result }), 'EX', Number(Bun.env.REDIS_CACHE_EXPIRE!));
+    }
+
+    return c.json({ msg: 'success', total, data: result }, 200);
+  }
 }

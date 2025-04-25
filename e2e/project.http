@@ -95,7 +95,6 @@ Access-Token: {{Access-Token}}
   ]
 }
 
-
 ### 添加或更新项目参与单位及相关负责人
 POST http://localhost:{{port}}/v1/project/company/upsert
 Content-Type: application/json
@@ -114,4 +113,9 @@ Access-Token: {{Access-Token}}
     }
   ]
 }
+
+### 房建业绩-单条查询
+GET http://localhost:{{port}}/v1/project/performance?key=single_condition
+Content-Type: application/json
+Access-Token: {{Access-Token}}
 

@@ -81,6 +81,8 @@ app.post('/v1/project/upsert', checkAccess, project.upsert);
 app.post('/v1/project/company/upsert', checkAccess, project.companyUpsert);
 // RPA 使用，不能使用 auth 验证
 app.post('/v1/project/unit/upsert', checkAccess, project.unitUpsert);
+// 项目工程业绩
+app.get('/v1/project/performance', checkAccess, project.performance);
 
 // 项目中标
 app.post('/v1/winning-bidder/upsert', checkAccess, wbController.upsert);
