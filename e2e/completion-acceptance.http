@@ -1,5 +1,5 @@
 ### 项目竣工验收 completion-acceptance
-POST http://localhost:3005/v1/completion-acceptance/upsert
+POST http://localhost:{{port}}/v1/completion-acceptance/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 

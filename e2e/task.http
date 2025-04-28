@@ -1,5 +1,5 @@
 ### 创建任务
-POST http://localhost:3005/v1/task
+POST http://localhost:{{port}}/v1/task
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
@@ -10,7 +10,7 @@ Authorization: {{Authorization}}
 }
 
 ### 根据项目名称更新任务
-PATCH http://localhost:3005/v1/task
+PATCH http://localhost:{{port}}/v1/task
 Accept: application/json
 Access-Token: {{Access-Token}}
 
@@ -25,7 +25,7 @@ Access-Token: {{Access-Token}}
 }
 
 ### 根据项目名称更新任务
-PATCH http://localhost:3005/v1/task
+PATCH http://localhost:{{port}}/v1/task
 Accept: application/json
 Access-Token: {{Access-Token}}
 
@@ -35,7 +35,7 @@ Access-Token: {{Access-Token}}
 }
 
 ### 根据项目名称更新任务
-PATCH http://localhost:3005/v1/task
+PATCH http://localhost:{{port}}/v1/task
 Accept: application/json
 Access-Token: {{Access-Token}}
 
@@ -48,25 +48,25 @@ Access-Token: {{Access-Token}}
 
 
 ### GET request with a header
-GET http://localhost:3005/v1/tasks
+GET http://localhost:{{port}}/v1/tasks
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
 
 
 ### GET request with a header
-GET http://localhost:3005/v1/tasks/status
+GET http://localhost:{{port}}/v1/tasks/status
 Accept: application/json
 Access-Token: {{Access-Token}}
 
 
 ### 根据项目名称查询任务信息
-GET http://localhost:3005/v1/task?proj_name="锦绣和府”2#3#7#8#栋及一期地下室建设项目
+GET http://localhost:{{port}}/v1/task?proj_name="锦绣和府”2#3#7#8#栋及一期地下室建设项目
 Accept: application/json
 Access-Token: {{Access-Token}}
 
 ### 调整任务顺序
-PUT http://localhost:3005/v1/task?id=2bc4830e-2a86-4313-b06e-3409a7d0c1b3
+PUT http://localhost:{{port}}/v1/task?id=2bc4830e-2a86-4313-b06e-3409a7d0c1b3
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
@@ -76,7 +76,7 @@ Authorization: {{Authorization}}
 }
 
 ### 重置任务状态
-PUT http://localhost:3005/v1/task?id=570fa1cc-9cd8-4e55-a6f5-304b480ee7da
+PUT http://localhost:{{port}}/v1/task?id=570fa1cc-9cd8-4e55-a6f5-304b480ee7da
 Accept: application/json
 Access-Token: {{Access-Token}}
 
@@ -85,7 +85,7 @@ Access-Token: {{Access-Token}}
 }
 
 ### 删除任务
-DELETE http://localhost:3005/v1/task?id=bbda1572-c1a7-4bec-901f-c54aed0f7e80&proj_name=测试任务
+DELETE http://localhost:{{port}}/v1/task?id=bbda1572-c1a7-4bec-901f-c54aed0f7e80&proj_name=测试任务
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}

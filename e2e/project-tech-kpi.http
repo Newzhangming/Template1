@@ -35,7 +35,7 @@ Access-Token: {{Access-Token}}
 
 
 ### 添加或更新项目技术指标
-POST http://localhost:3005/v1/project-tech-kpi/upsert
+POST http://localhost:{{port}}/v1/project-tech-kpi/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 

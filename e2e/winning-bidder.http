@@ -1,5 +1,5 @@
 ### 添加或更新中标信息
-POST http://localhost:3005/v1/winning-bidder/upsert
+POST http://localhost:{{port}}/v1/winning-bidder/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 

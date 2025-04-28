@@ -10,7 +10,7 @@ Access-Token: {{Access-Token}}
 }
 
 ### 施工公司 company
-POST http://localhost:3005/v1/company/upsert
+POST http://localhost:{{port}}/v1/company/upsert
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -30,12 +30,12 @@ Access-Token: {{Access-Token}}
 }
 
 ### 没有资质的施工单位
-GET http://localhost:3005/v1/company-names
+GET http://localhost:{{port}}/v1/company-names
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
 ### 根据 ID 获取施工单位信息
-GET http://localhost:3005/v1/company?id=b7d4ebce-d688-4d6c-96db-e3807befe5ca
+GET http://localhost:{{port}}/v1/company?id=b7d4ebce-d688-4d6c-96db-e3807befe5ca
 Accept: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}

@@ -1,5 +1,5 @@
 ### 登录用户
-POST http://localhost:3005/v1/user/login
+POST http://localhost:{{port}}/v1/user/login
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 
@@ -10,14 +10,14 @@ Access-Token: {{Access-Token}}
 
 
 ### 获取单条用户信息
-GET http://localhost:3005/v1/user?id=2de5bf95-f8e5-40de-86fb-b083672ad869
+GET http://localhost:{{port}}/v1/user?id=2de5bf95-f8e5-40de-86fb-b083672ad869
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}
 
 
 ### 获取多条用户信息
-GET http://localhost:3005/v1/users?pageIndex=1&pageSize=10
+GET http://localhost:{{port}}/v1/users?pageIndex=1&pageSize=10
 Content-Type: application/json
 Access-Token: {{Access-Token}}
 Authorization: {{Authorization}}

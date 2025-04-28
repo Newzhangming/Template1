@@ -1,5 +1,5 @@
 ### 添加或更新合同信息
-POST http://localhost:3005/v1/contract/upsert
+POST http://localhost:{{port}}/v1/contract/upsert
 Content-Type: application/json
 Access-Token: olM68n2XV1IvfSoZEKqG
 
@@ -17,7 +17,7 @@ Access-Token: olM68n2XV1IvfSoZEKqG
 }
 
 ### 添加或更新合同信息
-POST http://localhost:3005/v2/contract/upsert
+POST http://localhost:{{port}}/v2/contract/upsert
 Content-Type: application/json
 Access-Token: olM68n2XV1IvfSoZEKqG
 

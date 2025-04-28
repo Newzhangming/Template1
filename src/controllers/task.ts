@@ -66,7 +66,7 @@ export class TaskController {
   public async findManyStatus(c: Context) {
     try {
       const { action, pageIndex = 1, pageSize = 4 } = c.req.query();
-      let where: Prisma.TaskWhereInput = { deleted: 'no', status: '未开始', rpa_account: null };
+      let where: Prisma.TaskWhereInput = { deleted: 'no', status: '未开始', OR: [{ rpa_account: '' }, { rpa_account: null }] };
       let orderBy: Prisma.TaskOrderByWithRelationInput[] = [{ status: 'desc' }, { sort: 'desc' }, { updated_at: 'desc' }];
       let select: Prisma.TaskSelect = { proj_name: true, proj_no: true, status: true };
 
